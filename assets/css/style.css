@@ -454,6 +454,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   scrollbar-width: none; cursor: grab;
 }
 .process__track::-webkit-scrollbar { display: none; }
+/* Keyboard focus on the carousel shows on its dots, not as an accent line around the whole track */
+.process__track:focus-visible { outline: none; }
+.process:has(.process__track:focus-visible) .process__dots button[aria-current="true"] { background: var(--accent); }
 .process__track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 .process__track { --slide-w: min(1378px, calc(100vw - var(--gutter) * 2 - 12vw)); }
 .process__slide {
@@ -900,3 +903,39 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .bi-hero__phone { border-width: 2px; border-radius: 14px; box-shadow: 6px 6px 0 var(--bi-yellow); }
   .project-hero .bi-hero__desktop { border-width: 2px; box-shadow: 6px 6px 0 var(--bi-ink); }
 }
+
+/* Book It: tablet screen shown at a comfortable size, scrollable inside a device frame */
+.bi-tablet { position: relative; aspect-ratio: 1440 / 1100; background: none; display: grid; place-items: center; }
+.bi-tablet__screen {
+  position: relative; height: 90%; aspect-ratio: 3 / 4; overflow: hidden; background: #fbfaf7;
+  border: 1px solid var(--ink); border-radius: 0;
+}
+.bi-tablet__scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.bi-tablet__scroll::-webkit-scrollbar { display: none; }
+.bi-tablet__scroll:focus-visible { outline: 2px solid #2f5bd3; outline-offset: -4px; }
+.media__frame .bi-tablet__pin { position: absolute; display: block; pointer-events: none; }
+.media__frame .bi-tablet__pin--side { left: 0; top: 0; width: calc(256 / 1440 * 100%); height: 100%; }
+.media__frame .bi-tablet__pin--tabs { left: 0; bottom: 0; width: 100%; height: auto; }
+.bi-tablet__screen--desktop { height: auto; width: 86%; aspect-ratio: 16 / 10; }
+.media__frame .bi-tablet__scroll img { display: block; width: 100%; height: auto; }
+.bi-tablet__cue { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); padding: 4px 10px; border: 0; border-radius: 0; background: var(--ink); color: #fff; font-size: 12px; pointer-events: none; transition: opacity .25s; }
+.bi-tablet.is-scrolled .bi-tablet__cue { opacity: 0; }
+.bi-tablet:has(.bi-tablet__screen--desktop) .bi-tablet__cue { bottom: 18%; }
+@media (max-width: 699px) { .bi-tablet { aspect-ratio: 3 / 4; }  .bi-tablet:has(.bi-tablet__screen--desktop) { aspect-ratio: 4 / 3; } .bi-tablet__screen--desktop { width: 92%; } .bi-tablet:has(.bi-tablet__screen--desktop) .bi-tablet__cue { bottom: 15%; } }
+
+/* Long page captures: a screen-shaped viewer that scrolls inside the frame, a comfortable height everywhere */
+.viewer { position: relative; aspect-ratio: 1440 / 1000; display: grid; place-items: center; }
+.viewer__screen {
+  position: relative; width: 88%; max-height: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #fff;
+  border: 1px solid var(--ink); border-radius: 0;
+}
+.viewer__scroll { height: 100%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior-y: auto; }
+.viewer__scroll::-webkit-scrollbar { display: none; }
+.viewer__scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.media__frame .viewer__scroll img { display: block; width: 100%; height: auto; border-radius: 0; }
+.viewer__cue { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); padding: 4px 10px; border: 0; border-radius: 0; background: var(--ink); color: #fff; font-size: 12px; pointer-events: none; transition: opacity .25s; }
+.viewer.is-scrolled .viewer__cue, .viewer.is-fit .viewer__cue { opacity: 0; }
+.viewer--nocue .viewer__cue { display: none; }
+.viewer--narrow .viewer__screen { width: auto; height: 92%; aspect-ratio: 3 / 4; }
+.viewer--narrow .viewer__cue { bottom: 7%; }
+@media (max-width: 699px) { .viewer { aspect-ratio: 4 / 3; } .viewer__screen { width: 94%; } }

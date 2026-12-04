@@ -120,6 +120,19 @@
   });
 
   /* ---------- Videos: autoplay in view, with site-styled play / pause and scrubber ---------- */
+  // Long page viewers: hide the cue once scrolled, or if the page already fits
+  document.querySelectorAll(".viewer__scroll").forEach((s) => {
+    const v = s.closest(".viewer");
+    const check = () => v.classList.toggle("is-fit", s.scrollHeight <= s.clientHeight + 4);
+    s.addEventListener("scroll", () => { if (s.scrollTop > 40) v.classList.add("is-scrolled"); }, { passive: true });
+    s.querySelectorAll("img").forEach((i) => i.addEventListener("load", check));
+    if ("ResizeObserver" in window) new ResizeObserver(check).observe(s);
+    check();
+  });
+
+  // Book It tablet slide: hide the cue once the screen has been scrolled
+  document.querySelectorAll(".bi-tablet__scroll").forEach((s) => s.addEventListener("scroll", () => { if (s.scrollTop > 40) s.closest(".bi-tablet").classList.add("is-scrolled"); }, { passive: true }));
+
   // Intel hero: hide the "Scroll" cue once someone has scrolled that page
   document.querySelectorAll(".intel-hero__page").forEach((page) => {
     page.addEventListener("scroll", () => { if (page.scrollTop > 40) page.parentElement.classList.add("is-scrolled"); }, { passive: true });
