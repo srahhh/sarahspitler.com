@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/gate.js"></script>
 </head>
-<body style="--accent: #0a7ea4">
+<body style="--accent: #0068b5">
   <noscript><p class="gate-noscript">This site needs JavaScript turned on to unlock.</p></noscript>
 
   <header class="site-header">
@@ -45,37 +45,232 @@
   <main class="project">
     <div class="project-top">
     <header class="project-intro">
-      <h1 class="project-intro__title"><span>Intel</span> Case study in progress — one-line summary of the project goes here.</h1>
+      <h1 class="project-intro__title"><span>Intel</span> A decade of evolution: helping Intel.com grow from its first responsive redesign into an AI-ready platform where experts across the company publish for millions of people a month.</h1>
       <dl class="meta">
-        <div><dt>Scope</dt><dd>To come</dd></div>
-        <div><dt>Timeline</dt><dd>To come</dd></div>
-        <div><dt>Role</dt><dd>To come</dd></div>
+        <div><dt>Scope</dt><dd>Site vision and AI strategy, information architecture, design systems, search and personalization, developer and community hubs, partner programs</dd></div>
+        <div><dt>Timeline</dt><dd>More than a decade, 71 projects</dd></div>
+        <div><dt>Role</dt><dd>Experience Lead</dd></div>
       </dl>
     </header>
 
-    <figure class="project-hero">
-      <div style="aspect-ratio: 1511 / 861; background: var(--surface)" role="img" aria-label="Hero image placeholder"></div>
+    <figure class="project-hero intel-hero">
+      <div class="intel-hero__stage">
+          <figure class="intel-hero__card"><div class="intel-hero__frame"><div class="intel-hero__page"><img src="../assets/img/intel/home-2014.jpg" width="1280" height="1520" alt="Intel.com in 2014: Welcome to Intel, with RealSense and iQ feature tiles, quick links and newsroom stories" decoding="async"></div></div><figcaption>2014</figcaption></figure>
+          <figure class="intel-hero__card intel-hero__card--mine"><div class="intel-hero__frame"><div class="intel-hero__page" tabindex="0" aria-label="Intel.com home page in 2015, scrollable"><img src="../assets/img/intel/home-2016.jpg" width="585" height="2576" alt="Intel.com in 2015: full-width story panels, from Real Life Requires a Real PC to FPGAs Programmed for Success, and a product carousel" decoding="async"></div><span class="intel-hero__cue" aria-hidden="true"><svg viewBox="0 0 10 16" width="9" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 1v14M1.5 4.5 5 1l3.5 3.5M1.5 11.5 5 15l3.5-3.5"/></svg>Scroll</span></div><figcaption>2015 <span class="intel-hero__note">One of my first projects on Intel was to redesign the homepage</span></figcaption></figure>
+          <figure class="intel-hero__card"><div class="intel-hero__frame"><div class="intel-hero__page"><img src="../assets/img/intel/home-2024.jpg" width="879" height="2576" alt="Intel.com in 2024: Simplify Your AI Journey, AI PC and Xeon features, and developer resources" decoding="async"></div></div><figcaption>2024</figcaption></figure>
+      </div>
     </figure>
     </div>
 
+    <!-- Light area: final work -->
     <div class="project-body">
       <section class="chapter">
         <p class="chapter__num">I.</p>
-        <p><span class="lead">Coming soon.</span> Copy work/bnsf.html as the pattern for this page: chapters and media in the light area, process and takeaways in the dark area.</p>
+        <p><span class="lead">One product, evolved over years.</span> Most projects end at launch. With Intel I got a more holistic view: how the site was used, where it strained as it grew, and what each new priority asked of it. I touched nearly every part of Intel.com, and learned how to meet the unique needs of each user group while keeping the whole cohesive. Through every redesign, the job stayed the same: make room for what the business needs to say and what people came to do.</p>
+        <dl class="stats"><div><dt>71</dt><dd>projects over more than a decade</dd></div><div><dt>400K</dt><dd>pages built on our system</dd></div><div><dt>Millions</dt><dd>of visitors a month</dd></div></dl>
       </section>
+
+      <section class="chapter">
+        <p class="chapter__num">II.</p>
+        <p><span class="lead">Designing the system, not just the screens.</span> Our team built the component and template system behind Intel.com progressively over time. In the latest overhaul we rebuilt it as an atomic library: 70+ components, each with layouts, themes and variations, that hundreds of authors use to assemble almost 400,000 pages.</p>
+      </section>
+
+      <figure class="media">
+        <div class="media__frame">
+          <img src="../assets/img/intel/components.jpg" width="2198" height="1330" loading="lazy" alt="Library page of image, video and chart components, each shown with its variations">
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>A page from the component library: each variation documented, so authors pick the right one and see exactly what they expect when the CMS (Adobe Experience Manager) renders the page.</span></figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">III.</p>
+        <p><span class="lead">Setting a North Star for Intel.com.</span> When Intel shifted recently toward software, solutions, SaaS and Foundry, the client asked us to rethink the site. In six weeks we explored four brand models, co-wrote a vision, experience pillars and a measurement framework, and organized journeys around jobs to be done. Card sorting and quick tests of two navigation concepts set a new first level: Hardware, Software and Solutions. And instead of bolting on a chatbot, we treated page components as “alive”, ready to answer questions in context.</p>
+      </section>
+
+      <figure class="media media--carousel" data-media-carousel>
+        <div class="media__frame">
+          <div class="media__track" tabindex="0" aria-label="North Star vision — 5 items, scroll sideways">
+            <div class="media__slide">
+              <video src="../assets/video/intel-retail.mp4" poster="../assets/img/intel/retail/walkthrough-poster.jpg" width="1440" height="900" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: on a Retail Technology solutions page, a visitor asks Intel AI about smart stock and fresh-produce out-of-stocks, asks questions inside technology cards, gets an AI summary and topics for a video, and picks a role and focus to get recommended solutions"></video>
+            </div>
+            <div class="media__slide">
+              <video src="../assets/video/intel-build-your-case.mp4" poster="../assets/img/intel/byc/walkthrough-poster.jpg" width="1440" height="900" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: on an article about warehouse efficiency, a reader summarizes a highlighted sentence, saves sections, estimates ROI, adds a recommended solution and a customer story, then turns them into a shareable article for finance leadership"></video>
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/ns-software.jpg" width="1672" height="948" loading="lazy" alt="Software landing page hero with an AI prompt: what do you want to do?, suggested goals and a describe-a-product field">
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/ns-menu.jpg" width="1812" height="1206" loading="lazy" alt="Redesigned Products menu with the Software panel open: Tiber, open source and accelerators">
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/ns-sitemap.jpg" width="2346" height="2010" loading="lazy" alt="North Star site map with Hardware, Software, Solutions, Developers, Foundry, Partners and Support at the first level">
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
+          <span class="media__captions" aria-live="polite">
+            <span>A walkthrough of the Retail Technology prototype: instead of a separate chatbot, Intel AI answers inside each part of the page, from business needs and technology cards to a video summary and solutions matched to your role.</span>
+            <span hidden>A walkthrough of the “Build your case” prototype: articles assemble from reusable “chapters,” and a “Build your case” assistant helps readers collect quotes, an ROI estimate, solutions and stories, then share them as an article made for their stakeholders.</span>
+            <span hidden>On the Software page, the hero itself asks what you want to do, and suggests goals, rather than sending people to a separate chat window.</span>
+            <span hidden>Menu concepts came from card sorting, and quick usability tests on two directions told us which one people could actually navigate.</span>
+            <span hidden>The resulting site map splits Hardware, Software and Solutions at the first level, with Foundry given a home of its own.</span>
+          </span>
+          <span class="media__nav">
+            <span class="media__count" aria-hidden="true">1 / 5</span>
+            <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+            <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+          </span>
+        </figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">IV.</p>
+        <p><span class="lead">From an avalanche of results to useful answers.</span> Our component system made Intel very good at publishing, which made finding anything harder. With the Coveo search team and developers, I mapped who searches and what we could know about them, then designed three ways to cut through: a personalized results page for target accounts that shows <em>why</em> things were recommended and lets people change it, results grouped by content type with “more like this”, and generative AI answers with sources and suggested follow-up questions. Along the way, 55 different result cards became one flexible system.</p>
+        <dl class="stats"><div><dt>82K</dt><dd>developer resources made easier to find</dd></div><div><dt>55</dt><dd>result card variations merged into one system</dd></div></dl>
+      </section>
+
+      <figure class="media media--carousel" data-media-carousel>
+        <div class="media__frame">
+          <div class="media__track" tabindex="0" aria-label="Search — 3 items, scroll sideways">
+            <div class="media__slide">
+              <img src="../assets/img/intel/search-genai.jpg" width="2400" height="1350" loading="lazy" alt="Generative AI answer listing processor specs, with format options, sources and suggested follow-up questions, in dark mode">
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/search-grouped.jpg" width="2258" height="1604" loading="lazy" alt="Results grouped into overview and technical content, each group with a More like this link">
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/search-card-system.jpg" width="2400" height="1361" loading="lazy" alt="Search result card system: for product, support, and drivers and software results, which extras each type can carry (image, metadata, button), with example cards and notes on image ratios, long and short titles, download buttons, metadata and localized German text">
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
+          <span class="media__captions" aria-live="polite">
+            <span>Generative answers cite their sources, offer summary, bullet or step-by-step formats, and suggest what to ask next.</span>
+            <span hidden>Grouping results by content type gives people a way to sort without opening the filters.</span>
+            <span hidden>The result card system, pressure-tested case by case: for every content type, which extras it can carry, and how each card holds up with a missing image, a 16:9 or 1:1 image, a very long or very short title, a download button, extra metadata or translated text. 55 one-off cards became one system with no surprises.</span>
+          </span>
+          <span class="media__nav">
+            <span class="media__count" aria-hidden="true">1 / 3</span>
+            <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+            <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+          </span>
+        </figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">V.</p>
+        <p><span class="lead">Making a sprawling catalog dependable.</span> The product section is the busiest part of the site, and it had become a patchwork of one-off pages built by different teams. I redefined its structure around a product taxonomy that could scale, then designed templates for category, listing and product family pages. Now a product family page explains what a product is and also puts specifications, downloads, documentation, sales material and support a few clicks away. Authors stopped reinventing the page for every launch.</p>
+        <dl class="stats"><div><dt>12,000+</dt><dd>product pages and resources restructured</dd></div><div><dt>34</dt><dd>product families with everything a few clicks away</dd></div></dl>
+      </section>
+
+      <figure class="media media--carousel" data-media-carousel>
+        <div class="media__frame">
+          <div class="media__track" tabindex="0" aria-label="Product catalog — 2 items, scroll sideways">
+            <div class="media__slide">
+              <img src="../assets/img/intel/product-l1-l2.jpg" width="2400" height="2559" loading="lazy" alt="Two product pages from one design direction: an L1 page listing every Intel processor line with a comparison table by use, and an L2 page for the Intel Core processor family with tiers, use cases and related technologies">
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/product-specs-annotated.jpg" width="2400" height="1418" loading="lazy" alt="Annotated design for the Product Specifications home: a search field for any product, code name or spec code, a grid of product categories and a Find a Processor link, with numbered notes on each">
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
+          <span class="media__captions" aria-live="polite">
+            <span>One of four directions we gave Intel, each rethinking the whole journey through the product hierarchy. Here, an L1 page compares every processor line by what people use it for, and an L2 page goes deep on one family.</span>
+            <span hidden>Product Specifications, redesigned as a starting point: one search for any product, code name or spec code, and categories built on Intel’s existing specs data, annotated for the build.</span>
+          </span>
+          <span class="media__nav">
+            <span class="media__count" aria-hidden="true">1 / 2</span>
+            <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+            <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+          </span>
+        </figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">VI.</p>
+        <p><span class="lead">Five partner programs, one experience.</span> Intel ran five separate partner programs, each with its own benefits, logins and tools. Working with our Salesforce practice, I helped unify them into the Intel Partner Alliance. That covered onboarding and verification, a company dashboard that nudges partners toward what needs doing, benefits by tier, and the Intel Solutions Marketplace, where partners showcase their offerings. For each piece of information we asked: is it helpful, is it necessary, and is there a better place for it? Editing a company storefront, with different roles and permissions, became a few guided steps on any screen size.</p>
+        <dl class="stats"><div><dt>5</dt><dd>partner programs unified into one</dd></div><div><dt>3,400+</dt><dd>partner offerings showcased</dd></div><div><dt>113</dt><dd>newsletters, webinars and updates made easier to subscribe to</dd></div></dl>
+      </section>
+
+      <figure class="media media--carousel" data-media-carousel>
+        <div class="media__frame">
+          <div class="media__track" tabindex="0" aria-label="Intel Partner Alliance — 2 items, scroll sideways">
+            <div class="media__slide">
+              <img src="../assets/img/intel/partner-marketplace.jpg" width="2400" height="1716" loading="lazy" alt="Intel Solutions Marketplace with search and a catalog of featured partner offerings">
+            </div>
+            <div class="media__slide">
+              <img src="../assets/img/intel/market-storefront.jpg" width="2400" height="1336" loading="lazy" alt="Editing a company storefront on desktop and mobile: company resources step with name, type and URL fields">
+            </div>
+          </div>
+        </div>
+        <figcaption>
+          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
+          <span class="media__captions" aria-live="polite">
+            <span>The Solutions Marketplace, where partners showcase their offerings to Intel’s customers.</span>
+            <span hidden>Editing a company storefront on desktop and mobile: one step at a time, with a summary before submitting.</span>
+          </span>
+          <span class="media__nav">
+            <span class="media__count" aria-hidden="true">1 / 2</span>
+            <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+            <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+          </span>
+        </figcaption>
+      </figure>
+
     </div>
+
+    <!-- Dark area: process. Scrolls sideways. -->
+    <section class="process" aria-labelledby="process-heading">
+      <h2 class="process__heading" id="process-heading">Process &amp; Takeaways</h2>
+      <ul class="process__track" tabindex="0" aria-label="Process and takeaways — scroll sideways">
+        <li class="process__slide">
+          <p><em>Map the whole system first:</em> for the Partner Alliance, I mapped every benefit, who qualifies and where it appears before designing a page. The map became the shared reference for product, Salesforce and AEM teams.</p>
+          <div class="process__media"><img src="../assets/img/intel/partner-benefits-map-top.jpg" width="1520" height="855" loading="lazy" alt="Partner benefits mapping: each page element tagged by tier, role, responsibility and personalization"></div>
+        </li>
+
+        <li class="process__slide">
+          <p><em>Ground personalization in what we know:</em> before designing personalized search, we mapped what we knew about three kinds of users, what each might need, and the open questions on data, control and accuracy.</p>
+          <div class="process__media"><img src="../assets/img/intel/search-use-cases-top.jpg" width="1820" height="1024" loading="lazy" alt="Personalization use cases: collect user data, analyze it and recommend, for logged-in partners, account-based visitors and known logged-out users"></div>
+        </li>
+
+        <li class="process__slide">
+          <p><em>Sketch the experience before the screens:</em> for the Partner Dashboard, we mapped each journey at a high level first, like a new user’s first login, to isolate the key flows, features and content blocks. Agreeing on those early kept every later design decision anchored to what people actually need to do.</p>
+          <div class="process__media"><img src="../assets/img/intel/partner-dashboard-flow.jpg" width="2400" height="873" loading="lazy" alt="Partner Dashboard flow for a new user: an email invite, a welcome dialog asking about their role, a preview of dashboard sections and topics, then a wireframe of the dashboard with training credits, documents and tools, and messages"></div>
+        </li>
+
+        <li class="process__slide">
+          <p><em>Test the details that matter:</em> prototypes and test plans settled specific questions. For example, when 7 of 10 developers wanted to bookmark from both the library and the detail page, bookmarks went on both.</p>
+          <div class="process__media"><img src="../assets/img/intel/dev-readout.jpg" width="2400" height="1207" loading="lazy" alt="Usability test readout: 70 percent of users wanted to bookmark documentation from both the library and the details page"></div>
+        </li>
+
+      </ul>
+      <div class="process__dots"></div>
+    </section>
   </main>
 
   <nav class="next" aria-label="Next project">
     <span class="sr-only">Next project:</span>
-    <a class="work-row" href="../work/ups.html" style="--accent: #ffc400; --on-accent: #000">
+    <a class="work-row" href="../work/ups.html" style="--accent: #351c15; --on-accent: #fff">
       <span class="work-row__detail" aria-hidden="true">
         <span class="arrow-circle"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></span>
-        <span class="work-row__detail-text"><strong>Freight, as easy to pay for as a parcel</strong>Payment experience design, end-to-end flows, error states, responsive design</span>
+        <span class="work-row__detail-text"><strong>Freight, as easy to pay for as a parcel</strong>Payment flows, error states, responsive design</span>
       </span>
       <span class="work-row__lockup">
         <span class="work-row__title">UPS</span>
-        <span class="art art--placeholder" aria-hidden="true"><img class="art__rest" src="../assets/img/train-placeholder.png" width="154" height="42" alt=""></span>
+        <span class="art art--ups" aria-hidden="true"><svg class="ups-box" viewBox="0 0 263 206" overflow="visible" aria-hidden="true"><g class="ups-box__tilt">
+          <polygon class="ups-box__inside" points="28.0,41.5 130.0,10.0 233.7,27.8 130.0,61.0"/>
+          <polygon class="ups-box__flap" points="28.0,41.5 130.0,10.0 181.0,19.8 79.0,51.2"><animate class="ups-box__open" attributeName="points" begin="indefinite" dur=".6s" fill="freeze" values="28.0,41.5 130.0,10.0 181.0,19.8 79.0,51.2;28.0,41.5 130.0,10.0 166.1,-24.1 64.1,7.4;28.0,41.5 130.0,10.0 138.9,-45.4 36.9,-13.9;28.0,41.5 130.0,10.0 116.8,-48.5 14.8,-17.0;28.0,41.5 130.0,10.0 100.7,-43.1 -1.3,-11.6" keyTimes="0;.3;.55;.8;1"/><animate class="ups-box__close" attributeName="points" begin="indefinite" dur=".45s" fill="freeze" values="28.0,41.5 130.0,10.0 100.7,-43.1 -1.3,-11.6;28.0,41.5 130.0,10.0 116.8,-48.5 14.8,-17.0;28.0,41.5 130.0,10.0 138.9,-45.4 36.9,-13.9;28.0,41.5 130.0,10.0 166.1,-24.1 64.1,7.4;28.0,41.5 130.0,10.0 181.0,19.8 79.0,51.2" keyTimes="0;.3;.55;.8;1"/></polygon>
+          <polygon class="ups-box__flap" points="130.0,61.0 233.7,27.8 182.7,18.1 79.0,51.2"><animate class="ups-box__open" attributeName="points" begin="indefinite" dur=".6s" fill="freeze" values="130.0,61.0 233.7,27.8 182.7,18.1 79.0,51.2;130.0,61.0 233.7,27.8 197.6,-13.0 93.9,20.2;130.0,61.0 233.7,27.8 224.8,-21.2 121.1,12.0;130.0,61.0 233.7,27.8 246.9,-16.0 143.2,17.2;130.0,61.0 233.7,27.8 263.0,-5.9 159.3,27.3" keyTimes="0;.3;.55;.8;1"/><animate class="ups-box__close" attributeName="points" begin="indefinite" dur=".45s" fill="freeze" values="130.0,61.0 233.7,27.8 263.0,-5.9 159.3,27.3;130.0,61.0 233.7,27.8 246.9,-16.0 143.2,17.2;130.0,61.0 233.7,27.8 224.8,-21.2 121.1,12.0;130.0,61.0 233.7,27.8 197.6,-13.0 93.9,20.2;130.0,61.0 233.7,27.8 182.7,18.1 79.0,51.2" keyTimes="0;.3;.55;.8;1"/></polygon>
+          <path class="ups-box__seam" d="M79.0 51.25 181.8 18.90"/>
+          <polygon class="ups-box__face" points="28.0,41.5 130.0,61.0 130.0,195.3 28.0,173.2"/>
+          <polygon class="ups-box__face" points="130.0,61.0 233.7,27.8 233.7,159.6 130.0,195.3"/>
+          <polygon class="ups-box__label" points="40.0,142.3 58.0,145.7 58.0,163.7 40.0,160.3"/>
+          <path class="ups-box__lines" d="M66.0 153.3 94.0 158.6M66.0 162.3 94.0 167.6"/>
+        </g></svg></span>
       </span>
     </a>
   </nav>

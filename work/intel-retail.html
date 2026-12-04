@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail Technology — Intel North Star prototype</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<script src="../assets/js/gate.js"></script>
+<style>
+@font-face { font-family: "IntelOne Display"; src: local("IntelOne Display Light"), local("IntelOneDisplay-Light"); font-weight: 300; }
+@font-face { font-family: "IntelOne Display"; src: local("IntelOne Display Regular"), local("IntelOneDisplay-Regular"); font-weight: 400; }
+@font-face { font-family: "IntelOne Display"; src: local("IntelOne Display Medium"), local("IntelOneDisplay-Medium"); font-weight: 500 700; }
+@font-face { font-family: "IntelOne Text"; src: local("IntelOne Text Light"), local("IntelOneText-Light"); font-weight: 300; }
+@font-face { font-family: "IntelOne Text"; src: local("IntelOne Text Light Italic"), local("IntelOneText-LightItalic"); font-weight: 300; font-style: italic; }
+@font-face { font-family: "IntelOne Text"; src: local("IntelOne Text"), local("IntelOneText-Regular"); font-weight: 400; }
+@font-face { font-family: "IntelOne Text"; src: local("IntelOne Text Italic"), local("IntelOneText-Italic"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "IntelOne Text"; src: local("IntelOne Text Medium"), local("IntelOneText-Medium"); font-weight: 500 700; }
+@font-face { font-family: "Plex"; src: url("../assets/fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2"); font-weight: 300; }
+@font-face { font-family: "Plex"; src: url("../assets/fonts/ibm-plex-sans-latin-300-italic.woff2") format("woff2"); font-weight: 300; font-style: italic; }
+@font-face { font-family: "Plex"; src: url("../assets/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex"; src: url("../assets/fonts/ibm-plex-sans-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Plex"; src: url("../assets/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500 700; }
+
+:root {
+  --display: "IntelOne Display", "Plex", "Segoe UI", Helvetica, Arial, sans-serif;
+  --text: "IntelOne Text", "Plex", "Segoe UI", Helvetica, Arial, sans-serif;
+  --blue: #0068b5; --navy: #00285a; --teal: #005b85; --cyan: #00c7fd; --ink: #262626; --muted: #808080; --soft: #f4f4f4; --line: #d6d6d6; --ai: #8f93ff; --focus: #0054ae;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--text); color: var(--ink); background: #fff; font-size: 16px; line-height: 1.3; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg { flex: none; }
+.wrap { width: 1140px; margin: 0 auto; }
+h2.sec-h { font-family: var(--display); font-weight: 300; font-size: 26px; color: #000; margin: 0 0 40px; }
+.center { text-align: center; }
+.link { color: var(--blue); text-decoration: underline; text-decoration-style: dashed; text-decoration-color: #84b5dc; text-underline-offset: 4px; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; }
+.link svg { width: 14px; height: 12px; }
+.spark { width: 22px; height: 22px; vertical-align: -3px; }
+
+/* Header */
+.top { display: flex; align-items: center; height: 48px; padding: 0 47px 0 57px; }
+.logo { display: block; line-height: 0; }
+.burger { margin-left: 28px; background: none; border: 0; padding: 4px; line-height: 0; }
+.top__right { margin-left: auto; display: flex; align-items: center; font-family: var(--display); font-size: 14px; color: var(--blue); }
+.top__right > * { width: 54px; display: grid; place-items: center; }
+.top__right .support { width: auto; margin-right: 40px; }
+.sub { display: flex; align-items: stretch; height: 56px; padding-left: 52px; position: relative; }
+.sub::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(180deg, #33d6fd, #7fe3fe); z-index: 1; }
+.sub__title { font-family: var(--display); font-size: 26px; color: var(--muted); align-self: center; margin-right: 52px; }
+.sub a { display: flex; align-items: center; gap: 10px; padding: 0 16px; font-family: var(--display); font-size: 16px; text-decoration: none; color: var(--blue); }
+.sub a.is-on { background: #b5ecfd; font-weight: 500; color: var(--navy); }
+
+/* Hero */
+.hero { margin-top: 8px; height: 371px; background: url("../assets/img/intel/retail/hero.jpg") center / cover; display: grid; place-items: center; text-align: center; color: #f3f6ec; }
+.hero h1 { font-family: var(--display); font-weight: 300; font-size: 64px; line-height: 1.15; margin: 0 0 22px; }
+.hero p { font-size: 16px; line-height: 1.35; max-width: 680px; margin: 0 auto; }
+
+/* Retail business needs */
+.needs { position: relative; padding: 40px 0 70px; background: url("../assets/img/intel/retail/needs-bg.jpg") top center / 100% 512px no-repeat; }
+.needs h2.sec-h { text-align: center; margin-bottom: 28px; }
+.video { position: relative; display: block; margin: 0 auto; border: 0; padding: 0; background: #000; line-height: 0; }
+.video img { display: block; width: 100%; }
+.video--store { width: 750px; }
+.video::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,0); transition: background .2s; }
+.video:hover::after { background: rgba(255,255,255,.06); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 30px; margin-top: 64px; }
+.stat__num { display: flex; align-items: flex-start; gap: 12px; color: var(--teal); min-height: 62px; position: relative; padding: 14px 0 0 16px; }
+.stat__num::before { content: ""; position: absolute; left: 0; top: 0; width: 16px; height: 16px; background: var(--sq); }
+.stat__num b { font-family: var(--display); font-weight: 500; font-size: 40px; line-height: 1; }
+.stat__num b sup { font-size: 20px; vertical-align: 16px; margin-left: 1px; }
+.stat__num span { font-weight: 500; font-size: 16px; line-height: 1.25; padding-top: 2px; }
+.stat h3 { font-family: var(--display); font-weight: 300; font-size: 22px; line-height: 1.3; margin: 8px 0 14px; min-height: 58px; }
+.stat p { margin: 0 0 14px; }
+.stat ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; justify-items: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { border: 1px solid #8c8c8c; background: #fff; padding: 6px 14px; font-size: 16px; line-height: 1.25; text-align: center; border-radius: 1px; }
+button.chip:hover { border-color: var(--blue); color: var(--blue); }
+.chip.is-on { border: 2px solid #6f6df5; padding: 5px 13px; font-weight: 500; }
+.prompt { display: flex; align-items: center; border: 1px solid #777; background: #fff; padding: 6px 6px 6px 10px; margin-top: 14px; }
+.prompt input { flex: 1; min-width: 0; border: 0; font-size: 16px; padding: 4px 4px; }
+.prompt input::placeholder { color: var(--muted); }
+.prompt input:focus { outline: none; }
+.prompt:focus-within { outline: 2px solid var(--focus); }
+.aibtn { width: 34px; height: 34px; border: 0; background: var(--blue); display: grid; place-items: center; padding: 0; }
+.aibtn:hover { background: var(--navy); }
+.fine { font-size: 12px; color: var(--muted); }
+
+/* AI answers */
+.answer { border: 1px solid #c9c9ff; background: #fff; box-shadow: 0 4px 18px rgba(80, 80, 200, .09); padding: 14px 16px 14px; margin-top: 14px; font-size: 15px; line-height: 1.35; position: relative; }
+.answer__who { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; margin-bottom: 8px; }
+.answer__who svg { width: 24px; height: 24px; }
+.answer p { margin: 0 0 8px; }
+.answer ul { margin: 4px 0 8px; padding-left: 20px; list-style: square; }
+.answer li { margin-bottom: 4px; }
+.answer .link { font-size: 15px; display: inline; }
+.answer .link svg { vertical-align: -1px; margin-left: 4px; }
+.answer__foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.answer__close { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 0; text-decoration: underline; }
+.w { opacity: 0; transition: opacity .18s; }
+.w.on { opacity: 1; }
+.dots { display: inline-flex; gap: 5px; padding: 6px 0; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: #8f93ff; animation: dot 1s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+/* Evolutions */
+.evo { position: relative; padding: 40px 0 70px; }
+.evo::before { content: ""; position: absolute; left: 0; right: 0; top: 250px; height: 1480px; background: url("../assets/img/intel/retail/wave.png") -80px top / 1600px auto no-repeat; pointer-events: none; z-index: 0; }
+.evo .wrap { position: relative; z-index: 1; }
+.evo h2.sec-h { text-align: center; }
+.cards { display: grid; grid-template-columns: repeat(3, 360px); gap: 30px; align-items: start; }
+.card { background: var(--soft); border: 1px solid transparent; padding: 16px 16px 18px; text-align: left; position: relative; transition: background .2s, border-color .2s; }
+.card.is-on { background: #fff; border-color: #bdbdbd; }
+.card:not(.is-on) { cursor: pointer; }
+.card:not(.is-on):hover { background: #ececec; }
+.card small { display: block; font-size: 14px; font-weight: 500; margin-bottom: 14px; }
+.card h3 { font-family: var(--display); font-weight: 300; font-size: 22px; line-height: 1.3; margin: 0 0 12px; }
+.card p { margin: 0 0 12px; font-size: 16px; line-height: 1.25; }
+.card__dig { display: none; align-items: center; gap: 6px; margin: 0 0 12px; }
+.card.is-on .card__dig { display: flex; }
+.qs { display: grid; gap: 12px; }
+.q { border: 1px solid #9a9a9a; background: #fff; padding: 13px 16px; text-align: center; font-size: 16px; line-height: 1.25; }
+.card:not(.is-on) .q { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.q:hover { border-color: var(--blue); color: var(--blue); }
+.q.is-asked { border-color: #6f6df5; border-width: 2px; padding: 12px 15px; }
+.card .prompt { display: none; padding: 8px 6px 8px 10px; }
+.card.is-on .prompt { display: flex; }
+
+/* AI and the future of retail */
+.future { position: relative; z-index: 1; padding: 20px 0 30px; }
+.future h2.sec-h { text-align: center; margin-bottom: 40px; }
+.player { display: grid; grid-template-columns: 570px 570px; height: 321px; }
+.player .video { width: 570px; height: 321px; }
+.tp { border: 1px solid #e2e2e2; border-left: 0; background: #fff; display: flex; flex-direction: column; min-height: 0; }
+.tp__tabs { display: flex; align-items: stretch; height: 52px; background: #f7f7f7; border-bottom: 1px solid #e8e8e8; padding: 0 10px; }
+.tp__tabs button { border: 0; background: none; color: var(--blue); padding: 0 12px; display: flex; gap: 6px; align-items: center; border-bottom: 3px solid transparent; }
+.tp__tabs button[aria-selected="true"] { border-bottom-color: var(--cyan); }
+.tp__tabs .expand { margin-left: auto; }
+.tp__body { flex: 1; overflow-y: auto; padding: 14px 18px 8px; font-size: 16px; line-height: 1.28; scrollbar-width: thin; }
+.tp__body p { margin: 0 0 14px; }
+.tp__body b { font-weight: 500; }
+.tp__body mark { background: #fff2a8; padding: 0 2px; }
+.tp__body .t { color: var(--blue); font-size: 13px; margin-right: 6px; }
+.tp__ai { display: flex; gap: 8px; padding: 0 18px 4px; }
+.aichip { border: 1px solid #a9adff; background: #fff; padding: 7px 12px; display: inline-flex; gap: 8px; align-items: center; font-size: 16px; }
+.aichip:hover, .aichip.is-on { border-color: #5f5ff2; background: #f5f5ff; }
+.tp__tools { display: flex; justify-content: flex-end; gap: 14px; padding: 4px 18px 10px; color: #aeaeae; }
+.tp__tools button { border: 0; background: none; padding: 0; color: #9a9a9a; line-height: 0; }
+.tp__tools button:hover { color: var(--blue); }
+.search { display: none; padding: 0 18px 8px; }
+.search.is-on { display: flex; }
+.search input { flex: 1; border: 1px solid #aaa; padding: 5px 8px; font-size: 14px; }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.topic { border: 1px solid #c9c9ff; background: #fff; padding: 4px 10px; font-size: 14px; }
+.topic:hover { border-color: var(--blue); color: var(--blue); }
+.plist { list-style: none; padding: 0; margin: 0; }
+.plist li { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eee; align-items: center; }
+.plist img { width: 96px; height: 54px; object-fit: cover; }
+.plist b { display: block; font-weight: 500; font-size: 15px; }
+.plist span { font-size: 13px; color: var(--muted); }
+
+/* Case studies */
+.cases { padding: 50px 0 60px; position: relative; z-index: 1; }
+.cases h2.sec-h { text-align: center; margin-bottom: 30px; }
+.flow { position: relative; height: 312px; width: 1140px; margin: 0 auto; }
+.case { position: absolute; top: 50%; left: 50%; width: 555px; height: 312px; border: 0; padding: 0; background: #000 center / cover; overflow: hidden; color: #fff; transition: transform .5s cubic-bezier(.3,.7,.3,1), opacity .5s, filter .5s; box-shadow: 0 8px 22px rgba(0,0,0,.18); }
+.case::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.55)); }
+.case span { position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-family: var(--display); font-weight: 300; font-size: 22px; padding: 0 30px; }
+.case[data-pos="0"] { transform: translate(-50%, -50%) scale(1); z-index: 3; }
+.case[data-pos="-1"] { transform: translate(calc(-50% - 330px), -50%) scale(.78); z-index: 2; filter: brightness(.7); cursor: pointer; }
+.case[data-pos="1"] { transform: translate(calc(-50% + 330px), -50%) scale(.78); z-index: 2; filter: brightness(.7); cursor: pointer; }
+.case__more { text-align: center; margin: 22px auto 0; max-width: 640px; min-height: 48px; }
+.case__more p { margin: 0 0 6px; }
+
+/* Find solutions */
+.find { padding: 40px 0 60px; }
+.find h2.sec-h { font-size: 26px; text-align: left; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+.steps { display: grid; grid-template-columns: 555px 555px; gap: 30px; }
+.step { background: var(--soft); border: 1px solid #bdbdbd; padding: 16px 16px 18px; min-height: 282px; display: flex; flex-direction: column; transition: opacity .3s; }
+.step h3 { font-size: 14px; font-weight: 500; margin: 0 0 24px; }
+.step.is-off { background: #fafafa; border-color: #e2e2e2; }
+.step.is-off h3, .step.is-off .chip, .step.is-off .go { color: #b5b5b5; border-color: #e2e2e2; }
+.step.is-off .chip { pointer-events: none; }
+.step .chip { font-size: 14px; padding: 6px 12px; }
+.step .chip.is-on { padding: 5px 11px; }
+.step .chip.is-on::after { content: " ×"; font-weight: 400; margin-left: 4px; }
+.else { border: 1px solid #8c8c8c; background: #fff; display: flex; align-items: center; padding: 8px 8px 8px 10px; margin-top: 24px; }
+.else label { flex: 1; display: flex; flex-direction: column; font-size: 14px; font-weight: 500; color: var(--muted); }
+.else input { border: 0; padding: 2px 0 0; font-size: 16px; color: var(--ink); }
+.else input:focus { outline: none; }
+.else:focus-within { outline: 2px solid var(--focus); }
+.else .aibtn { width: 40px; height: 36px; color: #fff; font-size: 28px; font-weight: 300; }
+.go { margin-top: auto; align-self: flex-end; display: flex; gap: 14px; align-items: center; border: 0; background: none; color: var(--ink); padding: 0; font-size: 16px; }
+.go i { width: 38px; height: 24px; border: 1px dashed currentColor; display: grid; place-items: center; font-style: normal; }
+.step:not(.is-off) .go i { border-style: solid; border-color: var(--blue); background: var(--blue); color: #fff; }
+.results { margin-top: 24px; }
+.results__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 14px; }
+.sol { border: 1px solid #e0e0e0; background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sol b { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.sol img { width: 100%; height: 150px; object-fit: cover; display: block; }
+.sol strong { color: var(--blue); font-weight: 500; font-size: 17px; line-height: 1.25; }
+.sol p { margin: 0; font-size: 15px; line-height: 1.3; }
+.sol .link { margin-top: auto; }
+
+/* Events */
+.events { padding: 30px 0 60px; }
+.events h2.sec-h { margin-bottom: 26px; }
+.ev { display: grid; grid-template-columns: 335px 1fr auto; padding: 4px 0; }
+.ev b { font-weight: 500; }
+
+/* Lead form */
+.lead { position: relative; height: 403px; background: linear-gradient(90deg, #ffc299 0%, #fff 48%); overflow: hidden; }
+.lead::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 735px; background: #b34700; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 75px 50%); }
+.lead .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 450px; height: 100%; align-items: center; }
+.lead h2 { font-family: var(--display); font-weight: 300; font-size: 26px; margin: 0 0 6px; }
+.lead p { margin: 0; }
+.form { display: grid; gap: 14px; }
+.form input, .form select { width: 100%; border: 1px solid #ccc; border-radius: 2px; background: #fff; padding: 16px 14px; font-size: 16px; color: var(--ink); }
+.form input::placeholder { color: #6a6d75; }
+.form .submit { justify-self: start; border: 0; background: #fff; color: var(--blue); padding: 10px 24px; }
+.form .fine { color: #fff; margin: 0; }
+.thanks { color: #fff; font-size: 18px; }
+
+/* Footer */
+.foot { background: #f4f4f4; padding: 34px 150px 30px; font-size: 13px; }
+.foot__links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 22px; font-size: 14px; }
+.foot__row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.foot__row .logo { margin-right: 16px; }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--navy); color: #fff; padding: 10px 16px; font-size: 14px; opacity: 0; transition: .2s; pointer-events: none; z-index: 50; }
+.toast.is-on { opacity: 1; transform: translateX(-50%); }
+
+@media (max-width: 1180px) {
+  .wrap { width: auto; padding: 0 24px; }
+  .stats, .cards, .steps, .results__grid { grid-template-columns: 1fr; gap: 30px; }
+  .player { grid-template-columns: 1fr; height: auto; } .player .video { width: 100%; height: auto; } .tp { border-left: 1px solid #e2e2e2; height: 380px; }
+  .video--store { width: 100%; }
+  .flow { width: 100%; height: 220px; } .case { width: 80%; height: 200px; } .case[data-pos="-1"], .case[data-pos="1"] { display: none; }
+  .ev { grid-template-columns: 1fr; gap: 4px; padding: 10px 0; }
+  .lead { height: auto; } .lead::after { display: none; } .lead .wrap { grid-template-columns: 1fr; padding: 40px 24px; gap: 24px; } .form .fine, .thanks { color: var(--ink); }
+  .top, .foot { padding-left: 24px; padding-right: 24px; } .sub { padding-left: 24px; overflow-x: auto; } .sub__title, .top__right .support { display: none; }
+  .hero h1 { font-size: 44px; }
+}
+</style>
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="#" aria-label="Intel home (prototype)"><svg width="61" height="24" viewBox="0 0 61 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.01796 0.795615H0.71875V5.09483H5.01796V0.795615Z" fill="#00C7FD"/><path d="M4.91314 23.1945V7.69588H0.828125V23.1792H4.91314V23.1945ZM31.963 23.3475V19.5531C31.3663 19.5531 30.8614 19.5225 30.4942 19.4613C30.0658 19.4002 29.7445 19.2472 29.5303 19.033C29.3162 18.8188 29.1785 18.5128 29.102 18.0997C29.0408 17.7172 29.0102 17.2123 29.0102 16.6003V11.1995H31.963V7.69588H29.0102V1.6678H24.9251V16.6462C24.9251 17.9161 25.0322 18.9871 25.2464 19.8438C25.4606 20.6853 25.8278 21.3738 26.3327 21.894C26.8376 22.4142 27.5108 22.7814 28.3217 23.0109C29.1479 23.2404 30.1882 23.3475 31.4275 23.3475H31.963ZM55.3409 23.1945V0.474428H51.2559V23.1945H55.3409ZM20.9931 9.22585C19.8609 8.00188 18.2698 7.38989 16.2502 7.38989C15.271 7.38989 14.3684 7.58879 13.5728 7.98658C12.7619 8.38437 12.0887 8.93516 11.5379 9.63895L11.3237 9.92964V9.66955V7.69588H7.29989V23.1792H11.3543V14.9326V15.4987C11.3543 15.4069 11.3543 15.3151 11.3543 15.2233C11.4002 13.7699 11.7521 12.6989 12.4253 12.0104C13.1444 11.276 14.0165 10.9088 15.0109 10.9088C16.189 10.9088 17.0917 11.276 17.6884 11.9798C18.2698 12.6836 18.5758 13.6781 18.5758 14.9479V14.9938V23.1792H22.6914V14.3972C22.7067 12.194 22.1253 10.4498 20.9931 9.22585ZM49.1446 15.4222C49.1446 14.3054 48.9457 13.265 48.5632 12.2858C48.1654 11.3219 47.6146 10.4651 46.9261 9.73074C46.2223 8.99636 45.3808 8.43027 44.4017 8.01718C43.4225 7.60409 42.3362 7.40519 41.1581 7.40519C40.0412 7.40519 38.9856 7.61939 38.0064 8.03248C37.0272 8.46087 36.1704 9.02696 35.4513 9.74604C34.7322 10.4651 34.1509 11.3219 33.7378 12.3011C33.3094 13.2803 33.1105 14.336 33.1105 15.4528C33.1105 16.5697 33.3094 17.6254 33.7072 18.6046C34.105 19.5837 34.671 20.4405 35.3748 21.1596C36.0786 21.8787 36.9507 22.4601 37.9605 22.8732C38.9703 23.3016 40.0871 23.5158 41.2805 23.5158C44.7382 23.5158 46.8802 21.9399 48.1654 20.4711L45.2278 18.2374C44.6158 18.9718 43.1471 19.9662 41.3111 19.9662C40.1636 19.9662 39.2151 19.7061 38.496 19.1707C37.7769 18.6505 37.2873 17.9161 37.0272 17.0134L36.9813 16.8757H49.1446V15.4222ZM37.0119 13.9994C37.0119 12.8672 38.3124 10.8935 41.1122 10.8782C43.9121 10.8782 45.2278 12.8519 45.2278 13.9841L37.0119 13.9994Z" fill="#0068B5"/></svg></a>
+    <button class="burger" type="button" aria-label="Menu"><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M20 0V2L0 2L0 0L20 0ZM20 8V10L0 10L0 8L20 8ZM15.8691 18V16L0 16L0 18L15.8691 18ZM19.8691 18V16H17.8691V18H19.8691Z" fill-rule="evenodd" fill="#0068B5"/></svg></button>
+    <nav class="top__right" aria-label="Utilities"><a class="support" href="#" style="text-decoration:none">Support</a>
+      <span><svg width="23" height="23" viewBox="0 0 23 23" aria-hidden="true"><path d="M22.8 20.78L20.66 22.92L18.52 20.78L20.66 18.64L22.8 20.78ZM19.69 17.57L17.55 19.71L14.41 16.55C13.62 17.11 12.78 17.53 11.88 17.82C10.98 18.1 10.06 18.25 9.13 18.25C7.94 18.25 6.79 18.02 5.69 17.57C4.56 17.12 3.56 16.46 2.67 15.57C1.51 14.41 .72 13.03 .3 11.44C-.1 9.89-.1 8.34.3 6.81C.72 5.21 1.51 3.83 2.68 2.67C3.85 1.51 5.24.72 6.83.3C8.37-.1 9.91-.1 11.46.3C13.05.72 14.43 1.51 15.6 2.67C16.65 3.73 17.39 4.95 17.83 6.35C18.26 7.71 18.37 9.1 18.14 10.52C17.92 11.93 17.39 13.23 16.55 14.41L19.69 17.57ZM13.5 4.76C12.91 4.18 12.24 3.73 11.49 3.43C10.74 3.13 9.96 2.97 9.16 2.97C8.35 2.97 7.57 3.13 6.82 3.43C6.07 3.73 5.4 4.18 4.81 4.76C4.02 5.55 3.49 6.48 3.22 7.53C2.95 8.58 2.95 9.64 3.22 10.69C3.49 11.75 4.02 12.67 4.8 13.46C5.58 14.25 6.5 14.78 7.55 15.06C8.61 15.34 9.66 15.34 10.73 15.07C11.79 14.8 12.71 14.27 13.5 13.48C14.29 12.69 14.82 11.77 15.1 10.71C15.37 9.66 15.37 8.6 15.1 7.54C14.82 6.48 14.29 5.55 13.5 4.76Z" fill="#0068B5"/></svg></span>
+      <span><svg width="21" height="21" viewBox="0 0 21 21" aria-hidden="true"><circle cx="10.3" cy="10.4" r="9.1" fill="none" stroke="#0068B5" stroke-width="2.2"/><ellipse cx="10.3" cy="10.4" rx="3.4" ry="9.1" fill="none" stroke="#0068B5" stroke-width="1.8"/><path d="M1.5 10.4h17.6" stroke="#0068B5" stroke-width="2.2"/></svg></span>
+      <span><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><circle cx="8.9" cy="5.5" r="4.4" fill="none" stroke="#0068B5" stroke-width="2.2"/><path d="M1.1 19c.4-4.1 3.8-7.2 7.9-7.2s7.5 3.1 7.7 7.2H4.4" fill="none" stroke="#0068B5" stroke-width="2.2"/><path d="M0 18.99h2.25v2.23H0z" fill="#0068B5"/></svg></span>
+      <span><svg width="19" height="19" viewBox="0 0 19 19" aria-hidden="true" fill="#0068B5"><rect width="3" height="3"/><rect x="8" width="3" height="3"/><rect x="16" width="3" height="3"/><rect y="8" width="3" height="3"/><rect x="8" y="8" width="3" height="3"/><rect x="16" y="8" width="3" height="3"/><rect y="16" width="3" height="3"/><rect x="8" y="16" width="3" height="3"/><rect x="16" y="16" width="3" height="3"/></svg></span>
+    </nav>
+  </header>
+  <nav class="sub" aria-label="Solutions">
+    <span class="sub__title">Solutions</span>
+    <a href="#">By Topic <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M12.21 4.35L6.96 9.13C6.8 9.27 6.55 9.27 6.39 9.13L1.14 4.35C.99 4.21.99 3.98 1.14 3.84L1.7 3.33C1.86 3.2 2.11 3.2 2.27 3.33L6.39 7.1C6.55 7.23 6.8 7.23 6.96 7.1L11.08 3.36C11.23 3.22 11.49 3.22 11.64 3.36L12.21 3.87C12.33 4 12.33 4.21 12.21 4.35Z" fill="currentColor"/></svg></a><a href="#" class="is-on" aria-current="page">By Industry <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M12.21 4.35L6.96 9.13C6.8 9.27 6.55 9.27 6.39 9.13L1.14 4.35C.99 4.21.99 3.98 1.14 3.84L1.7 3.33C1.86 3.2 2.11 3.2 2.27 3.33L6.39 7.1C6.55 7.23 6.8 7.23 6.96 7.1L11.08 3.36C11.23 3.22 11.49 3.22 11.64 3.36L12.21 3.87C12.33 4 12.33 4.21 12.21 4.35Z" fill="currentColor"/></svg></a><a href="#">Resources <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M12.21 4.35L6.96 9.13C6.8 9.27 6.55 9.27 6.39 9.13L1.14 4.35C.99 4.21.99 3.98 1.14 3.84L1.7 3.33C1.86 3.2 2.11 3.2 2.27 3.33L6.39 7.1C6.55 7.23 6.8 7.23 6.96 7.1L11.08 3.36C11.23 3.22 11.49 3.22 11.64 3.36L12.21 3.87C12.33 4 12.33 4.21 12.21 4.35Z" fill="currentColor"/></svg></a><a href="#">Marketplace <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M12.21 4.35L6.96 9.13C6.8 9.27 6.55 9.27 6.39 9.13L1.14 4.35C.99 4.21.99 3.98 1.14 3.84L1.7 3.33C1.86 3.2 2.11 3.2 2.27 3.33L6.39 7.1C6.55 7.23 6.8 7.23 6.96 7.1L11.08 3.36C11.23 3.22 11.49 3.22 11.64 3.36L12.21 3.87C12.33 4 12.33 4.21 12.21 4.35Z" fill="currentColor"/></svg></a>
+  </nav>
+  <section class="hero">
+    <div>
+      <h1>Retail Technology</h1>
+      <p>From the shelf to the supply chain, Intel® technology helps retailers turn the data they already have into better experiences for shoppers and the people who serve them.</p>
+    </div>
+  </section>
+
+  <section class="needs" aria-labelledby="needs-h">
+    <div class="wrap">
+      <h2 class="sec-h" id="needs-h">Retail Business Needs</h2>
+      <button class="video video--store" type="button" data-video aria-label="Play video: How retailers use AI in the store"><img src="../assets/img/intel/retail/video-store.jpg" width="750" height="422" alt=""></button>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat__num" style="--sq:#7fad3d"><b>15<sup>%</sup></b><span>Increased average transaction value</span></div>
+          <h3>Provide exciting digital touchpoints</h3>
+          <p>Interactive signage and self-service kiosks help shoppers find what they came for, and what goes with it.</p>
+          <ul><li><a class="link" href="#">Digital Signage <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li><li><a class="link" href="#">Kiosks <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li><li><a class="link" href="#">Book a call <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li></ul>
+        </div>
+        <div class="stat">
+          <div class="stat__num" style="--sq:#f2545b"><b>25<sup>%</sup></b><span>Reduced carrying costs</span></div>
+          <h3>Optimize supply chain and operations</h3>
+          <p>Know what’s on the shelf and in the back room, so you order what sells.</p>
+          <ul><li><a class="link" href="#">Retail Analytics <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li><li><a class="link" href="#">Point of Sale <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li><li><a class="link" href="#">Book a call <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li></ul>
+        </div>
+        <div class="stat">
+          <div class="stat__num" style="--sq:#f7c22c"><b>20<sup>%</sup></b><span>Increased conversion rate</span></div>
+          <h3>Create omnichannel shopping experiences</h3>
+          <p>Connect online and in-store journeys so people can browse, buy and pick up however they like.</p>
+          <ul><li><a class="link" href="#">Omnichannel Retail <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li><li><a class="link" href="#">Book a call <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li></ul>
+        </div>
+        <div class="stat" id="custom">
+          <div class="stat__num" style="--sq:#8a5aa8"><b>40<sup>%</sup></b><span style="padding-top:14px">Boost in net profit</span></div>
+          <h3>Customize your retail AI <svg class="spark" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#262626" stroke-width="1.4"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#262626"/></svg></h3>
+          <p>Find the right solutions for your business using Intel® AI.</p>
+          <ul style="margin-bottom:16px"><li><a class="link" href="#">AI in Retail <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></a></li></ul>
+          <div class="chips" id="needChips">
+            <button class="chip" type="button" data-need="stock">Smart stock</button>
+            <button class="chip" type="button" data-need="security">AI security</button>
+            <button class="chip" type="button" data-need="campaigns">Personalizing campaigns with AI</button>
+          </div>
+          <form class="prompt" id="needForm"><label class="sr-only" for="needQ">Type your business needs</label><input id="needQ" placeholder="Type your business needs:" autocomplete="off"><button class="aibtn" type="submit" aria-label="Ask Intel AI"><svg class="" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#fff"/></svg></button></form>
+          <div id="needOut" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:34px">Percentages are illustrative placeholders in this prototype.</p>
+    </div>
+  </section>
+
+  <section class="evo" aria-labelledby="evo-h">
+    <div class="wrap">
+      <h2 class="sec-h" id="evo-h">Current Retail Tech Evolutions</h2>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <section class="future" aria-labelledby="fut-h">
+    <div class="wrap">
+      <h2 class="sec-h" id="fut-h">AI and the Future of Retail</h2>
+      <div class="player">
+        <button class="video" type="button" data-video aria-label="Play video: AI and the future of retail"><img src="../assets/img/intel/retail/video-ai.jpg" width="570" height="321" alt=""></button>
+        <div class="tp">
+          <div class="tp__tabs" role="tablist">
+            <button role="tab" aria-selected="false" data-tab="playlist"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 2h11M1 7h11M1 12h7"/><path d="M16 1v11"/><circle cx="14" cy="12.5" r="2.2" fill="currentColor" stroke="none"/><path d="M16 1l3 1.5"/></svg> Playlist</button>
+            <button role="tab" aria-selected="true" data-tab="transcript">Transcript</button>
+            <button class="expand" type="button" aria-label="Expand" data-toast="Full-screen view isn’t part of this prototype"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="#262626" stroke-width="2"><path d="M10 2h6v6M16 2l-6 6M8 16H2v-6M2 16l6-6"/></svg></button>
+          </div>
+          <div class="search" id="search"><label class="sr-only" for="sq">Search the transcript</label><input id="sq" placeholder="Search the transcript"></div>
+          <div class="tp__body" id="tp" aria-live="polite"></div>
+          <div class="tp__ai" id="tpAi">
+            <button class="aichip" type="button" data-ai="summary">AI generated summary <svg class="" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#262626" stroke-width="1.4"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#262626"/></svg></button>
+            <button class="aichip" type="button" data-ai="topics">AI generated topics <svg class="" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#262626" stroke-width="1.4"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#262626"/></svg></button>
+          </div>
+          <div class="tp__tools">
+            <button type="button" aria-label="Search the transcript" data-search><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7.5" cy="7.5" r="5.8"/><path d="M12 12l5 5"/></svg></button>
+            <button type="button" aria-label="Copy transcript" data-toast="Transcript copied"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="9" height="11"/><path d="M2 12V2h8"/></svg></button>
+            <button type="button" aria-label="Share" data-toast="Link copied"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><circle cx="14" cy="3.5" r="2.5"/><circle cx="4" cy="9" r="2.5"/><circle cx="14" cy="14.5" r="2.5"/><path d="M4 9l10-5.5M4 9l10 5.5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cases" aria-labelledby="cases-h">
+    <h2 class="sec-h" id="cases-h">Explore Retail Case Studies</h2>
+    <div class="flow" id="flow"></div>
+    <div class="case__more" id="caseMore" aria-live="polite"></div>
+  </section>
+
+  <section class="find" aria-labelledby="find-h">
+    <div class="wrap">
+      <h2 class="sec-h" id="find-h">Find solutions and build your case with Intel® AI <svg class="" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#262626" stroke-width="1.2"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#262626"/></svg></h2>
+      <div class="steps">
+        <div class="step" id="step1">
+          <h3>1. My Role</h3>
+          <div class="chips" id="roles"></div>
+          <form class="else" id="roleForm"><label>Something else:<input id="roleQ" placeholder="Describe your role" autocomplete="off"></label><button class="aibtn" type="submit" aria-label="Add role">+</button></form>
+        </div>
+        <div class="step is-off" id="step2">
+          <h3>2. Area of focus</h3>
+          <div class="chips" id="focus"></div>
+          <button class="go" type="button" id="go" disabled>Discover solutions <i><svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg></i></button>
+        </div>
+      </div>
+      <div class="results" id="results" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="events" aria-labelledby="ev-h">
+    <div class="wrap">
+      <h2 class="sec-h" id="ev-h">Retail Events</h2>
+      <div class="ev"><b>Intel Innovation</b><span>Sessions for developers building and deploying AI, from the cloud to the store edge.</span><a class="link" href="#">Explore sessions</a></div>
+      <div class="ev"><b>Intel Vision</b><span>Business and technology leaders on putting AI to work across the enterprise.</span><a class="link" href="#">Watch highlights</a></div>
+    </div>
+  </section>
+
+  <section class="lead" aria-labelledby="lead-h">
+    <div class="wrap">
+      <div><h2 id="lead-h">Let’s start a dialogue.</h2><p>Tell us about your stores, and a retail specialist will follow up.</p></div>
+      <form class="form" id="leadForm">
+        <label class="sr-only" for="em">Business email address</label><input id="em" type="email" placeholder="Business Email Address">
+        <label class="sr-only" for="co">Company</label><input id="co" placeholder="Company">
+        <label class="sr-only" for="cr">Country / Region</label><select id="cr"><option>Country / Region</option><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Germany</option><option>India</option><option>Japan</option></select>
+        <button class="submit" type="submit">Submit</button>
+        <p class="fine">This is a design prototype: nothing you enter here is sent or stored.</p>
+      </form>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <nav class="foot__links" aria-label="Footer"><span>Company Overview</span><span>Contact Intel</span><span>Newsroom</span><span>Investors</span><span>Careers</span><span>Corporate Responsibility</span><span>Inclusion</span><span>Public Policy</span></nav>
+    <div class="foot__row"><span class="logo"><svg width="61" height="24" viewBox="0 0 61 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.01796 0.795615H0.71875V5.09483H5.01796V0.795615Z" fill="#00C7FD"/><path d="M4.91314 23.1945V7.69588H0.828125V23.1792H4.91314V23.1945ZM31.963 23.3475V19.5531C31.3663 19.5531 30.8614 19.5225 30.4942 19.4613C30.0658 19.4002 29.7445 19.2472 29.5303 19.033C29.3162 18.8188 29.1785 18.5128 29.102 18.0997C29.0408 17.7172 29.0102 17.2123 29.0102 16.6003V11.1995H31.963V7.69588H29.0102V1.6678H24.9251V16.6462C24.9251 17.9161 25.0322 18.9871 25.2464 19.8438C25.4606 20.6853 25.8278 21.3738 26.3327 21.894C26.8376 22.4142 27.5108 22.7814 28.3217 23.0109C29.1479 23.2404 30.1882 23.3475 31.4275 23.3475H31.963ZM55.3409 23.1945V0.474428H51.2559V23.1945H55.3409ZM20.9931 9.22585C19.8609 8.00188 18.2698 7.38989 16.2502 7.38989C15.271 7.38989 14.3684 7.58879 13.5728 7.98658C12.7619 8.38437 12.0887 8.93516 11.5379 9.63895L11.3237 9.92964V9.66955V7.69588H7.29989V23.1792H11.3543V14.9326V15.4987C11.3543 15.4069 11.3543 15.3151 11.3543 15.2233C11.4002 13.7699 11.7521 12.6989 12.4253 12.0104C13.1444 11.276 14.0165 10.9088 15.0109 10.9088C16.189 10.9088 17.0917 11.276 17.6884 11.9798C18.2698 12.6836 18.5758 13.6781 18.5758 14.9479V14.9938V23.1792H22.6914V14.3972C22.7067 12.194 22.1253 10.4498 20.9931 9.22585ZM49.1446 15.4222C49.1446 14.3054 48.9457 13.265 48.5632 12.2858C48.1654 11.3219 47.6146 10.4651 46.9261 9.73074C46.2223 8.99636 45.3808 8.43027 44.4017 8.01718C43.4225 7.60409 42.3362 7.40519 41.1581 7.40519C40.0412 7.40519 38.9856 7.61939 38.0064 8.03248C37.0272 8.46087 36.1704 9.02696 35.4513 9.74604C34.7322 10.4651 34.1509 11.3219 33.7378 12.3011C33.3094 13.2803 33.1105 14.336 33.1105 15.4528C33.1105 16.5697 33.3094 17.6254 33.7072 18.6046C34.105 19.5837 34.671 20.4405 35.3748 21.1596C36.0786 21.8787 36.9507 22.4601 37.9605 22.8732C38.9703 23.3016 40.0871 23.5158 41.2805 23.5158C44.7382 23.5158 46.8802 21.9399 48.1654 20.4711L45.2278 18.2374C44.6158 18.9718 43.1471 19.9662 41.3111 19.9662C40.1636 19.9662 39.2151 19.7061 38.496 19.1707C37.7769 18.6505 37.2873 17.9161 37.0272 17.0134L36.9813 16.8757H49.1446V15.4222ZM37.0119 13.9994C37.0119 12.8672 38.3124 10.8935 41.1122 10.8782C43.9121 10.8782 45.2278 12.8519 45.2278 13.9841L37.0119 13.9994Z" fill="#0068B5"/></svg></span><span>© Intel Corporation</span><span>Terms of Use</span><span>*Trademarks</span><span>Cookies</span><span>Privacy</span><span>Supply Chain Transparency</span><span>Site Map</span></div>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+
+<script>
+const IMG = "../assets/img/intel/";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("is-on"), 2200); };
+const AIAV = `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="aig" x1="0" y1="16" x2="32" y2="16" gradientUnits="userSpaceOnUse"><stop stop-color="#B4F0FF"/><stop offset="1" stop-color="#98A1FF"/></linearGradient></defs><rect width="32" height="32" rx="4" fill="url(#aig)"/><path d="M15.04 6.63c.27-.97 1.65-.97 1.92 0l1.69 6.02c.1.34.36.6.69.7l6.03 1.69c.97.27.97 1.65 0 1.92l-6.03 1.69c-.33.1-.59.36-.69.7l-1.69 6.02c-.27.97-1.65.97-1.92 0l-1.69-6.02c-.1-.34-.36-.6-.69-.7l-6.03-1.69c-.97-.27-.97-1.65 0-1.92l6.03-1.69c.33-.1.59-.36.69-.7z" fill="none" stroke="#fff" stroke-width="1.25"/><path d="M7.52 4.91c.14-.49.83-.49.96 0l.38 1.35c.05.17.18.3.35.35l1.34.38c.49.13.49.82 0 .96l-1.34.38c-.17.05-.3.18-.35.35l-.38 1.35c-.13.49-.82.49-.96 0l-.38-1.35c-.05-.17-.18-.3-.35-.35l-1.34-.38c-.49-.14-.49-.83 0-.96l1.34-.38c.17-.05.3-.18.35-.35zM23.52 21.45c.14-.49.83-.49.96 0l.38 1.35c.05.17.18.3.35.35l1.34.38c.49.13.49.82 0 .96l-1.34.38c-.17.05-.3.18-.35.35l-.38 1.35c-.13.49-.82.49-.96 0l-.38-1.35c-.05-.17-.18-.3-.35-.35l-1.34-.38c-.49-.14-.49-.83 0-.96l1.34-.38c.17-.05.3-.18.35-.35z" fill="#fff"/></svg>`;
+const ARROW = `<svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h12M7.5 1.5 12 6l-4.5 4.5"/></svg>`;
+
+/* Streamed AI answer: thinking dots, then words fade in */
+function answer(host, html, { replace = true, label = "Intel AI" } = {}) {
+  const box = document.createElement("div"); box.className = "answer";
+  box.innerHTML = `<div class="answer__who">${AIAV}${label}</div><div class="answer__body"><span class="dots"><i></i><i></i><i></i></span></div>`;
+  if (replace) host.innerHTML = "";
+  host.append(box);
+  const body = $(".answer__body", box);
+  return new Promise((done) => setTimeout(() => {
+    body.innerHTML = html;
+    const words = [];
+    const walk = (n) => { [...n.childNodes].forEach((c) => {
+      if (c.nodeType === 3) { const parts = c.data.split(/(\s+)/); const frag = document.createDocumentFragment();
+        parts.forEach((p) => { if (!p) return; if (/^\s+$/.test(p)) frag.append(p); else { const s = document.createElement("span"); s.className = "w"; s.textContent = p; frag.append(s); words.push(s); } }); c.replaceWith(frag); }
+      else if (c.nodeType === 1 && !c.matches("svg")) walk(c); }); };
+    walk(body);
+    body.querySelectorAll("svg, img").forEach((e) => e.classList.add("w"));
+    let i = 0; const tick = () => { for (let k = 0; k < 3 && i < words.length; k++) words[i++].classList.add("on"); if (i < words.length) setTimeout(tick, 28); else { body.querySelectorAll(".w").forEach((e) => e.classList.add("on")); done(box); } };
+    tick();
+  }, 750));
+}
+const ul = (a) => `<ul>${a.map((t) => `<li>${t}</li>`).join("")}</ul>`;
+
+/* 1. Customize your retail AI */
+const NEEDS = {
+  stock: { q: "Smart stock", a: `<p>Smart stock keeps shelves full without over-ordering:</p>${ul(["Shelf cameras spot gaps and misplaced items as they happen", "Store-level analytics forecast demand by item and day", "Alerts tell associates what to restock first"])}<a class="link" href="#">Explore smart stock solutions ${ARROW}</a>` },
+  security: { q: "AI security", a: `<p>AI can help protect stores without slowing shoppers down:</p>${ul(["Self-checkout vision flags missed or switched scans", "Video analytics highlight unusual activity for staff to review", "Edge processing keeps video in the store"])}<a class="link" href="#">Explore loss prevention ${ARROW}</a>` },
+  campaigns: { q: "Personalizing campaigns with AI", a: `<p>Personalization works best when it reaches people in the moment:</p>${ul(["Digital signage that changes with time of day and stock levels", "Offers matched to loyalty segments, not individuals", "Anonymous audience measurement to see what lands"])}<a class="link" href="#">Explore personalized experiences ${ARROW}</a>` }
+};
+function needAnswer(q) {
+  const t = q.toLowerCase();
+  if (/stock|shelf|inventory|produce|out-of|outof|waste|fresh/.test(t)) return `<p>For “${esc(q)}”, most retailers start with visibility, then automate:</p>${ul(["Computer vision on shelves and display cases to catch gaps early", "Shrink and spoilage tracking by item, so orders match what sells", "Daily restock lists ranked by lost sales"])}<a class="link" href="#">See inventory solutions ${ARROW}</a>`;
+  if (/theft|loss|secur|shrink/.test(t)) return NEEDS.security.a;
+  if (/personal|campaign|loyal|offer|sign/.test(t)) return NEEDS.campaigns.a;
+  return `<p>Here’s where Intel® solutions usually help with “${esc(q)}”:</p>${ul(["Retail analytics to measure the problem in each store", "Edge AI to act on it in real time", "A pilot in a handful of stores before scaling"])}<a class="link" href="#">Talk to a retail specialist ${ARROW}</a>`;
+}
+document.querySelectorAll("[data-need]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-need]").forEach((x) => x.classList.toggle("is-on", x === b));
+  answer($("#needOut"), NEEDS[b.dataset.need].a);
+}));
+$("#needForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("#needQ").value.trim(); if (!q) return; document.querySelectorAll("[data-need]").forEach((x) => x.classList.remove("is-on")); answer($("#needOut"), needAnswer(q)); });
+
+/* 2. Current retail tech evolutions */
+const CARDS = [
+  { kind: "Emerging Technology", title: "Real-time insights at the Edge", body: "Processing video and sensor data inside the store, instead of in the cloud, lets teams act in seconds: restock a gap, open a lane, or clean a spill before anyone slips.",
+    qs: [["How could this be used to optimize a store layout?", `<p>Edge analytics can map how shoppers move through a store, without identifying anyone:</p>${ul(["See which aisles draw traffic and where people stall", "Test a new endcap or display against real dwell time", "Put high-margin items along the busiest paths"])}<p>Most retailers start with one department, then compare layouts week over week.</p>`],
+         ["What are the key benefits of implementing real-time insights at the edge for retail?", `${ul(["<b>Speed:</b> decisions in seconds, not after the nightly upload", "<b>Privacy:</b> video stays in the store; only anonymous events leave", "<b>Cost:</b> less bandwidth and cloud storage", "<b>Resilience:</b> keeps working when the connection drops"])}`]] },
+  { kind: "Featured Products", title: "OpenVINO™ toolkit paired with the power of Intel® Xeon® Scalable Processors", body: "Run computer vision and generative AI on the servers that already run store operations, optimized with the open source OpenVINO™ toolkit.",
+    qs: [["Which retail workloads can run on Xeon processors?", `<p>Many store workloads can share the same servers:</p>${ul(["Shelf and planogram monitoring", "Self-checkout and loss prevention vision", "People counting and queue alerts", "Assistants that answer associate questions"])}<p>OpenVINO™ optimizes the models for the Intel® hardware you already have.</p>`],
+         ["Do we need GPUs to get started?", `<p>Not always. It depends on how many camera streams you run and how large your models are. A proof of concept on existing servers is the quickest way to find out, and you can add accelerators later where they pay off.</p>`]] },
+  { kind: "Customer Experience", title: "Using Computer Vision for Automated Checkout", body: "Cameras recognize items as shoppers scan or place them, making self-checkout faster and catching missed scans before they become losses.",
+    qs: [["How does it handle produce without barcodes?", `<p>A camera over the scale recognizes the item, so shoppers pick from a few suggestions instead of searching a menu:</p>${ul(["Suggests the likely match: “Honeycrisp apples?”", "Learns your store’s produce and packaging", "Falls back to search when it isn’t sure"])}`],
+         ["What does it take to add to existing lanes?", `<p>Usually a camera per lane and an edge device or in-store server. Most of the work is training on your products and connecting to your point-of-sale software.</p>`]] }
+];
+let active = 0;
+function renderCards() {
+  $("#cards").innerHTML = CARDS.map((c, i) => `<article class="card${i === active ? " is-on" : ""}" data-card="${i}" ${i === active ? "" : `tabindex="0" role="button" aria-label="Open ${esc(c.title)}"`}>
+    <small>${c.kind}</small><h3>${c.title}</h3><p>${c.body}</p>
+    <p class="card__dig">Dig deeper with <b style="font-weight:500">Intel® AI</b> <svg class="" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#262626" stroke-width="1.4"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#262626"/></svg></p>
+    <div class="qs">${c.qs.map(([q], j) => `<button class="q" type="button" data-q="${j}">${q}</button>`).join("")}</div>
+    <form class="prompt" data-ask="${i}"><label class="sr-only" for="ask${i}">Ask anything</label><input id="ask${i}" placeholder="Ask anything:" autocomplete="off"><button class="aibtn" type="submit" aria-label="Ask Intel AI"><svg class="" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 3.43c.27-.97 1.65-.97 1.92 0l1.52 5.4c.09.34.36.6.69.69l5.4 1.52c.97.27.97 1.65 0 1.92l-5.4 1.52c-.33.09-.6.35-.69.69l-1.52 5.4c-.27.97-1.65.97-1.92 0l-1.52-5.4c-.09-.34-.35-.6-.69-.69l-5.4-1.52c-.97-.27-.97-1.65 0-1.92l5.4-1.52c.34-.09.6-.35.69-.69z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M4.02 1.71c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35zM19.02 17.21c.14-.49.83-.49.96 0l.32 1.14c.05.17.18.3.35.35l1.14.32c.49.14.49.83 0 .96l-1.14.32c-.17.05-.3.18-.35.35l-.32 1.14c-.13.49-.82.49-.96 0l-.32-1.14c-.05-.17-.18-.3-.35-.35l-1.14-.32c-.49-.13-.49-.82 0-.96l1.14-.32c.17-.05.3-.18.35-.35z" fill="#fff"/></svg></button></form>
+    <div class="card__out" aria-live="polite"></div></article>`).join("");
+}
+$("#cards").addEventListener("click", (e) => {
+  const card = e.target.closest("[data-card]"); if (!card) return; const i = +card.dataset.card;
+  if (i !== active) { active = i; renderCards(); return; }
+  const q = e.target.closest("[data-q]"); if (!q) return;
+  card.querySelectorAll(".q").forEach((x) => x.classList.toggle("is-asked", x === q));
+  answer($(".card__out", card), CARDS[i].qs[+q.dataset.q][1]);
+});
+$("#cards").addEventListener("keydown", (e) => { const c = e.target.closest(".card:not(.is-on)"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); active = +c.dataset.card; renderCards(); $(`[data-card="${active}"] .q`).focus(); } });
+$("#cards").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; const q = $("input", f).value.trim(); if (!q) return; const card = f.closest(".card");
+  answer($(".card__out", card), `<p>On “${esc(q)}”: ${esc(CARDS[active].title)} is usually piloted in a few stores first. Start by measuring today’s baseline, then compare results after four to six weeks.</p><a class="link" href="#">Talk to a retail specialist ${ARROW}</a>`); });
+
+/* 3. AI and the future of retail: transcript with AI summary and topics */
+const LINES = [
+  ["0:00", "Host", "Retailers have been collecting data for decades. What’s actually different now?"],
+  ["0:14", "Guest", "The difference is speed. AI can turn camera, sensor and sales data into a decision while the shopper is still in the aisle, not in next month’s report."],
+  ["0:41", "Host", "Where are you seeing that pay off first?"],
+  ["0:49", "Guest", "Inventory. Knowing what’s on the shelf right now cuts both empty shelves and overstock. Checkout is next: vision at self-checkout catches missed scans without adding staff."],
+  ["1:22", "Host", "And the shopper experience?"],
+  ["1:28", "Guest", "Personalization that respects privacy. Signage that responds to what’s in stock and the time of day, and associates who can answer any product question from a handheld."],
+  ["2:03", "Host", "What should a retailer do first?"],
+  ["2:09", "Guest", "Pick one store and one problem. Measure it, run a pilot at the edge, and scale what works."]
+];
+const TOPICS = [["Real-time decisions", 1], ["Inventory accuracy", 3], ["Self-checkout", 3], ["Personalization and privacy", 5], ["Getting started", 7]];
+function transcript(hi) {
+  $("#tp").innerHTML = LINES.map(([t, who, s], i) => `<p id="l${i}"><span class="t">${t}</span><b>${who}:</b> ${hi != null && i === hi ? `<mark>${s}</mark>` : s}</p>`).join("");
+}
+function setTab(tab) {
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("[data-ai]").forEach((b) => b.classList.remove("is-on"));
+  if (tab === "transcript") transcript();
+  else $("#tp").innerHTML = `<ul class="plist">${[["AI and the Future of Retail", "2:31 · Now playing", "retail/video-ai.jpg"], ["Inside a store that restocks itself", "4:12", "retail/video-store.jpg"], ["Computer vision at the checkout", "3:05", "retail/case-checkout.jpg"]].map(([a, b, img]) => `<li><img src="${IMG + img}" alt=""><div><b>${a}</b><span>${b}</span></div></li>`).join("")}</ul>`;
+}
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+document.querySelectorAll("[data-ai]").forEach((b) => b.addEventListener("click", async () => {
+  document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === "transcript"));
+  document.querySelectorAll("[data-ai]").forEach((x) => x.classList.toggle("is-on", x === b));
+  const tp = $("#tp"); tp.scrollTop = 0;
+  if (b.dataset.ai === "summary") await answer(tp, `${ul(["AI turns store data into decisions in real time, while the shopper is still there", "Inventory is the fastest payoff: fewer empty shelves and less overstock", "Vision at self-checkout reduces missed scans without extra staff", "Personalization works when it respects privacy", "Start with one store and one problem, then scale"])}<button class="link" type="button" data-back>Back to transcript</button>`, { label: "AI summary · 2:31 video" });
+  else await answer(tp, `<p>Jump to a topic:</p><div class="topics">${TOPICS.map(([t, i]) => `<button class="topic" type="button" data-topic="${i}">${t}</button>`).join("")}</div>`, { label: "AI topics" });
+}));
+$("#tp").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-topic]"); const back = e.target.closest("[data-back]");
+  if (back) { document.querySelectorAll("[data-ai]").forEach((x) => x.classList.remove("is-on")); transcript(); return; }
+  if (!t) return; const i = +t.dataset.topic; document.querySelectorAll("[data-ai]").forEach((x) => x.classList.remove("is-on"));
+  transcript(i); const l = $(`#l${i}`); $("#tp").scrollTo({ top: l.offsetTop - $("#tp").offsetTop - 10, behavior: "smooth" });
+});
+$("[data-search]").addEventListener("click", () => { const s = $("#search"); s.classList.toggle("is-on"); if (s.classList.contains("is-on")) $("#sq").focus(); });
+$("#sq").addEventListener("input", (e) => { const q = e.target.value.trim().toLowerCase(); setTab("transcript"); if (!q) return;
+  document.querySelectorAll("#tp p").forEach((p, i) => { const s = LINES[i][2]; const k = s.toLowerCase().indexOf(q); if (k >= 0) p.lastChild.replaceWith(...[document.createTextNode(" " + s.slice(0, k)), Object.assign(document.createElement("mark"), { textContent: s.slice(k, k + q.length) }), document.createTextNode(s.slice(k + q.length))]); }); });
+
+/* 4. Case studies carousel */
+const CASES = [
+  { t: "How a distributor sped up receiving", img: "retail/case-efficiency.jpg", d: "Dock cameras confirm every pallet as it arrives, so receiving teams stop counting by hand." },
+  { t: "How a produce supplier cut waste", img: "byc/cv-apples.jpg", d: "Vision on the sorting line pulls damaged fruit before it’s packed and shipped." },
+  { t: "How a fashion retailer reinvented checkout", img: "retail/case-checkout.jpg", d: "Tap-and-go lanes recognize items in the bag, so shoppers skip the line." }
+];
+let center = 1;
+function renderCases() {
+  $("#flow").innerHTML = CASES.map((c, i) => { let pos = i - center; if (pos > 1) pos -= 3; if (pos < -1) pos += 3;
+    return `<button class="case" type="button" data-case="${i}" data-pos="${pos}" style="background-image:url('${IMG + c.img}')" aria-label="${esc(c.t)}"><span>${esc(c.t)}</span></button>`; }).join("");
+  const c = CASES[center]; $("#caseMore").innerHTML = `<p>${esc(c.d)}</p><a class="link" href="#">Read the story ${ARROW}</a> <span class="fine" style="margin-left:10px">Illustrative example</span>`;
+}
+$("#flow").addEventListener("click", (e) => { const b = e.target.closest("[data-case]"); if (!b) return; const i = +b.dataset.case;
+  if (i === center) return toast("Case study pages aren’t part of this prototype");
+  center = i; document.querySelectorAll(".case").forEach((el) => { let pos = +el.dataset.case - center; if (pos > 1) pos -= 3; if (pos < -1) pos += 3; el.dataset.pos = pos; });
+  const c = CASES[center]; $("#caseMore").innerHTML = `<p>${esc(c.d)}</p><a class="link" href="#">Read the story ${ARROW}</a> <span class="fine" style="margin-left:10px">Illustrative example</span>`; });
+
+/* 5. Find solutions and build your case */
+const ROLES = ["Leadership", "Infrastructure Architecture", "Supply Chain Operations", "Development"];
+const FOCUS = ["Personalized Customer Experiences", "Connected Store and IoT", "Intelligent Inventory + Warehouse Management", "Security and Loss Prevention"];
+let role = null, focus = null;
+function renderFind() {
+  $("#roles").innerHTML = ROLES.map((r) => `<button class="chip${r === role ? " is-on" : ""}" type="button" data-role="${esc(r)}" aria-pressed="${r === role}">${esc(r)}</button>`).join("") + (role && !ROLES.includes(role) ? `<button class="chip is-on" type="button" data-role="${esc(role)}" aria-pressed="true">${esc(role)}</button>` : "");
+  $("#focus").innerHTML = FOCUS.map((f) => `<button class="chip${f === focus ? " is-on" : ""}" type="button" data-focus="${esc(f)}" aria-pressed="${f === focus}">${esc(f)}</button>`).join("") + `<button class="chip" type="button" data-focus-else>Something else...</button>`;
+  $("#step2").classList.toggle("is-off", !role);
+  $("#go").disabled = !(role && focus);
+  $("#step2").querySelector(".go").style.opacity = role && focus ? 1 : (role ? .5 : 1);
+}
+$("#roles").addEventListener("click", (e) => { const b = e.target.closest("[data-role]"); if (!b) return; role = role === b.dataset.role ? null : b.dataset.role; if (!role) focus = null; renderFind(); });
+$("#roleForm").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#roleQ").value.trim(); if (!v) return; role = v; $("#roleQ").value = ""; renderFind(); });
+$("#focus").addEventListener("click", (e) => { if (e.target.closest("[data-focus-else]")) return toast("Type anything in “Something else” in step 1"); const b = e.target.closest("[data-focus]"); if (!b) return; focus = focus === b.dataset.focus ? null : b.dataset.focus; renderFind(); });
+const SOLS = {
+  "Intelligent Inventory + Warehouse Management": [["Edge AI", "retail/case-efficiency.jpg", "Automated receiving", "Cameras at dock doors confirm cases and pallets as they arrive."], ["Computer vision", "byc/cv-apples.jpg", "Quality checks on the line", "Spot damaged or mislabeled goods before they ship."], ["Analytics", "byc/thumb-robot.jpg", "Inventory you can trust", "Live counts by location replace weekend cycle counts."]],
+  "Security and Loss Prevention": [["Computer vision", "retail/case-checkout.jpg", "Self-checkout assist", "Catch missed and switched scans without adding staff."], ["Edge AI", "retail/video-ai.jpg", "Back-room monitoring", "Flag unusual activity for people to review."], ["Analytics", "retail/case-efficiency.jpg", "Shrink insights", "See where loss happens by item and store."]],
+  "Personalized Customer Experiences": [["Digital signage", "retail/video-store.jpg", "Responsive signage", "Content that changes with stock, time and traffic."], ["Generative AI", "retail/case-checkout.jpg", "Associate assistant", "Answers to any product question on a handheld."], ["Analytics", "retail/video-ai.jpg", "Audience measurement", "Anonymous insight into what lands with shoppers."]],
+  "Connected Store and IoT": [["IoT", "retail/video-store.jpg", "Connected cold chain", "Sensors alert staff before cases warm up."], ["Edge AI", "retail/case-efficiency.jpg", "One platform per store", "Run vision, POS and IoT on shared edge servers."], ["Analytics", "retail/video-ai.jpg", "Store health dashboard", "See every device and lane at a glance."]]
+};
+$("#go").addEventListener("click", async () => {
+  if (!(role && focus)) return;
+  const list = SOLS[focus];
+  await answer($("#results"), `<p>For <b style="font-weight:500">${esc(role)}</b> focused on <b style="font-weight:500">${esc(focus)}</b>, here’s where to start:</p>
+    <div class="results__grid">${list.map(([k, img, t, d]) => `<div class="sol"><b>${k}</b><img src="${IMG + img}" alt=""><strong>${t}</strong><p>${d}</p><a class="link" href="#">Learn more ${ARROW}</a></div>`).join("")}</div>
+    <p style="margin-top:16px">Ready to make the case? <a class="link" href="intel-build-your-case.html">Build your case for computer vision ${ARROW}</a></p>`, { label: "Intel AI · Recommended solutions" });
+});
+
+/* Misc */
+document.addEventListener("click", (e) => {
+  const v = e.target.closest("[data-video]"); if (v) return toast("Video playback isn’t part of this prototype");
+  const t = e.target.closest("[data-toast]"); if (t) return toast(t.dataset.toast);
+  const a = e.target.closest('a[href="#"]'); if (a) { e.preventDefault(); toast("This link isn’t part of the prototype"); }
+});
+$("#leadForm").addEventListener("submit", (e) => { e.preventDefault(); e.target.innerHTML = `<p class="thanks">Thanks! In the real page, a retail specialist would be in touch. (Nothing was sent.)</p>`; });
+
+renderCards(); transcript(); renderCases(); role = null; renderFind();
+</script>
+</body>
+</html>

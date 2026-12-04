@@ -120,6 +120,29 @@
   });
 
   /* ---------- Videos: autoplay in view, with site-styled play / pause and scrubber ---------- */
+  // Intel hero: hide the "Scroll" cue once someone has scrolled that page
+  document.querySelectorAll(".intel-hero__page").forEach((page) => {
+    page.addEventListener("scroll", () => { if (page.scrollTop > 40) page.parentElement.classList.add("is-scrolled"); }, { passive: true });
+  });
+
+  // Book It: phone walkthroughs play while they're on screen
+  {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hero = document.querySelector("[data-hero-video]");
+    if (hero && reduce) { hero.removeAttribute("autoplay"); hero.pause(); }
+    const reels = document.querySelectorAll("[data-reel] video");
+    if (reels.length) {
+      if (reduce) reels.forEach((v) => { v.controls = true; v.preload = "metadata"; });
+      else if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+          const v = e.target;
+          if (e.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause();
+        }), { threshold: 0.4 });
+        reels.forEach((v) => io.observe(v));
+      }
+    }
+  }
+
   document.querySelectorAll("[data-video]").forEach((wrap) => {
     const video = wrap.querySelector("video");
     if (!video) return;
@@ -173,6 +196,23 @@
       else video.pause();
     }, { threshold: 0.35 }).observe(video);
     sync(); tick();
+  });
+
+
+  /* ---------- UPS box: flaps open on hover, close on leave ---------- */
+  document.querySelectorAll(".ups-box").forEach((box) => {
+    const row = box.closest(".work-row");
+    if (!row || !matchMedia("(hover: hover)").matches || reduceMotion) return;
+    const opens = box.querySelectorAll(".ups-box__open");
+    const closes = box.querySelectorAll(".ups-box__close");
+    let open = false;
+    const play = (list) => list.forEach((a) => { try { a.beginElement(); } catch (e) {} });
+    const show = () => { if (!open) { open = true; play(opens); } };
+    const hide = () => { if (open) { open = false; play(closes); } };
+    row.addEventListener("mouseenter", show);
+    row.addEventListener("mouseleave", hide);
+    row.addEventListener("focus", show);
+    row.addEventListener("blur", hide);
   });
 
   /* ---------- Media carousel: several items in one frame, caption follows the item in view ---------- */
@@ -377,6 +417,202 @@
     };
     track.addEventListener("pointerup", endDrag);
     track.addEventListener("pointercancel", endDrag);
+  });
+
+
+  /* ---------- About: scroll walkthrough. Six lines redraw themselves as the statement plays out:
+     two sets of ripples (pink, yellow) → two faces that slide together into one → swinging clacker balls ---------- */
+  document.querySelectorAll("[data-walk]").forEach((walk) => {
+    const beats = [...walk.querySelectorAll(".walk__beat")];
+    const svg = walk.querySelector(".walk__art");
+    const lines = [...walk.querySelectorAll(".walk__line")];
+    if (reduceMotion || !svg || lines.length !== 6) { walk.classList.add("walk--static"); return; }
+    const N = 160, TAU = Math.PI * 2;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const smooth = (t) => t * t * (3 - 2 * t);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const circle = (cx, cy, r, n = N, start = -Math.PI / 2) =>
+      Array.from({ length: n }, (_, i) => [cx + r * Math.cos(start + (i / (n - 1)) * TAU), cy + r * Math.sin(start + (i / (n - 1)) * TAU)]);
+
+    /* Face drawings, sampled into N points each (one profile, facing right) */
+    const FACE = [
+      "M290 95C350 95 390 140 392 200C393 225 388 238 398 255C410 275 428 300 436 318C440 328 430 334 414 334C412 344 420 350 416 358C412 364 408 366 412 372C418 380 416 388 406 392C400 396 398 404 402 414C406 432 392 448 366 452C346 455 336 462 334 480L332 540",
+      "M290 95C220 95 168 150 168 230C168 300 190 340 222 368C240 384 250 410 244 440L236 540",
+      "M350 258C358 268 372 270 382 262",
+    ];
+    const ns = "http://www.w3.org/2000/svg";
+    const sample = (d) => {
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d); path.setAttribute("visibility", "hidden");
+      svg.append(path);
+      const len = path.getTotalLength();
+      const pts = Array.from({ length: N }, (_, i) => { const p = path.getPointAtLength((i / (N - 1)) * len); return [p.x - 10, p.y - 18]; });
+      path.remove();
+      return pts;
+    };
+    const face = FACE.map(sample);
+
+    /* Scene 1: ripples. Rings travel outward with time and with scroll. */
+    const ripples = (t, p) => {
+      const out = [], op = [];
+      [[245, 300], [355, 300]].forEach(([cx, cy], k) => {
+        for (let i = 0; i < 3; i++) {
+          const f = (t * 0.05 + p * 0.45 + i / 3 + k * 0.17) % 1;
+          out.push(circle(cx, cy, 34 + f * 205));
+          op.push(Math.pow(Math.sin(Math.PI * f), 0.7));
+        }
+      });
+      return [out, op];
+    };
+    /* Scene 2: two faces; c = 0 apart, 1 together */
+    const faces = (t, c) => {
+      const d = lerp(135, 5, c), bob = Math.sin(t * 1.1) * 3 * (1 - c);
+      return [...face.map((pts) => pts.map(([x, y]) => [x - d, y + bob])), ...face.map((pts) => pts.map(([x, y]) => [x + d, y - bob]))];
+    };
+    /* Scene 3: clacker balls swinging */
+    const pend = (px, py, len, ang, r, withString) => {
+      const cx = px + len * Math.sin(ang), cy = py + len * Math.cos(ang);
+      if (!withString) return circle(cx, cy, r * 0.76, N, -Math.PI / 2 - ang);
+      const k = 50, topX = cx - r * Math.sin(ang), topY = cy - r * Math.cos(ang);
+      const str = Array.from({ length: k }, (_, i) => [lerp(px, topX, i / (k - 1)), lerp(py, topY, i / (k - 1))]);
+      const a0 = -Math.PI / 2 - ang;
+      return str.concat(circle(cx, cy, r, N - k, a0));
+    };
+    /* Swing geometry. By default the balls hang mid-frame; on the "rhythm" beat (side by side only)
+       the strings lengthen and the left ball's swing grows so it just reaches the word. */
+    const PY = -720, R = 66, DEF = { L: 1060, A: 0.13 };
+    let nudge = null, wN = 0, a1Now = 0;
+    const geo = () => (nudge && wN > 0 ? { L: lerp(DEF.L, nudge.L, wN), A: lerp(DEF.A, nudge.A, wN) } : DEF);
+    const clacker = (t) => {
+      const s = Math.sin(t * TAU / 1.9), { L, A } = geo();
+      const a1 = -A * Math.max(0, s), a3 = DEF.A * Math.max(0, -s);  /* only the left ball reaches for the word */
+      a1Now = a1;
+      return [pend(166, PY, L, a1, R, true), pend(166, PY, L, a1, R, false), pend(300, PY, L, 0, R, true),
+              pend(300, PY, L, 0, R, false), pend(434, PY, L, a3, R, true), pend(434, PY, L, a3, R, false)];
+    };
+    const target = walk.querySelector(".walk__target");
+    const sideBySide = matchMedia("(min-width: 700px)");
+    let push = 0, wasTouching = false, scale = 1;
+
+    let p = 0;
+    const measure = () => {
+      const r = walk.getBoundingClientRect();
+      const beat = parseFloat(getComputedStyle(walk).getPropertyValue("--beat")) / 100 * innerHeight || innerHeight * 0.8;
+      p = Math.max(0, Math.min(4, -r.top / beat));
+      const stacked = !sideBySide.matches;
+      const box = beats[0].parentElement.clientHeight;
+      const lh = parseFloat(getComputedStyle(beats[0]).fontSize) * 1.094;
+      const hs = beats.map((el) => el.offsetHeight);
+      const last = beats.length - 1;
+      /* Every beat moves whenever the page scrolls: the next one waits at the bottom edge of the screen,
+         rolls up slowly while the current one holds, rises into place, then drifts up and out. */
+      const ys = [];
+      beats.forEach((el, k) => {
+        const q = p - k;
+        let y = 0, opacity = 1, reveal = 1;
+        if (q < 0) {
+          /* Offsets are from the beat's resting spot: its centre on wide screens, its top when stacked */
+          const bottom = stacked ? box * 0.96 - 1.5 * lh : box / 2 - 1.5 * lh + hs[k] / 2;
+          const clear = (k > 0 ? ys[k - 1] : 0) + (stacked ? hs[k - 1] : (hs[k - 1] + hs[k]) / 2) + lh * 0.9;
+          const peek = (qq) => Math.max(lerp(bottom, bottom - box * 0.15, clamp((qq + 1) / 0.7)), clear);
+          if (q < -0.3) {
+            y = peek(q);
+            opacity = 0.32 * clamp((q + 1.15) / 0.15);
+            reveal = 0;
+          } else {
+            const t = smooth((q + 0.3) / 0.3);
+            y = lerp(peek(-0.3), 0, t);
+            opacity = lerp(0.32, 1, (q + 0.3) / 0.3);
+            reveal = t;
+          }
+        } else if (k === last) {
+          y = -box * 0.1 * Math.min(q, 1);
+        } else if (q < 0.5) {
+          y = -box * 0.06 * (q / 0.5);
+        } else {
+          const t = clamp((q - 0.5) / 0.3);
+          y = -box * 0.06 - box * 0.25 * t;
+          opacity = 1 - t;
+        }
+        ys[k] = y;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.setProperty("--rise", y.toFixed(1) + "px");
+        el.style.setProperty("--reveal", reveal.toFixed(3));
+        el.classList.toggle("is-peeking", reveal < 1);
+      });
+      /* Where the word "rhythm" sits, in the drawing's coordinates */
+      nudge = null;
+      if (target && !stacked) {
+        const tr = target.getBoundingClientRect(), ctm = svg.getScreenCTM();
+        if (ctm && tr.width) {
+          scale = svg.getBoundingClientRect().width / 600;
+          const pt = svg.createSVGPoint();
+          pt.x = tr.right + push * scale; pt.y = tr.top + tr.height * 0.55;
+          const q = pt.matrixTransform(ctm.inverse());
+          const edge = q.x - 4;                     /* word's right edge, with a little air */
+          const cx = edge + R - 7, dx = 166 - cx, dy = q.y - PY;  /* ball overlaps the word by 7 at the top of its swing */
+          const A = Math.atan2(dx, dy);
+          if (A > 0.03) nudge = { L: Math.hypot(dx, dy), A: Math.min(0.6, A), edge };
+        }
+      }
+      wN = nudge ? smooth(clamp((p - 2.95) / 0.3)) : 0;  /* the last beat's "rhythm" */
+    };
+    /* The left ball pushes the word aside and lights it up on each swing */
+    const nudgeWord = () => {
+      if (!target) return;
+      let pen = 0;
+      if (nudge && wN > 0.98) {
+        const { L } = geo();
+        const left = 166 + L * Math.sin(a1Now) - R;
+        pen = Math.max(0, nudge.edge - left);
+      }
+      push = pen;
+      target.style.transform = pen ? `translateX(${(-pen * scale).toFixed(2)}px)` : "";
+      const touching = pen > 0;
+      if (touching && !wasTouching) {
+        const w = target.querySelector(".w") || target;
+        w.classList.add("is-lit");
+        setTimeout(() => w.classList.remove("is-lit"), 350);
+      }
+      wasTouching = touching;
+    };
+    const frame = (now) => {
+      const t = now / 1000;
+      const m1 = smooth(clamp((p - 0.75) / 0.45));   /* ripples → faces */
+      const m2 = smooth(clamp((p - 1.8) / 0.45));    /* faces → clacker */
+      const c = smooth(clamp((p - 1.1) / 0.6));      /* faces slide together */
+      const [R, rop] = m1 < 1 ? ripples(t, p) : [null, null];
+      const F = m2 < 1 ? faces(t, c) : null;
+      const C = m2 > 0 ? clacker(t) : null;
+      lines.forEach((line, i) => {
+        const mix = (A, B, m) => A[i].map(([x, y], j) => [lerp(x, B[i][j][0], m), lerp(y, B[i][j][1], m)]);
+        let pts;
+        if (m2 >= 1) pts = C[i];
+        else if (m2 > 0) pts = mix(F, C, m2);
+        else if (m1 < 1) pts = mix(R, F, m1);
+        else pts = F[i];
+        line.setAttribute("points", pts.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1)).join(" "));
+        line.style.opacity = m1 < 1 ? lerp(rop[i], 1, m1).toFixed(3) : "1";
+      });
+      if (m2 >= 1) nudgeWord();
+    };
+    let running = false, raf = 0;
+    const loop = (now) => { frame(now); if (running) raf = requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => {
+      running = e.isIntersecting;
+      if (running) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+    }).observe(walk);
+    addEventListener("scroll", measure, { passive: true });
+    addEventListener("resize", measure);
+    measure(); frame(performance.now());
+    /* Lines draw themselves in once the page is showing (after the password screen) */
+    walk.classList.add("is-drawing");
+    const start = () => {
+      if (!walk.offsetParent) { requestAnimationFrame(start); return; }
+      requestAnimationFrame(() => { walk.classList.add("is-drawn"); walk.classList.remove("is-drawing"); });
+      setTimeout(() => walk.classList.add("is-done"), 2400);
+    };
+    requestAnimationFrame(start);
   });
 
   /* ---------- About: split the statement into words for the hover trail ---------- */

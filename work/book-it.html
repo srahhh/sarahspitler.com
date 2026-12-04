@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Book It! — Sarah Spitler</title>
-  <meta name="description" content="Sarah Spitler — experience design lead. Selected work, about and contact.">
+  <meta name="description" content="Book It: a book club app designed end to end by Sarah Spitler.">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../assets/css/style.css">
   <script src="../assets/js/gate.js"></script>
 </head>
-<body style="--accent: #7a4bd6">
+<body style="--accent: #2f5bd3">
   <noscript><p class="gate-noscript">This site needs JavaScript turned on to unlock.</p></noscript>
 
   <header class="site-header">
@@ -45,25 +45,188 @@
   <main class="project">
     <div class="project-top">
     <header class="project-intro">
-      <h1 class="project-intro__title"><span>Book It!</span> Case study in progress — one-line summary of the project goes here.</h1>
+      <h1 class="project-intro__title"><span>Book It!</span> A book club app for friends who meet once a month: pick the next book together, see who’s bringing what, and keep notes on what you read. No accounts, no admins, and almost no typing.</h1>
       <dl class="meta">
-        <div><dt>Scope</dt><dd>To come</dd></div>
-        <div><dt>Timeline</dt><dd>To come</dd></div>
-        <div><dt>Role</dt><dd>To come</dd></div>
+        <div><dt>Scope</dt><dd>Product design, end-to-end flows and states, design system, illustration, annotations, prototype</dd></div>
+        <div><dt>Timeline</dt><dd>2026</dd></div>
+        <div><dt>Role</dt><dd>Concept, design and prototype</dd></div>
       </dl>
     </header>
 
-    <figure class="project-hero">
-      <div style="aspect-ratio: 1511 / 861; background: var(--surface)" role="img" aria-label="Hero image placeholder"></div>
+    <figure class="project-hero bi-hero">
+      <div class="bi-hero__stage" role="img" aria-label="Book It's Home screen on desktop, beside a phone counting the club's ranked-choice votes round by round">
+        <span class="bi-hero__dot bi-hero__dot--pink" aria-hidden="true"></span>
+        <span class="bi-hero__dot bi-hero__dot--yellow" aria-hidden="true"></span>
+        <img class="bi-hero__desktop" src="../assets/img/book-it/desktop-home.jpg" width="1440" height="1492" alt="" decoding="async">
+        <div class="bi-hero__phone"><video src="../assets/video/bookit-count.mp4" poster="../assets/img/book-it/count-poster.jpg" width="780" height="1688" muted loop playsinline autoplay preload="auto" aria-hidden="true" data-hero-video></video></div>
+      </div>
     </figure>
     </div>
 
+    <!-- Light area: final work -->
     <div class="project-body">
       <section class="chapter">
         <p class="chapter__num">I.</p>
-        <p><span class="lead">Coming soon.</span> Copy work/bnsf.html as the pattern for this page: chapters and media in the light area, process and takeaways in the dark area.</p>
+        <p><span class="lead">Book clubs run on group chats, and group chats lose things.</span> Who’s hosting next, which book won, who’s bringing the wine and what everyone thought of last month’s read end up scattered across threads and forgotten. I designed Book It end to end, from the concept to a clickable prototype in code, around the one thing every club shares: a monthly rhythm of picking a book, meeting up and remembering it. Four principles shaped every decision:</p>
+      </section>
+
+      <dl class="principles">
+        <div><dt>No accounts</dt><dd>People join from a shared link with a first name. The device remembers them, so there’s no email or password to lose.</dd></div>
+        <div><dt>No roles</dt><dd>Everyone can run the club. Instead of permissions, every change shows up in a shared log.</dd></div>
+        <div><dt>One meeting at a time</dt><dd>The shortlist and the bring list belong to the next meeting, so the app always knows what matters now.</dd></div>
+        <div><dt>Ranked-choice voting</dt><dd>Everyone ranks the options privately, then the club counts the ballots together on the night, one round at a time.</dd></div>
+      </dl>
+
+      <section class="chapter">
+        <p class="chapter__num">II.</p>
+        <p><span class="lead">Joining takes a link and a first name.</span> The invite introduces the club the way a friend would: who invited you, the club’s own description and when it meets next. Then it asks one question, “What should we call you?” Starting a club is just as short: your name, a club name and an optional line about what it’s like. A four-step checklist (start the club, invite your people, book the first meeting, choose the first book) walks a new club to its first meeting, then gets out of the way.</p>
+      </section>
+
+      <figure class="media reel" data-reel>
+        <div class="media__frame reel__frame">
+          <div class="reel__item" style="--sh: var(--bi-pink)"><div class="reel__phone"><video src="../assets/video/bookit-join.mp4" poster="../assets/img/book-it/join-poster.jpg" width="780" height="1688" muted loop playsinline preload="none" aria-label="Prototype walkthrough: joining from an invite with a first name, then landing on Home"></video></div><p class="reel__label">Join from the invite</p></div><div class="reel__item" style="--sh: var(--bi-yellow)"><div class="reel__phone"><img src="../assets/img/book-it/phone-start.jpg" width="600" height="1298" loading="lazy" alt="Start a book club: your name, a club name and an optional description"></div><p class="reel__label">Start a club</p></div><div class="reel__item" style="--sh: var(--bi-blue)"><div class="reel__phone"><img src="../assets/img/book-it/state-new-club.jpg" width="600" height="1298" loading="lazy" alt="Home for a new club: a getting-started checklist above a form to book the first meeting"></div><p class="reel__label">First-run checklist</p></div>
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>From invite to Home in one field and one button. The line under the button sets expectations up front: “No account, email or password. This device will remember you.” The walkthrough is recorded from the clickable prototype.</span></figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">III.</p>
+        <p><span class="lead">Home changes with the calendar.</span> Because only one meeting is ever in play, Home can be precise about it. I planned its states along the club’s month: a countdown from the meeting date (“35 days to go”, “Tomorrow”, “Tonight”), “Happening now” from the start time through the next four hours, a prompt to set the next date while everyone’s still in the room, and finally an empty calendar anyone can fill in. Each state is annotated with the rule that triggers it, so nothing is left to guess in the build.</p>
+      </section>
+
+      <figure class="media reel reel--states">
+        <div class="media__frame reel__frame">
+          <ol class="reel__timeline" aria-hidden="true"><li>Club starts</li><li>Meeting booked</li><li>Meeting night</li><li>After the meeting</li></ol>
+          <div class="reel__item" style="--sh: var(--bi-yellow)"><div class="reel__phone"><img src="../assets/img/book-it/state-new-club.jpg" width="600" height="1298" loading="lazy" alt="Home for a brand-new club, with the getting-started checklist"></div><p class="reel__label">New club: getting started</p></div>
+          <div class="reel__item" style="--sh: var(--bi-pink)"><div class="reel__phone"><img src="../assets/img/book-it/state-upcoming.jpg" width="600" height="1298" loading="lazy" alt="Home with the next meeting 35 days away: date, place, book, RSVP and the vote for next month"></div><p class="reel__label">35 days to go</p></div>
+          <div class="reel__item" style="--sh: var(--bi-blue)"><div class="reel__phone"><img src="../assets/img/book-it/state-happening.jpg" width="600" height="1298" loading="lazy" alt="Home three hours into the meeting: a yellow banner says set the next one before everyone leaves, above a Happening now meeting card"></div><p class="reel__label">Three hours in</p></div>
+          <div class="reel__item" style="--sh: var(--bi-pink)"><div class="reel__phone"><img src="../assets/img/book-it/state-no-date.jpg" width="600" height="1298" loading="lazy" alt="Home with nothing on the calendar: an illustration and a form to pick the date, time and host, with the next host suggested"></div><p class="reel__label">No date set</p></div>
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>Four of Home’s states across a club’s month. While the meeting is on, RSVP disappears and a banner nudges the room to book the next date; once it passes, Home suggests whoever is next in the hosting order as host.</span></figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">IV.</p>
+        <p><span class="lead">Picking the next book, together.</span> The host shortlists up to ten options by pasting a link from Goodreads, Bookshop or a library, or by typing a title, and the app fills in the cover, author, page count and summary. Everyone ranks the options privately, by dragging or with up and down buttons, then seals their ballot. On the night, the club counts together: each round, the option with the fewest votes drops out and its votes move to each person’s next choice. Eliminated books stay on screen, greyed out, so everyone can follow along.</p>
+      </section>
+
+      <figure class="media reel" data-reel>
+        <div class="media__frame reel__frame">
+          <div class="reel__item" style="--sh: var(--bi-pink)"><div class="reel__phone"><video src="../assets/video/bookit-vote.mp4" poster="../assets/img/book-it/vote-poster.jpg" width="780" height="1688" muted loop playsinline preload="none" aria-label="Prototype walkthrough: reading a book summary on the shortlist, ranking four options with the arrow buttons, then sealing the ballot"></video></div><p class="reel__label">Shortlist, rank, seal</p></div><div class="reel__item" style="--sh: var(--bi-yellow)"><div class="reel__phone"><video src="../assets/video/bookit-count.mp4" poster="../assets/img/book-it/count-poster.jpg" width="780" height="1688" muted loop playsinline preload="none" aria-label="Prototype walkthrough: counting the votes together round by round until one book has a majority"></video></div><p class="reel__label">Count it together</p></div><div class="reel__item" style="--sh: var(--bi-blue)"><div class="reel__phone"><img src="../assets/img/book-it/phone-winner.jpg" width="600" height="1298" loading="lazy" alt="We have a winner: James has more than half the votes, with the eliminated books greyed out below"></div><p class="reel__label">The winner</p></div>
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>Ranking works without dragging: every row has Move up and Move down buttons, and each move is announced. The count is designed to be watched as a group, so it explains itself as it goes: “Nobody has a majority yet. The option with the fewest votes is out.”</span></figcaption>
+      </figure>
+
+      <figure class="media vote-states">
+        <div class="media__frame">
+          <p class="vote-states__title">The vote card on Home, planned as five states</p>
+          <ol class="vote-states__list">
+            <li><strong>No meeting booked</strong><span>“Book options open once the next meeting is booked.”</span></li>
+            <li><strong>No options yet</strong><span>An empty note and an <em>Add options</em> button for the host.</span></li>
+            <li><strong>Options in</strong><span>Covers, then <em>Explore options</em> and <em>Rank now</em>, which needs two or more.</span></li>
+            <li><strong>Ballot sealed</strong><span>“Your ballot is in,” with a way to change your ranking.</span></li>
+            <li><strong>Counted</strong><span>“January’s book:” and the winner.</span></li>
+          </ol>
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>Every card on Home was broken down this way before it was drawn, so empty, partial and finished states each got a design and their own copy, not just the happy path.</span></figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">V.</p>
+        <p><span class="lead">The night itself: who’s bringing what, and what stuck.</span> Claiming something to bring takes one tap on a suggestion or a few typed words. Dietary needs stay private on each person’s profile, and the host sees only what they need to plan: “Two vegetarians and one gluten-free eater are coming. One person isn’t drinking.” After the meeting, Notes collects insights and quotes for each book, with stickers instead of comment threads, so over time the club builds a shelf of what it read and what it thought.</p>
+      </section>
+
+      <figure class="media reel reel--two" data-reel>
+        <div class="media__frame reel__frame">
+          <div class="reel__item" style="--sh: var(--bi-yellow)"><div class="reel__phone"><video src="../assets/video/bookit-bring.mp4" poster="../assets/img/book-it/bring-poster.jpg" width="780" height="1688" muted loop playsinline preload="none" aria-label="Prototype walkthrough: picking Cheese from the suggestions on the bring list and claiming it"></video></div><p class="reel__label">Claim something to bring</p></div><div class="reel__item" style="--sh: var(--bi-pink)"><div class="reel__phone"><video src="../assets/video/bookit-notes.mp4" poster="../assets/img/book-it/notes-poster.jpg" width="780" height="1688" muted loop playsinline preload="none" aria-label="Prototype walkthrough: going back to a past book, adding stickers to notes and adding an insight"></video></div><p class="reel__label">Notes and stickers</p></div>
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>Suggestions cover the usual gaps (red, white, bubbly, something without alcohol, something sweet), so most people never type. Notes for past books stay browsable, one book at a time.</span></figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">VI.</p>
+        <p><span class="lead">A club with no admins.</span> Anyone can rename the club, reset its link, book a meeting or change the hosting order. Instead of permissions there’s accountability: every change lands in a shared “Recent changes” log, and removing someone asks first. The hosting order rotates on its own, and whoever hosts the booked meeting stays pinned to the top while everyone else moves.</p>
+      </section>
+
+      <figure class="media reel reel--two" data-reel>
+        <div class="media__frame reel__frame">
+          <div class="reel__item" style="--sh: var(--bi-blue)"><div class="reel__phone"><img src="../assets/img/book-it/phone-club.jpg" width="600" height="1298" loading="lazy" alt="Club settings: name, description, club link with Copy link and Reset link, and members in hosting order"></div><p class="reel__label">Club settings</p></div><div class="reel__item" style="--sh: var(--bi-pink)"><div class="reel__phone"><video src="../assets/video/bookit-club.mp4" poster="../assets/img/book-it/club-poster.jpg" width="780" height="1688" muted loop playsinline preload="none" aria-label="Prototype walkthrough: changing the hosting order with Move earlier and Move later, then saving"></video></div><p class="reel__label">Change the hosting order</p></div>
+        </div>
+        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>Changing the order is a mode, not a drag-and-drop free-for-all: rows get Move earlier and Move later buttons, the months recalculate as you go, and Done saves it for everyone.</span></figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">VII.</p>
+        <p><span class="lead">One design, three layouts.</span> Phone and tablet share a single column and a bottom tab bar. On desktop, a 256px sidebar takes over navigation and content centers in one of three widths: slim for joining, a reading width for most screens, and wide for Home, the shortlist and the club’s history.</p>
+      </section>
+
+      <figure class="media media--carousel" data-media-carousel>
+        <div class="media__frame">
+          <div class="media__track" tabindex="0" aria-label="Desktop and tablet views — 4 items, scroll sideways">
+            <div class="media__slide"><img src="../assets/img/book-it/desktop-home.jpg" width="1440" height="1492" loading="lazy" alt="Desktop Home: sidebar navigation, the next meeting, hosting order, bring list, next month's options and the club's shelf"></div><div class="media__slide"><img src="../assets/img/book-it/desktop-shortlist.jpg" width="1440" height="1473" loading="lazy" alt="Desktop shortlist: four book cards with summaries, the host's note, a link out and an add-a-book form"></div><div class="media__slide"><img src="../assets/img/book-it/desktop-winner.jpg" width="1440" height="952" loading="lazy" alt="Desktop count result: the winning book and the final round"></div><div class="media__slide"><img src="../assets/img/book-it/tablet-home.jpg" width="768" height="2089" loading="lazy" alt="Tablet Home in a single column with a bottom tab bar"></div>
+          </div>
+        </div>
+        <figcaption>
+          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
+          <span class="media__captions" aria-live="polite">
+            <span>Desktop Home uses the wide layout: the meeting and its RSVP lead, with the vote and the shelf below.</span><span hidden>The shortlist on desktop: two columns of book cards, each with a summary that expands, the host’s note and a link out to where it came from.</span><span hidden>Count results sit in the reading width, centered beside the sidebar.</span><span hidden>Tablet keeps the phone’s single column and tab bar, with the shelf four across.</span>
+          </span>
+          <span class="media__nav">
+            <span class="media__count" aria-hidden="true">1 / 4</span>
+            <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+            <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
+          </span>
+        </figcaption>
+      </figure>
+
+      <section class="chapter">
+        <p class="chapter__num">VIII.</p>
+        <p><span class="lead">Accessible, and specified down to the copy.</span> Every drag has a button alternative, toggle chips announce whether they’re on, moves are announced in a live region, and every book cover has alt text. When the primary pink fell short of AA contrast for button labels, I retuned it rather than shrinking the text.</p>
+      </section>
+
+      <dl class="stats">
+        <div><dt>48</dt><dd>screens across phone, tablet and desktop</dd></div>
+        <div><dt>178</dt><dd>annotations covering content, interaction, development and accessibility</dd></div>
+        <div><dt>4.6:1</dt><dd>contrast for ink on the primary pink, up from 4.18:1, so button labels pass AA</dd></div>
+      </dl>
+
+      <section class="chapter">
+        <p class="chapter__num">IX.</p>
+        <p><span class="lead">What I did.</span> I defined the product, its principles and its flows; designed every screen and state across three breakpoints; illustrated the app’s riso-printed look; built the design system in Figma, with color and type tokens, text styles and components; wrote 178 annotations for the build; and turned the designs into a clickable prototype in code to test the flows end to end.</p>
       </section>
     </div>
+
+    <!-- Dark area: process. Scrolls sideways. -->
+    <section class="process" aria-labelledby="process-heading">
+      <h2 class="process__heading" id="process-heading">Process &amp; Takeaways</h2>
+      <ul class="process__track" tabindex="0" aria-label="Process and takeaways — scroll sideways">
+        <li class="process__slide">
+          <p><em>Annotate for the people who build it:</em> every screen carries notes in four categories (content, interaction, development and accessibility). On the hosting order, that means the save is one transaction, the copy changes when no meeting is booked, and a moved row keeps focus and announces its new month.</p>
+          <div class="process__media"><img src="../assets/img/book-it/annotated-club-order.jpg" width="2000" height="1433" loading="lazy" alt="Annotated desktop screen for changing the hosting order, with Development, Content and Accessibility notes linked to the Done link, the helper line and the move buttons"></div>
+        </li>
+        <li class="process__slide">
+          <p><em>Nothing depends on a drag:</em> the ranking screen spells out the touch and mouse gestures, the button alternative and what a screen reader hears, down to the exact copy and what happens to a ballot once the count starts.</p>
+          <div class="process__media"><img src="../assets/img/book-it/annotated-rank.jpg" width="2000" height="1010" loading="lazy" alt="Annotated Rank screen: interaction notes on reordering, the instruction copy, accessible labels for the move buttons and what sealing a ballot does"></div>
+        </li>
+        <li class="process__slide">
+          <p><em>Tokens in two layers:</em> primitives hold the riso palette, and components only use semantic tokens, so a dark mode can be added later without touching a component. Every text and background pairing is contrast-checked, with the combinations to avoid written down.</p>
+          <div class="process__media"><img src="../assets/img/book-it/ds-color.jpg" width="1440" height="810" loading="lazy" alt="Design system color foundations: ink, blue, cornflower, periwinkle, pink, blush, yellow, paper, linen and white primitives, and semantic background tokens"></div>
+        </li>
+        <li class="process__slide">
+          <p><em>One family, three weights:</em> League Spartan runs tight in headings for a poster-like feel and opens up for body text. Sizes are variables bound into each text style, and the hero date stays the same size at every breakpoint.</p>
+          <div class="process__media"><img src="../assets/img/book-it/ds-type.jpg" width="1440" height="810" loading="lazy" alt="Typography foundations: League Spartan in regular, semibold and bold, with display, heading and title styles"></div>
+        </li>
+        <li class="process__slide">
+          <p><em>Components with a point of view:</em> pill buttons with a hard ink shadow, one primary per screen; cards whose shadows rotate pink, yellow and blue down a page; and a rank row that tilts and grows while you drag it.</p>
+          <div class="process__media"><img src="../assets/img/book-it/ds-components.jpg" width="2000" height="1125" loading="lazy" alt="Button, card and rank row components with their variants and states"></div>
+        </li>
+        <li class="process__slide">
+          <p><em>Write the layout rules down:</em> three grids, with breakpoints, margins, content widths and the maximum button width stored as variables, so new screens land in the right column without a redline.</p>
+          <div class="process__media"><img src="../assets/img/book-it/ds-grid.jpg" width="2000" height="951" loading="lazy" alt="Responsive grid: a 4-column phone layout, an 8-column tablet layout and a desktop layout with a 256px sidebar and centered content"></div>
+        </li>
+      </ul>
+      <div class="process__dots"></div>
+    </section>
   </main>
 
   <nav class="next" aria-label="Next project">

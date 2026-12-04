@@ -42,34 +42,51 @@
     </ul>
   </nav>
 
-  <main class="about">
-    <!-- data-word-trail = the placeholder interaction (words light up on hover/tap). Remove the attribute to turn it off. -->
-    <div class="about__statement" data-word-trail>
-      <h1 class="sr-only">About</h1>
-      <p>Listening. Then doing. <br>Then listening. Then doing.</p>
-      <p>It’s the most human way of operating in the world. Design asks us to empathize–to become someone else for a bit– to absorb their stories; to activate our imaginations. For over a decade, I’ve used that rhythm to turn big challenges into scalable experiences for millions of users.</p>
-      <p>Lately I’ve been (exploring the next wave of tools and workflows, and trying to find the ways they can best support the design process and open up more room for larger thinking, blah blah something)</p>
-    </div>
+  <main class="about-page">
+    <!-- Scroll walkthrough: the statement plays out one beat at a time while a single set of lines
+         redraws itself (ripples → two faces becoming one → swinging clacker balls). Driven by main.js. -->
+    <section class="walk" data-walk>
+      <div class="walk__stage">
+        <div class="walk__text about__statement" data-word-trail>
+          <h1 class="sr-only">About</h1>
+          <p class="walk__beat">Listening. Then doing. <br>Then listening. Then doing.</p>
+          <p class="walk__beat">It’s the most human way of operating in the world. Design asks us to empathize–to become someone else for a bit–to absorb their stories; to activate our imaginations.</p>
+          <p class="walk__beat">For over a decade, I’ve used that rhythm to turn big challenges into scalable experiences for millions of users.</p>
+          <p class="walk__beat">Lately I’ve been designing with AI as much as for it: prototyping functional AI experiences, shaping how agents earn people’s trust, and taking ideas into code so we can learn from something real, sooner.<br class="walk__br"> <span class="walk__nowrap">The tools keep changing. The <span class="walk__target">rhythm</span></span><br class="walk__br"> doesn’t.</p>
+        </div>
+        <svg class="walk__art" viewBox="0 0 600 600" aria-hidden="true">
+          <g class="walk__lines">
+            <polyline class="walk__line walk__line--pink" pathLength="1"/>
+            <polyline class="walk__line walk__line--pink" pathLength="1"/>
+            <polyline class="walk__line walk__line--pink" pathLength="1"/>
+            <polyline class="walk__line walk__line--yellow" pathLength="1"/>
+            <polyline class="walk__line walk__line--yellow" pathLength="1"/>
+            <polyline class="walk__line walk__line--yellow" pathLength="1"/>
+          </g>
+        </svg>
+      </div>
+    </section>
 
+    <section class="about">
     <aside class="cv" aria-labelledby="cv-heading">
       <h2 id="cv-heading">CV</h2>
       <div class="cv__item">
-        <h3>Senior Product Designer</h3>
-        <p class="cv__where"><a href="https://www.publicisgroupe.com/en" target="_blank" rel="noopener">Publicis</a>, 2014—2026</p>
-        <p>Led a small design team and owned the experience vision from POC to handoff</p>
-        <p>Defined reusable, accessible patterns: a flexible directory, a campaign toolkit, a personalized freight shipping flow. (name drop and <a href="#">link</a> to companies)</p>
+        <h3>Lead Product Designer</h3>
+        <p class="cv__where"><a href="https://www.publicissapient.com/" target="_blank" rel="noopener">Publicis Sapient</a>, 2014–2026</p>
+        <p>Led experience design for large clients, from proof of concept to launch.</p>
+        <p>Built design systems, AI shopping and search experiences, and self-serve flows used by millions.</p>
       </div>
       <div class="cv__item">
         <h3>UX Designer</h3>
-        <p class="cv__where"><a href="https://www.omc.com/" target="_blank" rel="noopener">DDB</a>, 2014—2016</p>
-        <p>Led a small design team and owned the experience vision from POC to handoff</p>
-        <p>Defined reusable, accessible patterns: a flexible directory, a campaign toolkit, a personalized freight shipping flow.</p>
+        <p class="cv__where"><a href="https://www.omc.com/" target="_blank" rel="noopener">DDB</a>, 2013–2014</p>
+        <p>Synthesized research and insights into strategy and interfaces.</p>
+        <p>Designed and documented experience touchpoints that shaped everything from ad campaigns to experience architecture.</p>
       </div>
       <div class="cv__item">
         <h3>UX Researcher</h3>
-        <p class="cv__where"><a href="https://boltpeters.com/" target="_blank" rel="noopener">Bolt Peters</a> (acq. Facebook), 2012</p>
-        <p>Led a small design team and owned the experience vision from POC to handoff</p>
-        <p>Defined reusable, accessible patterns: a flexible directory, a campaign toolkit, a personalized freight shipping flow.</p>
+        <p class="cv__where"><a href="https://boltpeters.com/" target="_blank" rel="noopener">Bolt Peters</a>, 2012</p>
+        <p>Planned, recruited for, ran and presented UX studies, and developed concepts in response to the findings.</p>
+        <p>Before Facebook acquired the company, ran all the user research to spin Bolt Peters’ in-house service product out into its own company.</p>
       </div>
       <div class="cv__links">
         <!-- TODO: add profile URLs -->
@@ -77,6 +94,7 @@
         <a href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
       </div>
     </aside>
+    </section>
   </main>
 
   <footer class="site-footer">© Sarah Spitler, 2026</footer>
