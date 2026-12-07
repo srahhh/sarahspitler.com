@@ -507,51 +507,46 @@
     const sideBySide = matchMedia("(min-width: 700px)");
     let push = 0, wasTouching = false, scale = 1;
 
-    let p = 0;
+    /* The statement scrolls at the page's own speed: the beats sit in one column with even gaps,
+       and the column moves 1:1 with the scroll. p counts beats arrived (fractional) and drives the drawing.
+       After the last beat arrives there is a short pause for the "rhythm" moment, then the page carries on. */
+    let p = 0, pos = [], hs = [], box = 0, stuckTop = 0, holdPx = 0, stacked = false, lead = 0;
+    const layout = () => {
+      stacked = !sideBySide.matches;
+      box = beats[0].parentElement.clientHeight;
+      hs = beats.map((el) => el.offsetHeight);
+      const gap = box * (stacked ? 0.35 : 0.3);
+      pos = [0];
+      for (let k = 1; k < beats.length; k++)
+        pos[k] = pos[k - 1] + gap + (stacked ? hs[k - 1] : (hs[k - 1] + hs[k]) / 2);
+      holdPx = innerHeight * 0.6;
+      const stage = walk.querySelector(".walk__stage");
+      stuckTop = parseFloat(getComputedStyle(stage).top) || 0;
+      /* If the page opens with the stage already pinned, start counting from there */
+      lead = Math.max(0, stuckTop - (walk.getBoundingClientRect().top + scrollY));
+      walk.style.height = (stage.offsetHeight + lead + pos[pos.length - 1] + holdPx).toFixed(0) + "px";
+    };
     const measure = () => {
       const r = walk.getBoundingClientRect();
-      const beat = parseFloat(getComputedStyle(walk).getPropertyValue("--beat")) / 100 * innerHeight || innerHeight * 0.8;
-      p = Math.max(0, Math.min(4, -r.top / beat));
-      const stacked = !sideBySide.matches;
-      const box = beats[0].parentElement.clientHeight;
-      const lh = parseFloat(getComputedStyle(beats[0]).fontSize) * 1.094;
-      const hs = beats.map((el) => el.offsetHeight);
-      const last = beats.length - 1;
-      /* Every beat moves whenever the page scrolls: the next one waits at the bottom edge of the screen,
-         rolls up slowly while the current one holds, rises into place, then drifts up and out. */
-      const ys = [];
+      const last = beats.length - 1, end = pos[last];
+      const moved = stuckTop - r.top - lead;
+      const T = Math.min(end, Math.max(0, moved));                /* how far the column has moved */
+      const held = Math.max(0, moved - end);
+      if (T < end) { let k = 0; while (k < last - 1 && T >= pos[k + 1]) k++; p = k + (T - pos[k]) / (pos[k + 1] - pos[k]); }
+      else p = last + Math.min(1, held / holdPx);
       beats.forEach((el, k) => {
-        const q = p - k;
-        let y = 0, opacity = 1, reveal = 1;
-        if (q < 0) {
-          /* Offsets are from the beat's resting spot: its centre on wide screens, its top when stacked */
-          const bottom = stacked ? box * 0.96 - 1.5 * lh : box / 2 - 1.5 * lh + hs[k] / 2;
-          const clear = (k > 0 ? ys[k - 1] : 0) + (stacked ? hs[k - 1] : (hs[k - 1] + hs[k]) / 2) + lh * 0.9;
-          const peek = (qq) => Math.max(lerp(bottom, bottom - box * 0.15, clamp((qq + 1) / 0.7)), clear);
-          if (q < -0.3) {
-            y = peek(q);
-            opacity = 0.32 * clamp((q + 1.15) / 0.15);
-            reveal = 0;
-          } else {
-            const t = smooth((q + 0.3) / 0.3);
-            y = lerp(peek(-0.3), 0, t);
-            opacity = lerp(0.32, 1, (q + 0.3) / 0.3);
-            reveal = t;
-          }
-        } else if (k === last) {
-          y = -box * 0.1 * Math.min(q, 1);
-        } else if (q < 0.5) {
-          y = -box * 0.06 * (q / 0.5);
-        } else {
-          const t = clamp((q - 0.5) / 0.3);
-          y = -box * 0.06 - box * 0.25 * t;
-          opacity = 1 - t;
-        }
-        ys[k] = y;
+        const y = pos[k] - T;
+        let opacity = 1;
+        if (y > 0) opacity = lerp(1, 0.32, clamp((y - box * 0.12) / (box * 0.3)));     /* next line: full well before it lands */
+        else opacity = 1 - clamp((-y - box * 0.2) / (box * 0.3));                    /* then it scrolls off under the edge */
         el.style.opacity = opacity.toFixed(3);
         el.style.setProperty("--rise", y.toFixed(1) + "px");
-        el.style.setProperty("--reveal", reveal.toFixed(3));
-        el.classList.toggle("is-peeking", reveal < 1);
+        /* Soften the line where it meets the top or bottom edge of the screen */
+        const top = (stacked ? box * 0.04 : box / 2 - hs[k] / 2) + y, fT = box * (stacked ? 0.035 : 0.1), fB = box * 0.14;
+        const m = top < fT || top + hs[k] > box - fB
+          ? `linear-gradient(to bottom, transparent ${(-top).toFixed(0)}px, #000 ${(fT - top).toFixed(0)}px, #000 ${(box - fB - top).toFixed(0)}px, transparent ${(box - top).toFixed(0)}px)`
+          : "none";
+        el.style.webkitMaskImage = m; el.style.maskImage = m;
       });
       /* Where the word "rhythm" sits, in the drawing's coordinates */
       nudge = null;
@@ -616,8 +611,9 @@
       if (running) { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
     }).observe(walk);
     addEventListener("scroll", measure, { passive: true });
-    addEventListener("resize", measure);
-    measure(); frame(performance.now());
+    addEventListener("resize", () => { layout(); measure(); });
+    layout(); measure(); frame(performance.now());
+    if (document.fonts) document.fonts.ready.then(() => { layout(); measure(); });
     /* Lines draw themselves in once the page is showing (after the password screen) */
     walk.classList.add("is-drawing");
     const start = () => {

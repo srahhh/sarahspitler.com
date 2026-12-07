@@ -437,6 +437,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- Process & Takeaways (dark, scrolls sideways) ---------- */
 .process {
+  margin-top: clamp(56px, calc(120 * var(--u)), 120px);
   scroll-margin-top: var(--header-h);
   position: relative; z-index: 1;
   background: var(--dark); color: #fff;
@@ -769,11 +770,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute; left: 0; right: 0; top: 50%; margin: 0;
   color: var(--ink); opacity: 0; translate: 0 calc(-50% + var(--rise, 0px));
   will-change: opacity, translate;
-}
-/* The next beat waits at the bottom of the screen, its first lines fading out */
-.walk__text .walk__beat.is-peeking {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) * 100%), transparent calc(var(--reveal) * 100% + 1.7em));
-          mask-image: linear-gradient(to bottom, #000 calc(var(--reveal) * 100%), transparent calc(var(--reveal) * 100% + 1.7em));
 }
 .walk__target { display: inline-block; will-change: transform; }
 @media (min-width: 700px) { .walk__nowrap { white-space: nowrap; } }  /* closing line runs long so the ball can reach "rhythm" from the right */
