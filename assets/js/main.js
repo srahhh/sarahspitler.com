@@ -56,6 +56,224 @@
     fade();
   }
 
+  /* ---------- Expand: detailed screens get a button that opens them larger ---------- */
+  (() => {
+    const ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M9.5 1.5h5v5M14.5 1.5 9 7M6.5 14.5h-5v-5M1.5 14.5 7 9"/></svg>';
+    const big = (img) => (+img.getAttribute("width") || img.naturalWidth) >= 900 || (+img.getAttribute("height") || img.naturalHeight) >= 1300;
+    const makeBtn = (img) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "zoom-btn";
+      b.setAttribute("aria-label", "Expand image" + (img.alt ? ": " + img.alt.split(/[:.,]/)[0] : ""));
+      b.innerHTML = ICON + "<span>Expand</span>";
+      /* keep the carousels from treating this as a drag or a click on the slide */
+      b.addEventListener("pointerdown", (e) => e.stopPropagation());
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); open(img, b); });
+      return b;
+    };
+    /* Screens inside a scrolling viewer: the button sits on the viewer's frame */
+    document.querySelectorAll(".viewer__screen, .bi-tablet__screen, .process__strip--scroll").forEach((screen) => {
+      const img = screen.querySelector(".viewer__scroll img, .bi-tablet__scroll img, .process__scroll img");
+      if (img) screen.append(makeBtn(img));
+    });
+    /* Scrollable process panels: hide the cue once scrolled */
+    document.querySelectorAll(".process__scroll").forEach((sc) => sc.addEventListener("scroll", () => { if (sc.scrollTop > 40) sc.parentElement.classList.add("is-scrolled"); }, { passive: true }));
+    /* Diagram panels in the process section */
+    document.querySelectorAll(".process__media").forEach((box) => {
+      const img = box.querySelector(":scope > img");
+      if (img && big(img)) box.append(makeBtn(img));
+    });
+    /* Plain images in media frames and process strips: wrap so the button can sit on the image */
+    document.querySelectorAll(".media__slide > img, .media__frame > img, .process__strip > img").forEach((img) => {
+      if (!big(img)) return;
+      const wrap = document.createElement("span"); wrap.className = "zoom";
+      img.replaceWith(wrap); wrap.append(img, makeBtn(img));
+    });
+
+    /* The viewer itself */
+    let box = null, last = null;
+    const build = () => {
+      box = document.createElement("div");
+      box.className = "lightbox"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Expanded image");
+      box.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close"><svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M.5.5l12 12M12.5.5l-12 12"/></svg></button><p class="lightbox__hint"></p><div class="lightbox__scroll"><img class="lightbox__img" alt=""></div>';
+      document.body.append(box);
+      const scroller = box.querySelector(".lightbox__scroll"), pic = box.querySelector(".lightbox__img");
+      box.querySelector(".lightbox__close").addEventListener("click", close);
+      scroller.addEventListener("click", (e) => { if (e.target === scroller) close(); });
+      pic.addEventListener("click", (e) => {
+        /* toggle between fitting the window and full size, keeping the clicked spot under the pointer */
+        const r = pic.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+        box.classList.toggle("is-actual"); size();
+        const r2 = pic.getBoundingClientRect();
+        scroller.scrollLeft += r2.left + fx * r2.width - e.clientX;
+        scroller.scrollTop += r2.top + fy * r2.height - e.clientY;
+      });
+      document.addEventListener("keydown", (e) => { if (box.classList.contains("is-open") && e.key === "Escape") close(); });
+      addEventListener("resize", () => { if (box.classList.contains("is-open")) size(); });
+    };
+    const size = () => {
+      const pic = box.querySelector(".lightbox__img"), sc = box.querySelector(".lightbox__scroll");
+      const nw = pic.naturalWidth || +pic.getAttribute("width") || 1600;
+      const room = sc.clientWidth - parseFloat(getComputedStyle(sc).paddingLeft) * 2;
+      const full = nw / Math.max(1, window.devicePixelRatio || 1);   /* one image pixel per screen pixel: as sharp as the file allows */
+      const fit = Math.min(full * 1.5, room, 1600);                  /* never stretched far past its sharp size */
+      const canZoom = full > fit * 1.15;
+      if (!canZoom) box.classList.remove("is-actual");
+      const actual = box.classList.contains("is-actual");
+      pic.style.width = (actual ? full : fit) + "px";
+      pic.style.cursor = canZoom ? "" : "default";
+      box.querySelector(".lightbox__hint").textContent = canZoom ? (actual ? "Click the image to fit the window" : "Click the image to see it full size") : "";
+    };
+    const open = (img, from) => {
+      if (!box) build();
+      last = from;
+      const pic = box.querySelector(".lightbox__img");
+      box.classList.remove("is-actual");
+      pic.alt = img.alt || ""; pic.setAttribute("width", img.getAttribute("width") || ""); pic.setAttribute("height", img.getAttribute("height") || "");
+      pic.onload = size; pic.src = img.currentSrc || img.src;
+      box.classList.add("is-open"); document.documentElement.classList.add("has-lightbox");
+      box.querySelector(".lightbox__scroll").scrollTo(0, 0);
+      size();
+      box.querySelector(".lightbox__close").focus();
+    };
+    const close = () => {
+      box.classList.remove("is-open"); document.documentElement.classList.remove("has-lightbox");
+      if (last) last.focus();
+    };
+  })();
+
+  /* ---------- Project hero: a moving line of flat 3D shapes that flip and morph (hover flips one too) ---------- */
+  document.querySelectorAll(".shapes").forEach((fig) => {
+    const data = fig.querySelector('script[type="application/json"]');
+    if (!data) return;
+    const cfg = JSON.parse(data.textContent);
+    const BASE = "../assets/img/";
+    const LAYERS = 10;
+    const R = { square: "0", circle: "50%", "arch-t": "50% 50% 0 0", "arch-b": "0 0 50% 50%", "arch-l": "50% 0 0 50%", "arch-r": "0 50% 50% 0",
+      "q-tl": "100% 0 0 0", "q-tr": "0 100% 0 0", "q-br": "0 0 100% 0", "q-bl": "0 0 0 100%", leaf: "100% 0 100% 0", leaf2: "0 100% 0 100%",
+      pill: "999px", "round-w": "calc(var(--t) * .5) calc(var(--t) * .5) 0 0" };
+    /* absolute, because a url() inside a custom property resolves against the stylesheet, not the page */
+    const url = (u) => `url("${new URL(/^(https?:|\.\.?\/|data:)/.test(u) ? u : BASE + u, location.href).href}")`;
+    const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)); return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join(""); };
+    const track = document.createElement("div"); track.className = "shapes__track";
+    const list = document.createElement("ul"); list.className = "shapes__list";
+    let inView = false, appeared = false;
+    /* A state can carry a looping clip (v); its image (i) is the still behind it, and all that shows with reduced motion */
+    const film = (face, st) => {
+      let vid = face.querySelector("video");
+      if (!st.v || reduceMotion) { if (vid) { vid.pause(); vid.hidden = true; } return; }
+      if (!vid) {
+        vid = document.createElement("video");
+        vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = "auto";
+        vid.setAttribute("muted", ""); vid.setAttribute("playsinline", ""); vid.setAttribute("aria-hidden", "true");
+        face.append(vid);
+      }
+      const src = new URL(st.v, location.href).href;
+      if (vid.src !== src) vid.src = src;
+      vid.hidden = false;
+      if (inView) vid.play().catch(() => {});
+    };
+    const paint = (s3d, face, st) => {
+      film(face, st);
+      const masked = st.s.startsWith("mask:");
+      s3d.classList.toggle("is-masked", masked);
+      if (masked) s3d.style.setProperty("--mask", url(st.s.slice(5))); else s3d.style.setProperty("--r", R[st.s] || st.s);
+      s3d.style.setProperty("--wall", st.w || (st.c && st.c[0] === "#" ? shade(st.c, -0.22) : "#999"));
+      face.style.setProperty("--c", st.c || "transparent");
+      /* white tiles get a hairline so their outline still reads on the white page */
+      face.style.setProperty("--line", st.line || (/^#f{3}(f{3})?$/i.test(st.c || "") ? "#dedede" : "transparent"));
+      /* an animated image can name a still twin for reduced motion */
+      const img = reduceMotion && st.still ? st.still : st.i;
+      face.style.setProperty("--bgi", st.g ? st.g : img ? url(img) : "none");
+      face.style.setProperty("--size", st.size || "cover");
+      face.style.setProperty("--pos", st.pos || "50% 50%");
+      face.style.setProperty("--rep", st.rep || "no-repeat");
+    };
+    cfg.tiles.forEach((t) => {
+      const li = document.createElement("li");
+      li.className = "shape" + (t.wide ? " shape--w2" : "");
+      if (t.span) li.style.width = `calc(var(--t) * ${t.span})`;   /* a tile a little longer than square */
+      const s3d = document.createElement("div"); s3d.className = "s3d no-tr";
+      for (let k = LAYERS; k >= 1; k--) { const i = document.createElement("i"); i.style.setProperty("--k", (k / LAYERS).toFixed(2)); s3d.append(i); }
+      const a = document.createElement("b"), b = document.createElement("b");
+      b.style.opacity = 0; s3d.append(a, b);
+      li.append(s3d); list.append(li);
+    });
+    track.append(list, list.cloneNode(true));
+    track.lastChild.setAttribute("aria-hidden", "true");
+    fig.append(track);
+    const tiles = [...track.querySelectorAll(".shape")].map((li, n) => {
+      const t = cfg.tiles[n % cfg.tiles.length];
+      const s3d = li.firstChild, faces = [...s3d.querySelectorAll("b")];
+      const tile = { li, s3d, faces, t, at: 0, on: 0, busy: false, axis: t.axis || (n % 2 ? "X" : "Y"), dir: n % 3 ? 1 : -1 };
+      paint(s3d, faces[0], t.states[0]);
+      return tile;
+    });
+    requestAnimationFrame(() => tiles.forEach((tile) => tile.s3d.classList.remove("no-tr")));
+    /* Preload every state's image so a flip never lands on a blank face */
+    cfg.tiles.forEach((t) => t.states.forEach((st) => { if (st.i) { const im = new Image(); im.src = BASE + st.i; } }));
+    if (reduceMotion) return;   /* the shapes simply sit still */
+
+    const rot = (tile, deg) => `rotate${tile.axis}(${deg * tile.dir}deg)`;
+    const change = async (tile) => {
+      if (tile.busy) return;
+      tile.busy = true;
+      const states = tile.t.states, next = (tile.at + 1) % states.length, from = states[tile.at], to = states[next];
+      const canMorph = !from.s.startsWith("mask:") && !to.s.startsWith("mask:") && from.s !== to.s;
+      if (canMorph && (tile.t.morph || Math.random() < 0.3)) {
+        /* Morph: the outline melts into the next shape while the new face fades in and the tile tilts to show its depth */
+        const off = tile.faces[1 - tile.on];
+        paint(tile.s3d, off, to);
+        off.style.opacity = 1; tile.faces[tile.on].style.opacity = 0; tile.on = 1 - tile.on;
+        await tile.s3d.animate([{ transform: rot(tile, 0) }, { transform: rot(tile, 32) }, { transform: rot(tile, 0) }], { duration: 1100, easing: "cubic-bezier(.45,0,.25,1)" }).finished;
+      } else {
+        /* Flip: turn edge-on, swap to the next shape, and swing back round */
+        await tile.s3d.animate([{ transform: rot(tile, 0) }, { transform: rot(tile, 90) }], { duration: 420, easing: "cubic-bezier(.55,0,.8,.3)" }).finished;
+        tile.s3d.classList.add("no-tr");
+        paint(tile.s3d, tile.faces[tile.on], to);
+        await tile.s3d.animate([{ transform: rot(tile, -90) }, { transform: rot(tile, 8) }, { transform: rot(tile, 0) }], { duration: 760, easing: "cubic-bezier(.2,.7,.3,1)" }).finished;
+        tile.s3d.classList.remove("no-tr");
+      }
+      tile.at = next; tile.busy = false;
+    };
+    tiles.forEach((tile) => tile.li.addEventListener("pointerenter", () => change(tile)));
+
+    /* The line drifts left forever: two copies of the list, moved by exactly one list's width */
+    const speed = cfg.speed || 34;   /* px per second */
+    let slide = null;
+    const startSlide = () => {
+      const w = list.getBoundingClientRect().width;
+      if (!w) return;
+      const p = slide ? slide.effect.getComputedTiming().progress || 0 : 0;
+      if (slide) slide.cancel();
+      slide = track.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-w}px)` }], { duration: (w / speed) * 1000, iterations: Infinity });
+      slide.currentTime = p * (w / speed) * 1000;
+      if (!inView) slide.pause();
+    };
+    new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      fig.querySelectorAll("video").forEach((v) => (inView && !v.hidden ? v.play().catch(() => {}) : v.pause()));
+      if (slide) inView ? slide.play() : slide.pause();
+      if (inView && !appeared) {
+        appeared = true;
+        /* First view: the shapes tumble up into place, one after another */
+        tiles.forEach((tile, n) => tile.s3d.animate([{ transform: `translateY(45%) ${rot(tile, -90)}`, opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: "none", opacity: 1 }], { duration: 900, delay: Math.min(n, 10) * 90, easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
+      }
+    }).observe(fig);
+    if ("ResizeObserver" in window) new ResizeObserver(startSlide).observe(list);
+    startSlide();
+
+    /* Every few seconds a tile (one at a time, mostly) flips or morphs on its own */
+    const tick = () => {
+      if (inView && !document.hidden) {
+        const r = fig.getBoundingClientRect();
+        const visible = tiles.filter((tile) => { const b = tile.li.getBoundingClientRect(); return b.right > r.left && b.left < r.right && !tile.busy; });
+        if (visible.length) change(visible[Math.floor(Math.random() * visible.length)]);
+      }
+      setTimeout(tick, 1100 + Math.random() * 1200);
+    };
+    setTimeout(tick, 2200);
+  });
+
   /* ---------- Collage: shapes swing into place as the page scrolls ---------- */
   document.querySelectorAll(".collage").forEach((collage) => {
     const num = (v, d = 0) => (v === undefined ? d : parseFloat(v) || 0);
@@ -74,28 +292,24 @@
       fades.forEach(({ el, to }) => el.style.setProperty("--o", to));
     };
     if (reduceMotion) { settle(); return; }            /* everything simply sits in its final place */
-    const SPAN = 0.55;                                 /* share of the scroll each shape takes to land */
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);  /* ease in-out, no overshoot */
-    /* Progress follows the page's scroll: 0 at the top of the page (whatever the screen size),
-       1 once the collage reaches the header. */
+    const SPAN = 0.42;                                 /* share of the scroll each shape takes to land */
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);  /* gentle ease in-out, no overshoot */
     /* [start, end] of the scroll range the animation plays over. Desktop: from the top of the page
-       until the collage reaches the header. Small screens, where the collage is short and far down:
-       from when it comes into view until its middle is a quarter of the way down the screen. */
+       until the collage is a third of the way past the header. Small screens, where the collage is short
+       and far down: from when it comes into view until its middle is a quarter of the way down the screen. */
     const range = () => {
       const r = collage.getBoundingClientRect();
       const docTop = r.top + scrollY;
       if (innerWidth < 700) {
         const start = Math.max(0, docTop - innerHeight * 0.95);
         const end = docTop + r.height / 2 - innerHeight * 0.25;
-        return [start, Math.max(start + 160, end)];
+        return [start, Math.max(start + 220, end)];
       }
-      return [0, Math.max(240, docTop - 66)];
+      return [0, Math.max(360, docTop - 66 + r.height * 0.35)];
     };
-    let ticking = false;
-    const render = () => {
-      ticking = false;
-      if (!collage.offsetParent) return;               /* hidden (password screen) */
-      const [a, b] = range(); const p = Math.min(1, Math.max(0, (scrollY - a) / (b - a)));
+    /* Shapes glide toward where the scroll says they should be, so wheel steps don't jump */
+    let current = -1, target = 0, raf = 0;
+    const draw = (p) => {
       movers.forEach(({ el, from, to, slide, slideTo, slideYTo, delay }) => {
         const e = ease(Math.min(1, Math.max(0, (p - delay) / SPAN)));
         const angle = from + (to - from) * e;
@@ -107,16 +321,25 @@
         if (angle) parts.push(`rotate(${angle.toFixed(2)}deg)`);
         el.style.transform = parts.join(" ");
       });
-      /* Photographs fade in over the first half of the scroll */
-      const f = ease(Math.min(1, p / 0.5));
+      /* Photographs fade in over the first part of the scroll */
+      const f = ease(Math.min(1, p / 0.6));
       fades.forEach(({ el, to }) => el.style.setProperty("--o", (to * f).toFixed(3)));
     };
-    const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
+    const step = () => {
+      raf = 0;
+      if (!collage.offsetParent) return;               /* hidden (password screen) */
+      const [a, b] = range(); target = Math.min(1, Math.max(0, (scrollY - a) / (b - a)));
+      current = current < 0 ? target : current + (target - current) * 0.09;
+      if (Math.abs(target - current) < 0.0004) current = target;
+      draw(current);
+      if (current !== target) raf = requestAnimationFrame(step);
+    };
+    const request = () => { if (!raf) raf = requestAnimationFrame(step); };
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", request);
     /* Also re-measure when the collage first becomes visible (e.g. after the password screen) */
     if ("ResizeObserver" in window) new ResizeObserver(request).observe(collage);
-    render();
+    step();
   });
 
   /* ---------- Videos: autoplay in view, with site-styled play / pause and scrubber ---------- */
@@ -133,9 +356,9 @@
   // Book It tablet slide: hide the cue once the screen has been scrolled
   document.querySelectorAll(".bi-tablet__scroll").forEach((s) => s.addEventListener("scroll", () => { if (s.scrollTop > 40) s.closest(".bi-tablet").classList.add("is-scrolled"); }, { passive: true }));
 
-  // Intel hero: hide the "Scroll" cue once someone has scrolled that page
-  document.querySelectorAll(".intel-hero__page").forEach((page) => {
-    page.addEventListener("scroll", () => { if (page.scrollTop > 40) page.parentElement.classList.add("is-scrolled"); }, { passive: true });
+  // Hero walkthrough videos: hold still for people who prefer less motion (they can press play)
+  document.querySelectorAll("video[data-hero-video]").forEach((v) => {
+    if (reduceMotion) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }
   });
 
   // Book It: phone walkthroughs play while they're on screen
@@ -233,7 +456,6 @@
     const track = fig.querySelector(".media__track");
     const slides = [...track.children];
     const captions = [...fig.querySelectorAll(".media__captions > span")];
-    const arrow = fig.querySelector("figcaption > svg");
     const count = fig.querySelector(".media__count");
     const prev = fig.querySelector(".media__prev");
     const next = fig.querySelector(".media__next");
@@ -252,7 +474,6 @@
       if (prev) prev.disabled = active === 0;
       if (next) next.disabled = active === slides.length - 1;
       fit();
-      if (animate && arrow) { arrow.classList.remove("is-rising"); void arrow.getBoundingClientRect(); arrow.classList.add("is-rising"); }
     };
     const update = () => {
       const w = slides[0].offsetWidth || 1;

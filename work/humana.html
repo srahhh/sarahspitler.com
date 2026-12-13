@@ -52,24 +52,18 @@
       </dl>
     </header>
 
-    <figure class="project-hero humana-hero">
-      <!-- Leaf pattern recreated from the CenterWell card component (Scheduling and VM file): two columns of leaves, opacity stepping 100/68/42/24% -->
-      <div class="humana-hero__stage" role="img" aria-label="The date and time step of CenterWell online scheduling, with a confirmation text message on a phone, over a pattern of blue leaves">
-        <img class="humana-hero__screen" src="../assets/img/humana-date-time.jpg" width="1280" height="1315" alt="" decoding="async">
-        <img class="humana-hero__phone" src="../assets/img/humana-hero/sms-phone.webp" width="428" height="874" alt="" decoding="async">
-      </div>
+    <figure class="project-hero shapes" role="img" aria-label="A moving line of shapes in CenterWell blues and greens, with the CenterWell logo, overlapping arcs from its pictograms, and photos of patients and care">
+      <script type="application/json">{"speed":34,"tiles":[{"states":[{"s":"circle","i":"shapes/humana-meditate.jpg","w":"#1d4a3e"},{"s":"arch-t","c":"#78be20"}]},{"states":[{"s":"square","i":"shapes/humana-arcs-a.svg","w":"#cfe3ea"},{"s":"circle","c":"#ffffff","i":"shapes/centerwell-mark.webp","size":"64%","w":"#d4dae5"}]},{"states":[{"s":"leaf","c":"#1e7be6"},{"s":"square","i":"shapes/humana-arcs-c.svg","w":"#07336b"}]},{"states":[{"s":"arch-b","i":"shapes/humana-pharmacist.jpg","w":"#b9c4cf"},{"s":"q-tl","c":"#61c6e7"}]},{"states":[{"s":"square","i":"shapes/humana-arcs-b.svg","w":"#bcd9ea"},{"s":"leaf2","c":"#0b4ea2"}]},{"states":[{"s":"circle","c":"#ffffff","i":"shapes/humana-hands.jpg","w":"#d4dae5"},{"s":"arch-r","i":"shapes/humana-arcs-d.svg","w":"#3a9ac0"}]},{"states":[{"s":"pill","c":"#ffffff","i":"shapes/centerwell-logo.webp","size":"76%","w":"#d4dae5"},{"s":"pill","i":"shapes/humana-arcs-c.svg","size":"cover","w":"#07336b"}],"wide":true,"axis":"X","morph":true},{"states":[{"s":"q-tr","c":"#00a4b4"},{"s":"circle","i":"shapes/humana-couple.jpg","w":"#5a6d7a"}]},{"states":[{"s":"arch-l","c":"#ffffff","i":"shapes/humana-computer.webp","size":"70%","w":"#d4dae5"},{"s":"circle","c":"#78be20"}]},{"states":[{"s":"circle","i":"shapes/humana-arcs-d.svg","w":"#3a9ac0"},{"s":"square","c":"#ffffff","i":"humana-hero/leaf-tile.svg","size":"30%","rep":"repeat","w":"#cfe8f3"}]}]}</script>
     </figure>
     </div>
 
     <!-- Light area: final work -->
     <div class="project-body">
       <section class="chapter">
-        <p class="chapter__num">I.</p>
         <p><span class="lead">How might older adults book a doctor’s visit without waiting on hold or creating an account?</span> At CenterWell, Humana’s senior primary care practice, booking meant calling, holding and hoping to catch a callback. Older adults, flooded with spam calls, often miss those callbacks, and each one can mean a patient who never books. Our team designed the first release of CenterWell’s own scheduling platform, covering everything from finding a provider to managing the visit, and setting the foundation for later phases: existing patients, brokers, home health, pharmacy and AI-assisted scheduling.</p>
       </section>
 
       <section class="chapter">
-        <p class="chapter__num">II.</p>
         <p><span class="lead">No sign-up, no log-in.</span> Scheduling starts from a secure link in a text, an email or the CenterWell and Humana Find Care sites. Provider and location details carry over, and patients never sign up or log in. Four simple steps (provider, details, time, confirm) keep the flow short for people who are less comfortable online.</p>
         <dl class="stats"><div><dt>4</dt><dd>steps from provider to confirmed appointment</dd></div><div><dt>0</dt><dd>accounts or passwords needed to book, reschedule or cancel</dd></div></dl>
       </section>
@@ -78,11 +72,10 @@
         <div class="media__frame">
           <div class="viewer"><div class="viewer__screen"><div class="viewer__scroll" tabindex="0" aria-label="Schedule an appointment, scrollable"><img src="../assets/img/humana-date-time.jpg" width="1280" height="1315" loading="lazy" alt="Schedule an appointment, date and time step: a progress bar, a week of days with open times under each, a note that times are shown in Central Standard Time, and a card for the chosen provider"></div></div><span class="viewer__cue" aria-hidden="true">Scroll ↕</span></div>
         </div>
-        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>Open times are grouped by day and time of day, in the patient’s own time zone, even in states that span two. The chosen provider stays in view throughout.</span></figcaption>
+        <figcaption><span>Open times are grouped by day and time of day, in the patient’s own time zone, even in states that span two. The chosen provider stays in view throughout.</span></figcaption>
       </figure>
 
       <section class="chapter">
-        <p class="chapter__num">III.</p>
         <p>Eligibility and record matching run in real time against the medical record system. Ineligible patients get specific next steps instead of a dead end, and existing patients go to the patient portal, so no duplicate records are created.</p>
       </section>
 
@@ -98,7 +91,6 @@
           </div>
         </div>
         <figcaption>
-          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
           <span class="media__captions" aria-live="polite">
             <span>Two quick questions come first: is this your first visit, and do you have Medicare? Large illustrated answers are easy to read and tap.</span>
             <span hidden>Patients seen in the last three years already have a record, so they go to the patient portal instead of creating a duplicate.</span>
@@ -112,7 +104,6 @@
       </figure>
 
       <section class="chapter">
-        <p class="chapter__num">IV.</p>
         <p>Consent and a choice of text or email are captured inline and required before booking, so compliance is built into the flow rather than added after.</p>
       </section>
 
@@ -120,11 +111,10 @@
         <div class="media__frame">
           <div class="viewer"><div class="viewer__screen"><div class="viewer__scroll" tabindex="0" aria-label="Review page with patient information and appointment details, scrollable"><img src="../assets/img/humana-review-consent.jpg" width="1280" height="2106" loading="lazy" alt="Review page with patient information and appointment details, each editable, followed by HIPAA, TCPA and text message consent language and an agreement checkbox"></div></div><span class="viewer__cue" aria-hidden="true">Scroll ↕</span></div>
         </div>
-        <figcaption><svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg><span>The review step shows everything on one page, with an edit link by each detail and the HIPAA, TCPA and text consent the patient agrees to.</span></figcaption>
+        <figcaption><span>The review step shows everything on one page, with an edit link by each detail and the HIPAA, TCPA and text consent the patient agrees to.</span></figcaption>
       </figure>
 
       <section class="chapter">
-        <p class="chapter__num">V.</p>
         <p>Confirmations and reminders arrive by text or email, each with a secure one-click link to view, reschedule or cancel.</p>
       </section>
 
@@ -140,7 +130,6 @@
           </div>
         </div>
         <figcaption>
-          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
           <span class="media__captions" aria-live="polite">
             <span>The confirmation says what to expect: how long the visit takes, whether to fast, what to bring and when to arrive.</span>
             <span hidden>The email repeats the essentials, with one-click links to reschedule or cancel.</span>
@@ -154,7 +143,6 @@
       </figure>
 
       <section class="chapter">
-        <p class="chapter__num">VI.</p>
         <p><span class="lead">The booking flow is only half the product.</span> Every time slot a patient sees comes from rules someone has to set: which visits a provider offers, how long they run, who can book when. A rules engine lets operations staff configure all of it, like new patients only on certain days, without engineering help. Every override is logged.</p>
       </section>
 
@@ -179,7 +167,6 @@
           </div>
         </div>
         <figcaption>
-          <svg viewBox="0 0 16 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M8 20V1M1 8l7-7 7 7"/></svg>
           <span class="media__captions" aria-live="polite">
             <span>The Schedule Builder pins your department to the top of the sidebar. The dashboard lists every schedule template, with search, eight filters and a view-by control.</span>
             <span hidden>Appointment Slots groups slots by provider, with a status on each row and bulk freeze or delete.</span>
@@ -213,6 +200,13 @@
           <div class="process__strip">
             <img src="../assets/img/humana-reschedule-flow.jpg" width="1691" height="1145" loading="lazy" alt="Reschedule flow: changing location, returning to Find Care with the zip code kept, and picking a new provider">
             <img src="../assets/img/humana-cancel-flow.jpg" width="1761" height="1095" loading="lazy" alt="Cancel flow: the text message after booking, the cancel screen with a reason, the cancellation confirmation and the follow-up text">
+          </div>
+        </li>
+        <li class="process__slide process__slide--wide">
+          <p><em>New pieces, same system:</em> CenterWell already had a mature design system, Nucleus, so anything new had to feel like it had always been there. When scheduling needed components Nucleus didn’t have yet, like uploading a photo of an insurance card, I built them from Nucleus’s own tokens, type and buttons, designed every state on desktop and mobile, and annotated accessibility and edge cases, so they slotted in seamlessly and engineering could build them like any other Nucleus component.</p>
+          <div class="process__strip process__strip--scroll">
+            <div class="process__scroll" tabindex="0" aria-label="Upload component spec, scrollable"><img src="../assets/img/humana-upload-component.jpg" width="3653" height="4146" loading="lazy" alt="Nucleus design system spec for a new upload component: desktop states (default, hover, focus while dragging, uploading, uploaded) and tablet and mobile states with a Take a Photo option, annotated with notes on accessibility, camera permissions, file size limits and uploading one file at a time"></div>
+            <span class="process__cue" aria-hidden="true">Scroll ↕</span>
           </div>
         </li>
       </ul>
