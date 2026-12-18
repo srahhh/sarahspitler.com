@@ -31,6 +31,72 @@
     setTimeout(go, 700);
   }
 
+  /* ---------- Statement lines rise in, one after another (Figma: by line, 40px up, 62.5ms apart) ---------- */
+  const afterGate = (fn) => {
+    const root = document.documentElement;
+    if (!root.classList.contains("locked")) return fn();
+    new MutationObserver((_, mo) => {
+      if (!root.classList.contains("locked")) { mo.disconnect(); fn(); }
+    }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  };
+  const roll = document.querySelector("[data-roll]");
+  if (roll) {
+    if (reduceMotion) roll.removeAttribute("data-roll");
+    else afterGate(async () => {
+      // Lines are measured, so wait for the real font (a fallback font wraps differently)
+      if (document.fonts) await document.fonts.ready;
+      const original = roll.innerHTML;
+      // Wrap each word (and the link as a whole) so the rendered lines can be found
+      // (only ordinary spaces split words, so a no-break space keeps its pair together)
+      const units = [];
+      let sep = "";
+      [...roll.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          n.textContent.split(/([ \t\n]+)/).forEach((part) => {
+            if (!part) return;
+            if (/^[ \t\n]+$/.test(part)) { roll.insertBefore(document.createTextNode(part), n); sep = " "; return; }
+            const w = document.createElement("span"); w.textContent = part; w.dataset.sep = sep; sep = "";
+            roll.insertBefore(w, n); units.push(w);
+          });
+          n.remove();
+        } else if (n.nodeName === "BR") sep = "";
+        else { n.dataset.sep = sep; sep = ""; units.push(n); }
+      });
+      const lines = [];
+      units.forEach((u) => {
+        const top = u.getBoundingClientRect().top;
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(last.top - top) < 4) last.units.push(u); else lines.push({ top, units: [u] });
+      });
+      roll.textContent = "";
+      lines.forEach((l, i) => {
+        const line = document.createElement("span"); line.className = "roll-line";
+        l.units.forEach((u, j) => { if (j && u.dataset.sep) line.append(u.dataset.sep); delete u.dataset.sep; line.append(u); });
+        roll.append(line);
+        const a = line.animate(
+          [{ transform: "translateY(40px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+          { duration: 312.5, delay: 680 + i * 62.5, easing: "cubic-bezier(.42, 0, .58, 1)", fill: "backwards" }
+        );
+        if (i === lines.length - 1) a.finished.then(() => { roll.innerHTML = original; roll.removeAttribute("data-roll"); roll.classList.remove("is-rolling"); });
+      });
+      roll.classList.add("is-rolling");
+    });
+  }
+
+  /* ---------- Contact: shapes unfurl into “Hello”, fold back on hover (tap on touch) ---------- */
+  const hello = document.querySelector(".hello");
+  if (hello) {
+    let armed = false;
+    const setOpen = (open) => hello.classList.toggle("is-open", open);
+    const unfurl = () => { armed = true; setOpen(true); };
+    const start = () => (reduceMotion ? unfurl() : setTimeout(unfurl, 1200));
+    afterGate(start);  // not behind the password screen
+
+    hello.addEventListener("pointerenter", (e) => { if (armed && e.pointerType === "mouse") setOpen(false); });
+    hello.addEventListener("pointerleave", (e) => { if (armed && e.pointerType === "mouse") setOpen(true); });
+    hello.addEventListener("pointerup", (e) => { if (armed && e.pointerType !== "mouse") setOpen(!hello.classList.contains("is-open")); });
+  }
+
   /* ---------- Project intro: fade out as the hero scrolls over it ---------- */
   const intro = document.querySelector(".project-intro");
   const hero = document.querySelector(".project-hero");
@@ -83,8 +149,15 @@
       if (img && big(img)) box.append(makeBtn(img));
     });
     /* Plain images in media frames and process strips: wrap so the button can sit on the image */
+    /* A strip of screen slices with one combined image: a single button opens the whole thing */
+    document.querySelectorAll(".process__strip[data-expand]").forEach((strip) => {
+      const whole = new Image(), [w, h] = (strip.dataset.expandSize || "").split(" ");
+      whole.src = strip.dataset.expand; whole.alt = strip.dataset.expandAlt || "";
+      if (w) { whole.setAttribute("width", w); whole.setAttribute("height", h); }
+      strip.classList.add("has-expand"); strip.append(makeBtn(whole));
+    });
     document.querySelectorAll(".media__slide > img, .media__frame > img, .process__strip > img").forEach((img) => {
-      if (!big(img)) return;
+      if (!big(img) || img.parentElement.matches("[data-expand]")) return;
       const wrap = document.createElement("span"); wrap.className = "zoom";
       img.replaceWith(wrap); wrap.append(img, makeBtn(img));
     });
@@ -187,6 +260,8 @@
       face.style.setProperty("--size", st.size || "cover");
       face.style.setProperty("--pos", st.pos || "50% 50%");
       face.style.setProperty("--rep", st.rep || "no-repeat");
+      const base = s3d.parentElement && s3d.parentElement.querySelector(".shape__base");
+      if (base) base.classList.toggle("is-off", !!st.nobase);
     };
     cfg.tiles.forEach((t) => {
       const li = document.createElement("li");
@@ -196,7 +271,12 @@
       for (let k = LAYERS; k >= 1; k--) { const i = document.createElement("i"); i.style.setProperty("--k", (k / LAYERS).toFixed(2)); s3d.append(i); }
       const a = document.createElement("b"), b = document.createElement("b");
       b.style.opacity = 0; s3d.append(a, b);
-      li.append(s3d); list.append(li);
+      li.append(s3d);
+      if (t.base) {   /* train cars: rail and wheels sit still under the turning shape */
+        const base = document.createElement("span"); base.className = "shape__base";
+        base.style.backgroundImage = `url("${BASE + t.base}")`; li.append(base);
+      }
+      list.append(li);
     });
     track.append(list, list.cloneNode(true));
     track.lastChild.setAttribute("aria-hidden", "true");
@@ -261,6 +341,58 @@
     }).observe(fig);
     if ("ResizeObserver" in window) new ResizeObserver(startSlide).observe(list);
     startSlide();
+
+    /* Visitors can move the line themselves: drag or swipe it, or step it with the arrows */
+    const shift = (px) => {   /* px > 0 moves the line on (left), px < 0 brings earlier shapes back */
+      if (!slide) return;
+      const d = slide.effect.getTiming().duration;
+      let t = (slide.currentTime + (px / speed) * 1000) % d;
+      if (t < 0) t += d;
+      slide.currentTime = t;
+    };
+    let tween = 0;
+    const step = (dir) => {
+      cancelAnimationFrame(tween);
+      const px = (list.getBoundingClientRect().width / cfg.tiles.length) * dir, t0 = performance.now(), D = 650;
+      let done = 0;
+      const frame = (now) => {
+        const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+        shift(px * e - done); done = px * e;
+        if (k < 1) tween = requestAnimationFrame(frame);
+      };
+      tween = requestAnimationFrame(frame);
+    };
+    const nav = document.createElement("div"); nav.className = "shapes__nav";
+    [["prev", "Show earlier shapes", -1, "M15 6l-6 6 6 6"], ["next", "Show more shapes", 1, "M9 6l6 6-6 6"]].forEach(([k, label, dir, d]) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = `shapes__btn shapes__btn--${k}`; btn.setAttribute("aria-label", label);
+      btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+      btn.addEventListener("click", () => step(dir));
+      nav.append(btn);
+    });
+    fig.append(nav);
+    let drag = null;
+    fig.addEventListener("pointerdown", (e) => {
+      if (e.button || e.target.closest(".shapes__nav")) return;
+      drag = { x: e.clientX, last: e.clientX, moved: false };
+    });
+    fig.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.x) < 6) return;
+        drag.moved = true; cancelAnimationFrame(tween);
+        try { fig.setPointerCapture(e.pointerId); } catch (err) {}
+        if (slide) slide.pause();
+        fig.classList.add("is-dragging");
+      }
+      shift(drag.last - e.clientX); drag.last = e.clientX;
+    });
+    const endDrag = () => {
+      if (drag && drag.moved) { fig.classList.remove("is-dragging"); if (slide && inView) slide.play(); }
+      drag = null;
+    };
+    fig.addEventListener("pointerup", endDrag);
+    fig.addEventListener("pointercancel", endDrag);
 
     /* Every few seconds a tile (one at a time, mostly) flips or morphs on its own */
     const tick = () => {
@@ -668,10 +800,11 @@
     const circle = (cx, cy, r, n = N, start = -Math.PI / 2) =>
       Array.from({ length: n }, (_, i) => [cx + r * Math.cos(start + (i / (n - 1)) * TAU), cy + r * Math.sin(start + (i / (n - 1)) * TAU)]);
 
-    /* Face drawings, sampled into N points each (one profile, facing right) */
+    /* Face drawings, sampled into N points each (one profile, facing right).
+       Skull kept deep and a little low, with a fuller neck, so the heads read as people rather than bulbs. */
     const FACE = [
-      "M290 95C350 95 390 140 392 200C393 225 388 238 398 255C410 275 428 300 436 318C440 328 430 334 414 334C412 344 420 350 416 358C412 364 408 366 412 372C418 380 416 388 406 392C400 396 398 404 402 414C406 432 392 448 366 452C346 455 336 462 334 480L332 540",
-      "M290 95C220 95 168 150 168 230C168 300 190 340 222 368C240 384 250 410 244 440L236 540",
+      "M262 108C330 106 378 138 388 196C392 222 388 240 398 256C410 275 428 300 436 318C440 328 430 334 414 334C412 344 420 350 416 358C412 364 408 366 412 372C418 380 416 388 406 392C400 396 398 404 402 414C406 432 392 448 366 452C346 455 336 462 334 480L332 540",
+      "M262 108C196 108 148 156 146 228C144 296 166 342 190 368C204 384 212 406 212 440L208 540",
       "M350 258C358 268 372 270 382 262",
     ];
     const ns = "http://www.w3.org/2000/svg";

@@ -43,7 +43,18 @@
 
   <main class="simple">
     <h1 class="sr-only">Contact</h1>
-    <p class="simple__statement">Say hello. <br>I’m always up for talking about design, systems and good problems — <a href="mailto:sarah@sarahspitler.com">sarah@sarahspitler.com</a></p>
+    <p class="simple__statement" data-roll>Say hello. <br>I’m always up for talking about design, systems and good problems — <a href="mailto:sarah@sarahspitler.com">sarah@sarahspitler.com</a></p>
+    <!-- Block shapes that unfurl into “Hello” shortly after load and fold back on hover (tap on touch).
+         Each letter is one shape drawn around its own centre; .is-open swaps the transforms in the CSS. -->
+    <div class="hello" role="img" aria-label="The word Hello, spelled out in shapes">
+      <svg viewBox="36 -2 1048 966" aria-hidden="true">
+        <g class="hello__l hello__l--h"><path d="M-137-137H-68.5A96.87 96.87 0 0 0 68.5-137H137V137H68.5A96.87 96.87 0 0 0-68.5 137H-137Z"/></g>
+        <g class="hello__l hello__l--e"><path d="M-137 0A137 137 0 0 1 137 0V137A96.87 96.87 0 0 0 0 137A96.87 96.87 0 0 0-137 137Z"/></g>
+        <g class="hello__l hello__l--l2"><path d="M-137-137A274 274 0 0 1 137 137H0A137 137 0 0 0-137 0Z"/></g>
+        <g class="hello__l hello__l--l1"><path d="M-137-137A274 274 0 0 1 137 137H0A137 137 0 0 0-137 0Z"/></g>
+        <g class="hello__l hello__l--o"><circle r="137"/></g>
+      </svg>
+    </div>
     <dl class="contact-list">
       <div><dt>Email</dt><dd><a href="mailto:sarah@sarahspitler.com">sarah@sarahspitler.com</a></dd></div>
       <div><dt>Elsewhere</dt><dd><a href="https://www.linkedin.com/in/sarahspitler/" target="_blank" rel="noopener">LinkedIn</a><br><a href="https://github.com/srahhh" target="_blank" rel="noopener">GitHub</a></dd></div>
