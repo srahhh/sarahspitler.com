@@ -46,9 +46,9 @@
     <header class="project-intro">
       <h1 class="project-intro__title"><span>Intel</span> A decade of evolution: helping Intel.com grow from its first responsive redesign into an AI-ready platform where experts across the company publish for millions of people a month.</h1>
       <dl class="meta">
-        <div><dt>Scope</dt><dd>Site vision and AI strategy, information architecture, design systems, search and personalization, developer and community hubs, partner programs</dd></div>
+        <div><dt>Scope</dt><dd>Site vision and AI strategy, information architecture, design systems, search and personalization across platforms and site sections</dd></div>
         <div><dt>Timeline</dt><dd>More than a decade, 71 projects</dd></div>
-        <div><dt>Role</dt><dd>Experience Lead</dd></div>
+        <div><dt>Role</dt><dd>Experience Lead / Sr. Designer</dd></div>
       </dl>
     </header>
 
@@ -65,7 +65,7 @@
       </section>
 
       <section class="chapter">
-        <p><span class="lead">Designing the system, not just the screens.</span> Our team built the component and template system behind Intel.com progressively over time. In the latest overhaul we rebuilt it as an atomic library: 70+ components, each with layouts, themes and variations, that hundreds of authors use to assemble almost 400,000 pages.</p>
+        <p><span class="lead">Designing the system, not just the screens.</span> Our team built the component and template system behind Intel.com progressively over time. After a decade of growth, the latest effort modernized what was already there and made sure it could keep growing in a structured, modular way: an atomic library of 70+ components, each with layouts, themes and variations, that hundreds of authors use to assemble almost 400,000 pages.</p>
       </section>
 
       <figure class="media media--carousel" data-media-carousel>
@@ -88,7 +88,7 @@
         <figcaption>
           <span class="media__captions" aria-live="polite">
             <span>A page from the component library: each variation documented, so authors pick the right one and see exactly what they expect when the CMS (Adobe Experience Manager) renders the page.</span>
-            <span hidden>Where we started: authors struggled to keep pages consistent and fixed things by hand, engineers duplicated code, designers rebuilt the same UI, and visitors felt the result. Even a simple content card existed in several different builds.</span>
+            <span hidden>Why the system needed a refresh: after a decade of growth, standards and conventions had drifted. Authors struggled to keep pages consistent and fixed things by hand, engineers duplicated code, designers rebuilt the same UI, and visitors felt the result. Even a simple content card existed in several different builds.</span>
             <span hidden>How we broke it down: using atomic design, we split every AEM component into molecules, atoms and “particles” (type styles and colors), so designers, engineers and content authors shared one definition of what a component is.</span>
             <span hidden>One component, both sides: the Vertical Feature blade in Figma matches its AEM counterpart exactly, in every layout, theme and breakpoint, and uses the same names authors see in the CMS. Designers can drag and drop whole pages together in Figma, confident they already meet AEM’s character limits, item counts and specs, so new pages go from design to live much faster.</span>
           </span>
@@ -141,28 +141,38 @@
       </figure>
 
       <section class="chapter">
-        <p><span class="lead">From an avalanche of results to useful answers.</span> Our component system made Intel very good at publishing, which made finding anything harder. With the Coveo search team and developers, I mapped who searches and what we could know about them, then designed three ways to cut through: a personalized results page for target accounts that shows <em>why</em> things were recommended and lets people change it, results grouped by content type with “more like this”, and generative AI answers with sources and suggested follow-up questions. Along the way, 55 different result cards became one flexible system.</p>
+        <p><span class="lead">From an avalanche of results to useful answers.</span> Our component system made Intel very good at publishing, which made finding anything harder. I built the case for what search could become with the client through a competitive exploration, then sketched how those ideas could work on Intel. The client was excited, we won the work, and with Coveo (the search platform) developers and the client’s product team, I designed and shipped generative AI answers with sources and suggested follow-up questions. Along the way, 55 different result cards became one flexible system.</p>
         <dl class="stats"><div><dt>82K</dt><dd>developer resources made easier to find</dd></div><div><dt>55</dt><dd>result card variations merged into one system</dd></div></dl>
       </section>
 
-      <figure class="media media--carousel" data-media-carousel>
+      <figure class="media media--carousel" data-media-carousel data-even>
         <div class="media__frame">
-          <div class="media__track" tabindex="0" aria-label="Search — 2 items, scroll sideways">
-            <div class="media__slide">
-              <img src="../assets/img/intel/search-genai.jpg" width="2400" height="1350" loading="lazy" alt="Generative AI answer listing processor specs, with format options, sources and suggested follow-up questions, in dark mode">
+          <div class="media__track" tabindex="0" aria-label="Search — 5 items, scroll sideways">
+            <div class="media__slide media__slide--proto"><div class="searchlab" data-searchlab></div></div>
+            <div class="media__slide media__slide--mid">
+              <img src="../assets/img/intel/search-competitive.jpg" width="2570" height="2336" loading="lazy" alt="Competitive exploration: Airtable’s resource center, where color-coded, consistent result cards make content types easy to tell apart, and Dell Support’s generative answers, with notes on long labels, inline eyebrows, outdated data and the need for accuracy disclaimers, each with ideas to explore for Intel">
+            </div>
+            <div class="media__slide media__slide--narrow">
+              <img src="../assets/img/intel/search-sketch-global.jpg" width="1494" height="2398" loading="lazy" alt="Low-fidelity sketch replacing the global fly-out panel: the search icon opens a search field with recent searches and view history, and typing shows suggested products">
+            </div>
+            <div class="media__slide media__slide--narrow">
+              <img src="../assets/img/intel/search-sketch-genai.jpg" width="1324" height="2270" loading="lazy" alt="Low-fidelity sketch of generative answering on results pages: a natural-language question gets an answer with sources above the results, and a plain product search gets an overview that can be toggled off">
             </div>
             <div class="media__slide">
-              <img src="../assets/img/intel/search-grouped.jpg" width="2258" height="1604" loading="lazy" alt="Results grouped into overview and technical content, each group with a More like this link">
+              <img src="../assets/img/intel/search-specs.jpg" width="2760" height="1942" loading="lazy" alt="Search results in dark mode for “What are specs for Core Ultra 7 155H?”: a generated answer lists the processor’s key specs as bullets, with sources and suggested follow-up questions">
             </div>
           </div>
         </div>
         <figcaption>
           <span class="media__captions" aria-live="polite">
-            <span>Generative answers cite their sources, offer summary, bullet or step-by-step formats, and suggest what to ask next.</span>
-            <span hidden>Grouping results by content type gives people a way to sort without opening the filters.</span>
+            <span>A working prototype of the redesign, opening on the most common search, a spec lookup. Switch light and dark mode, try other searches and questions about the Core Ultra 7 155H, and add or remove filters. Generated answers cite their sources and suggest what to ask next.</span>
+            <span hidden>How we got client buy-in: a competitive exploration of what search does well elsewhere, from Airtable’s color-coded result cards to Dell’s generative answers and their pitfalls, which we used with the client to decide where to take the roadmap next.</span>
+            <span hidden>Low-fidelity sketches then showed how scenarios could work on Intel. Global search replaces the old fly-out panel: recent searches and history before you type, suggestions as you do.</span>
+            <span hidden>Generative answers appear on their own when a query has one, with sources, instead of making people choose a separate AI search. For a plain product search they give an overview, which people can toggle off.</span>
+            <span hidden>User research showed that looking up specs was by far the most common reason people searched, so when a query asks for specs, the answer lists the exact specs as bullets instead of a general description of the processor. We weren’t sure how people would feel about a generated answer fully open on every search, where it could get in the way and take up valuable space when it wasn’t wanted, so we used the query itself as a signal of intent: a keyword search shows a short snippet that can expand, while a question in natural language opens the answer by default.</span>
           </span>
           <span class="media__nav">
-            <span class="media__count" aria-hidden="true">1 / 2</span>
+            <span class="media__count" aria-hidden="true">1 / 4</span>
             <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
             <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
           </span>
@@ -297,6 +307,7 @@
 
   <script src="../assets/js/main.js" defer></script>
   <script src="../assets/js/cardlab.js" defer></script>
+  <script src="../assets/js/searchlab.js" defer></script>
 <!-- Default Statcounter code for portfolio
 http://sarahspitler.com -->
 <script type="text/javascript">

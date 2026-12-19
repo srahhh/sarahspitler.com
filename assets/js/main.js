@@ -597,9 +597,17 @@
       track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
     };
     /* Items can differ in height: the frame follows the one in view */
-    const fit = () => { const el = slides[active].firstElementChild || slides[active]; const h = el.offsetHeight; if (h) track.style.height = h + "px"; };
+    /* data-even: every item takes the first item's height (wide screens), so the frame doesn't jump */
+    const even = fig.hasAttribute("data-even") ? matchMedia("(min-width: 700px)") : null;
+    const fit = () => {
+      if (even && even.matches) { const h = slides[0].firstElementChild.offsetHeight; if (h) { fig.style.setProperty("--even-h", h + "px"); track.style.height = h + "px"; } return; }
+      const el = slides[active].firstElementChild || slides[active]; const h = el.offsetHeight; if (h) track.style.height = h + "px";
+    };
+    if (even) even.addEventListener("change", fit);
     addEventListener("resize", fit);
     fig.querySelectorAll("video, img").forEach((m) => { m.addEventListener("loadedmetadata", fit); m.addEventListener("load", fit); });
+    /* items that size themselves (the search prototype) */
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver(() => fit()); slides.forEach((s) => s.firstElementChild && ro.observe(s.firstElementChild)); }
     const render = (animate) => {
       captions.forEach((c, n) => { c.hidden = n !== active; c.classList.toggle("is-in", animate && n === active); });
       if (count) count.textContent = (active + 1) + " / " + slides.length;
