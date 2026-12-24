@@ -50,7 +50,7 @@
       <dl class="meta">
         <div><dt>Scope</dt><dd>Payment experience design, end-to-end flows, entry points and edge cases, error states, email, responsive design</dd></div>
         <div><dt>Product</dt><dd>UPS Forwarding Hub, freight booking for small businesses</dd></div>
-        <div><dt>Platforms</dt><dd>Desktop, tablet and mobile</dd></div>
+        <div><dt>Role</dt><dd>Experience Lead: mapped every path into payment, defined which steps appear for which shippers, and designed every state from desktop to mobile.</dd></div>
       </dl>
     </header>
 
@@ -114,7 +114,8 @@
 
       <figure class="media media--carousel" data-media-carousel>
         <div class="media__frame">
-          <div class="media__track" tabindex="0" aria-label="Payment screens — 3 items, scroll sideways">
+          <div class="media__track" tabindex="0" aria-label="Payment screens — 4 items, scroll sideways">
+            <div class="media__slide media__slide--proto"><div class="paylab" data-paylab></div></div>
             <div class="media__slide">
               <div class="viewer"><div class="viewer__screen"><div class="viewer__scroll" tabindex="0" aria-label="Pay Charges page, scrollable"><img src="../assets/img/ups-payment.jpg" width="1366" height="2364" loading="lazy" alt="Pay Charges page: a note on why to pay ahead, itemized total charges, card information, billing address with Canadian province and postal code, an option to enroll in a billing account, terms and Submit Payment"></div></div><span class="viewer__cue" aria-hidden="true">Scroll ↕</span></div>
             </div>
@@ -128,12 +129,13 @@
         </div>
         <figcaption>
           <span class="media__captions" aria-live="polite">
-            <span>The payment page for a shipment to Canada: the address fields follow the country, and enrolling in a billing account is one checkbox away.</span>
+            <span>A working prototype of the whole path. Start from any of the four ways in, and Pay Now leads to the same payment page, with a back link that remembers where you came from. Start typing an address to see suggestions, switch the country to swap State and Zip Code for Province and Postal Code, or fill in a card with mistakes to see the errors. Once a payment goes through, every screen shows Payment Received.</span>
+            <span hidden>The payment page for a shipment to Canada: the address fields follow the country, and enrolling in a billing account is one checkbox away.</span>
             <span hidden>Errors follow the codes and wording UPS already uses for basic shipments on ups.com: a banner when the payment can’t be processed, and specific messages next to each field that needs fixing.</span>
             <span hidden>After paying, shippers land back on the confirmation page with a confirmation number. The payment step is checked off and offers the details to download or send on.</span>
           </span>
           <span class="media__nav">
-            <span class="media__count" aria-hidden="true">1 / 3</span>
+            <span class="media__count" aria-hidden="true">1 / 4</span>
             <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
             <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
           </span>
@@ -167,10 +169,6 @@
           </span>
         </figcaption>
       </figure>
-
-      <section class="chapter">
-        <p><span class="lead">What I did.</span> I evolved the existing Forwarding Hub to match the ease of consumer checkout while keeping every required element in place. I mapped every path into payment, designed the confirmation, payment, error and success states and the email, defined the rules for what each kind of shipper sees, and carried it all through desktop, tablet and mobile.</p>
-      </section>
     </div>
 
     <!-- Dark area: process. Scrolls sideways. -->
@@ -211,6 +209,7 @@
   <footer class="site-footer">© Sarah Spitler, 2026</footer>
 
   <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/paylab.js" defer></script>
 <!-- Default Statcounter code for portfolio
 http://sarahspitler.com -->
 <script type="text/javascript">
