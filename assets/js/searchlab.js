@@ -365,10 +365,11 @@
     render();
   });
 
-  /* ---------- Fit: desktop page at 1280px, phone page at 400px, scaled to the slide ---------- */
+  /* ---------- Fit: desktop page at 1280px, phone page at 360px, scaled to the slide.
+     On phones it also stops short of the full screen height, so there is page to swipe above and below it ---------- */
   const fit = () => {
     const w = view.clientWidth; if (!w) return;
-    const narrow = w < 700, W = narrow ? 400 : 1280, H = narrow ? 760 : deskH, s = w / W;
+    const narrow = w < 700, W = narrow ? 360 : 1280, s = w / W, H = narrow ? Math.round(Math.min(760, document.documentElement.clientHeight * .7 / s)) : deskH;
     view.classList.toggle("is-narrow", narrow);
     page.classList.toggle("is-narrow", narrow);
     page.style.width = W + "px"; page.style.height = H + "px"; page.style.transform = `scale(${s})`;

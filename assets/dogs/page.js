@@ -65,7 +65,7 @@ const box=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w
 const here=d=>d.base+d.x;
 /* walk or run to a spot; true once there */
 const go=(d,x,dt,v,c,g)=>{const gap=x-here(d);if(Math.abs(gap)<1.2)return true;d.x+=Math.sign(gap)*Math.min(Math.abs(gap),dt*v);d.face=Math.sign(gap);g.run=v>40?1:.8;return false};
-const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=spare.hidden=true;stage.style.touchAction=""};
+const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=spare.hidden=true};
 const bring=(p,rosie,welby)=>{clear();prop=Object.assign(p,{t:0});for(const[d,f]of[[R,rosie],[B,welby]]){if(d.play){d.x=d.nx||0;d.p.x=0;d.play=null}d.loose=true;d.task=f;d.s={}}thing.hidden=false;thing.setAttribute("aria-label",p.label);spare.hidden=!p.extra;if(p.extra)spare.setAttribute("aria-label",p.extra.label)};
 /* on narrow screens, how far each dog has to budge outwards so two things fit between them */
 const budge=need=>Math.max(0,Math.ceil((need-(B.base-R.base))/2));
@@ -93,7 +93,7 @@ const playBall=(asked,from)=>{const p={label:"Throw the ball",x:-5,y:floor-40,vx
     if(p.by===d){s.k=(s.k||0)+dt;c.lie=1;c.head=.2;c.look=0;c.ears=.3;if(s.k>3.4){s.k=0;p.by=null;p.vx=-30;p.vy=-14;p.steal=false;p.air=0;cap(d,"Fine. Have it.")}}
     else if(p.steal&&!p.by&&!p.drag&&!p.down&&Math.abs(p.x-here(d))<40&&p.air>.4){if(grab(d,dt,c,g,60)){p.by=d;cap(d,"Took the ball. It’s his now.","steals the ball")}}
     else if(go(d,d.base,dt,26,c,g)){d.face=Math.sign(p.x-here(d))||-1;c.ears=.5;c.sit=1;c.look=Math.sin(t*.9)>.5?1:0}});
-  p.box=()=>[p.x-5,p.y-5,11,11];p.hit=(x,y)=>Math.hypot(x-p.x,y-p.y)<8&&p.by!==B;stage.style.touchAction="none";
+  p.box=()=>[p.x-5,p.y-5,11,11];p.hit=(x,y)=>Math.hypot(x-p.x,y-p.y)<8&&p.by!==B;
   p.press=()=>{p.drag=true;p.by=null;p.down=false;p.trail=[]};p.move=()=>{p.trail.push([hand.x,hand.y,performance.now()]);if(p.trail.length>6)p.trail.shift()};
   p.lift=()=>{const a=p.trail[0],b=p.trail[p.trail.length-1],s=a&&b?(b[2]-a[2])/1000:0,late=b?performance.now()-b[2]>140:true;const vx=s&&!late?(b[0]-a[0])/s:0,vy=s&&!late?(b[1]-a[1])/s:0;Math.hypot(vx,vy)<12?(p.trail.length>4?toss(0,0):p.use()):toss(Math.max(-W*.95,Math.min(W*.95,vx)),Math.max(-88,Math.min(60,vy)))};
   p.use=()=>toss((p.x>W/2?-1:1)*W*rnd(.6,.4),-rnd(62,44));
@@ -124,8 +124,8 @@ const tug=(asked,o={})=>{const narrow=W<130,L=narrow?17:27,p={front1:R,label:"Pu
     else if(p.who==="H"&&p.t<p.at){c.pitch=-.85;c.ears=1;c.mouth=.4+.4*Math.sin(t*14);g.body=.7;if(Math.random()<dt*1.5)puff(d,"bang")}
     else{c.ears=.6;c.mouth=.35;const to=p.hx-p.f*(L+9);if(!go(d,to,dt,p.who==="H"?66:52,c,g)){if(p.who==="H"&&Math.abs(to-here(d))<14)c.y=.35}d.face=p.f;keep()}},
   (d,dt,c,g)=>{g.tail=.5;g.wag=.4;const o=narrow?17:0;if(go(d,d.base+o,dt,26,c,g)){d.face=Math.sign(here(R)-here(d))||-1;c.sit=1;c.ears=.6;c.look=p.lap>0||p.who==="H"?1:Math.sin(t*.8)>.6?1:0;c.tilt=c.look?.25:0}});
-  stage.style.touchAction="none";
-  p.hit=(x,y)=>!(Math.abs(x-B.px)<15&&y>B.py-30);p.press=()=>{p.drag=true};p.move=()=>{};p.lift=()=>{p.drag=false};p.use=()=>{p.heave=.55};
+  /* a mouse holds the rope just by being there; a finger has to land on your end of it, so the rest of the screen still scrolls */
+  p.hit=(x,y)=>Math.hypot(x-p.hx,y-p.hy)<(narrow?12:16);p.press=()=>{p.drag=true};p.move=()=>{};p.lift=()=>{p.drag=false};p.use=()=>{p.heave=.55};
   p.box=()=>[p.hx-7,p.hy-6,14,13];
   /* two twisted strands, two pixels thick */
   const strand=pts=>{let s=0;for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));for(let k=0;k<n;k++,s++){const x=mix(a[0],b[0],k/n),y=mix(a[1],b[1],k/n),q=Math.floor(s/2)%3;box(x,y,1,1,q===0?"#2f5bd3":"#f85c12");box(x,y+1,1,1,q===1?"#2f5bd3":"#d4470a")}}};
@@ -292,6 +292,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tip.hidden)show(fa
 const how=$(".how");how.addEventListener("toggle",()=>{if(how.open)setTimeout(()=>how.scrollIntoView({behavior:still?"auto":"smooth",block:"start"}),still?0:470)})}
 
 /* ---- hands and keys ---- */
+/* on a phone the page scrolls as usual over the dogs; only a finger that lands on a toy holds it still */
+stage.addEventListener("touchstart",e=>{const q=e.touches[0],r=stage.getBoundingClientRect(),x=(q.clientX-r.left)/S,y=(q.clientY-r.top)/S;if(e.touches.length===1&&prop&&!treat&&((prop.press&&prop.hit(x,y))||(prop.extra&&prop.extra.hit(x,y))))e.preventDefault()},{passive:false});
 const at=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
 stage.addEventListener("pointermove",e=>{[hand.x,hand.y]=at(e);hand.on=e.pointerType==="mouse";if(prop&&prop.drag)prop.move()});
 for(const e of["pointerup","pointercancel"])stage.addEventListener(e,()=>{if(prop&&prop.drag)prop.lift()});

@@ -383,10 +383,11 @@
     }
   });
 
-  /* ---------- Fit: desktop page at 1280px, phone page at 375px, scaled to the slide ---------- */
+  /* ---------- Fit: desktop page at 1280px, phone page at 345px, scaled to the slide.
+     On phones it also stops short of the full screen height, so there is page to swipe above and below it ---------- */
   const fit = () => {
     const w = view.clientWidth; if (!w) return;
-    const narrow = w < 700, W = narrow ? 375 : 1280, H = narrow ? 720 : 860, s = w / W;
+    const narrow = w < 700, W = narrow ? 345 : 1280, s = w / W, H = narrow ? Math.round(Math.min(720, document.documentElement.clientHeight * .7 / s)) : 860;
     view.classList.toggle("is-narrow", narrow);
     [page, over].forEach((n) => { n.style.width = W + "px"; n.style.height = H + "px"; n.style.transform = `scale(${s})`; });
     view.style.height = Math.round(H * s) + "px";
