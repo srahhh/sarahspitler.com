@@ -69,13 +69,16 @@ const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words
   else cap(R,"Not listening. Wasn’t going to anyway.")};
 const setTreat=v=>{treat=v;const b=$("#treat");b.classList.toggle("is-on",v);$("#br").setAttribute("aria-label",v?"Give Rosie the treat":"Pet Rosie");$("#bw").setAttribute("aria-label",v?"Give Welby the treat":"Pet Welby");b.lastElementChild.textContent=v?"Put it back":"Grab a treat";say.placeholder=v?"Now tell them what to do":"Say something to the dogs";if(v){if(hand.y<0||hand.x<0){hand.x=W/2;hand.y=floor-34}cap(R,"You have her full attention.");cap(B,"Has also noticed the treat.")}else{cap(R,"Back to not listening.");cap(B,"Listening.")}};
 const give=d=>{setTreat(false);const o=d===R?B:R;start(d,{g:G({tail:1,wag:1,heart:.7,hold:.3}),keys:[{dt:.18,look:1,mouth:1,head:.6,ears:.6},{dt:.1,look:1,at(){for(let k=0;k<8;k++)fx.push({s:"crumb",c:COL.T,x:d.px+d.f*9+rnd(5,-5),y:d.py-16,vx:rnd(20,-20),vy:rnd(-12),g:70,t:0,life:.9})}},...[1,0,1,0,1,0].map(m=>({dt:.15,look:1,mouth:m*.7,ears:.3})),{dt:.5,look:1,tilt:.4,mouth:.5,ears:.5}]});cap(d,d===R?"Got the treat. Loves you. Won’t listen now.":"Got the treat. Didn’t take any fingers.");cap(o,d===R?"Saw that.":"Will remember this.")};
-const pet=d=>{if(d===R){lick("Licked your hand instead.")}else if(Math.random()<.35){start(B,{g:G({tail:.2,hold:.4}),keys:[{dt:.15,ears:-.8,head:.3},{dt:.12,mouth:1,head:.6,look:1},{dt:.1,mouth:0,head:.4,look:1,at(){hand.hurt=t+3.5;puff(B,"bang")}},{dt:.5,look:1,ears:.4},{dt:.4,look:1,tilt:.5,ears:.4}]});cap(B,"Bit you. He does that.")}else{start(B,Brain.think(pick(["good boy","love","belly rub"])));cap(B,"Enjoyed that. You got lucky.")}};
+/* Welby bolts from your hand, waits a moment to see if you mean it, then trots home */
+const flee=()=>{if(B.play){B.x=B.nx||0;B.p.x=0}let way=hand.x<=B.px?1:-1;if(way*B.x>30)way=-way;const far=56/span();B.face=way;B.loose=true;
+  start(B,{g:G({tail:.1,wag:.1,run:1,hold:.4}),keys:[{dt:.14,crouch:.7,ears:-.9},{dt:.16,y:.14,x:far*.1,ears:-.9},{dt:.95,x:far,ears:-.9},{dt:.35,x:far,ears:-.5,look:1},{dt:1.1,x:far,look:1,tilt:.35,ears:.4}]});cap(B,pick(["Ran away from your hand.","Not a fan of hands.","Saw the hand. Left."]))};
+const pet=d=>{if(d===R){lick("Licked your hand instead.")}else if(Math.random()<.35){start(B,{g:G({tail:.2,hold:.4}),keys:[{dt:.15,ears:-.8,head:.3},{dt:.12,mouth:1,head:.6,look:1},{dt:.1,mouth:0,head:.4,look:1,at(){hand.hurt=t+3.5;puff(B,"bang")}},{dt:.5,look:1,ears:.4},{dt:.4,look:1,tilt:.5,ears:.4}]});cap(B,"Bit you. He does that.")}else flee()};
 
 /* ---- drawing ---- */
 const dot=(x,y,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),1,1)},spr=(rows,x,y,over)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=="."&&(COL[c]||over))dot(x+i,y+j,over||COL[c])}));
 const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   for(const d of dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
-    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;const X=Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33));d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
+    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33));d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}
@@ -97,7 +100,7 @@ requestAnimationFrame(frame);
 
 /* ---- tips and drawer ---- */
 {const h=$("#hold"),set=()=>{h.classList.toggle("is-on",still);h.lastElementChild.textContent=still?"Play motion":"Pause motion"};set();h.addEventListener("click",()=>{still=!still;set()})}
-for(const[d,s]of[[R,"#br"],[B,"#bw"]])$(s).addEventListener("click",()=>{if(!Brain.ready)return;hand.on=false;treat?give(d):pet(d)});
+for(const[d,s]of[[R,"#br"],[B,"#bw"]])$(s).addEventListener("click",()=>{if(!Brain.ready)return;hand.on=false;if(treat)give(d);else{hand.x=hand.y=-99;pet(d)}});
 {const w=$(".tips"),b=$("#tipb"),tip=$("#tip");let pinned=false,timer;
 const place=()=>{tip.style.left="0px";const over=tip.getBoundingClientRect().right-(document.documentElement.clientWidth-16),s=Math.max(0,over);tip.style.left=-s+"px";tip.style.setProperty("--ax",14+s-(s?4:0)+"px")};
 const show=v=>{clearTimeout(timer);tip.hidden=!v;b.setAttribute("aria-expanded",v);if(v)place();else pinned=false};
