@@ -34,17 +34,19 @@ function drawDog(name, p, ph) {
   const squeeze = Math.max(sit * 4, Math.max(0, pt) * 7), xr = -11 + squeeze * .7 + jig, xf = 10 - squeeze * .3 + jig, top = -LEG - 9;
   const yr = (u) => mix(rear, front, u) + top;
   /* tail */
+  const tan = name === "welby", SHIN = tan ? "B" : "C", SHIN_FAR = tan ? "F" : "H";   /* Welby is tan all over but his chest and muzzle */
   const wag = Math.sin(ph.tail) * p.tail, tl = 11, up = mix(.15, 1.05, cl(p.tail * .9)) - (p.ears < -.5 ? .5 : 0);
   let tx = xr + 1, ty = yr(0) + 2, ta = Math.PI - up + wag * .55;
-  for (let i = 0; i < tl; i++) { const c = name === "rosie" ? (i > tl - 3 ? "W" : "B") : (i > tl - 3 ? "C" : "B"); set(tx, ty, c); set(tx, ty + 1, i < tl - 2 ? "D" : c); if (i < 5) set(tx + 1, ty, "B"); tx += Math.cos(ta); ty -= Math.sin(ta); ta += (up > .5 ? -.05 : .04) + wag * .05; if (lie > .5 && ty > -2) ty = -2; }
+  for (let i = 0; i < tl; i++) { const c = name === "rosie" ? (i > tl - 3 ? "W" : "B") : "B"; set(tx, ty, c); set(tx, ty + 1, i < tl - 2 ? "D" : c); if (i < 5) set(tx + 1, ty, "B"); tx += Math.cos(ta); ty -= Math.sin(ta); ta += (up > .5 ? -.05 : .04) + wag * .05; if (lie > .5 && ty > -2) ty = -2; }
+  if (tan) [" BB ", "BBBB", "BBBB", " DD "].forEach((row, j) => [...row].forEach((c, i) => { if (c !== " ") set(R0(tx) - 2 + i, R0(ty) - 1 + j, c); }));   /* the knob on the end */
   /* legs */
   const run = p.run, sw = (o) => Math.sin(ph.run + o) * 5 * run, lift = (o) => Math.max(0, Math.cos(ph.run + o)) * 3 * run;
-  const leg = (ax, ay, fx, fy, far, hind) => { const u = far ? "F" : "B", l = far ? "H" : "C", kx = mix(ax, fx, .5) + (hind ? -1.5 : .5) * (fy > ay + 4 ? 1 : 0), ky = mix(ay, fy, .5), w = far ? 2 : 3; line(ax, ay, kx, ky, (t) => (t < .7 ? u : l), w); line(kx, ky, fx, fy - 1, l, 2); set(fx - 1, fy, l); set(fx, fy, l); set(fx + 1, fy, l); set(fx + 2, fy, far ? null : l); };
+  const leg = (ax, ay, fx, fy, far, hind) => { const u = far ? "F" : "B", l = far ? SHIN_FAR : SHIN, kx = mix(ax, fx, .5) + (hind ? -1.5 : .5) * (fy > ay + 4 ? 1 : 0), ky = mix(ay, fy, .5), w = far ? 2 : 3; line(ax, ay, kx, ky, (t) => (t < .7 ? u : l), w); line(kx, ky, fx, fy - 1, l, 2); set(fx - 1, fy, l); set(fx, fy, l); set(fx + 1, fy, l); set(fx + 2, fy, far ? null : l); };
   const legs = (far) => {
     const o = far ? Math.PI : 0, dx = far ? 3 : 0, ra = yr(.12) + 7, fa = yr(.85) + 8;
     if (air) { const k = Math.sin(ph.run * .8 + o) * 1.5; leg(xr + 3 + dx, ra, xr - 2 + dx + k, ra + 8, far, true); leg(xf - 3 - dx, fa, xf + 3 - dx - k, fa + 7, far); return; }
-    if (lie > .55) { if (!far) { for (let y = 0; y < 7; y++) for (let x = 0; x < 8; x++) if ((x - 3.5) ** 2 / 16 + (y - 3) ** 2 / 11 < 1) set(xr + 1 + x, -6 + y, y > 4 ? "C" : "B"); line(xr + 5, -1, xr + 10, -1, "C", 2); } line(xf - 3, -2, xf + 6 - dx, -1, far ? "H" : "C", 2); set(xf + 7 - dx, 0, far ? "H" : "C"); return; }
-    if (sit > .5) { if (!far) { for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) if ((x - 4.5) ** 2 / 23 + (y - 5) ** 2 / 27 < 1) set(xr - 1 + x, -10 + y, y > 7 ? "C" : "B"); line(xr + 4, -1, xr + 10, -1, "C", 2); set(xr + 11, 0, "C"); } }
+    if (lie > .55) { if (!far) { for (let y = 0; y < 7; y++) for (let x = 0; x < 8; x++) if ((x - 3.5) ** 2 / 16 + (y - 3) ** 2 / 11 < 1) set(xr + 1 + x, -6 + y, y > 4 ? SHIN : "B"); line(xr + 5, -1, xr + 10, -1, SHIN, 2); } line(xf - 3, -2, xf + 6 - dx, -1, far ? SHIN_FAR : SHIN, 2); set(xf + 7 - dx, 0, far ? SHIN_FAR : SHIN); return; }
+    if (sit > .5) { if (!far) { for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) if ((x - 4.5) ** 2 / 23 + (y - 5) ** 2 / 27 < 1) set(xr - 1 + x, -10 + y, y > 7 ? SHIN : "B"); line(xr + 4, -1, xr + 10, -1, SHIN, 2); set(xr + 11, 0, SHIN); } }
     else leg(xr + 2 + dx, ra, xr + 1 + dx + sw(o + 1.6) + Math.max(0, pt) * 3, -lift(o + 1.6), far, true);
     if (!far && p.paw > .12) { const w = Math.sin(ph.paw) * p.pawOsc * 3.5, a = cl(p.paw); leg(xf - 3, fa, xf + 3 + a * 4, mix(0, fa - 4, a) - w, far); }
     else if (pt > .45) leg(xf - 3 - dx, fa, xf + 3 - dx, fa + 6 + Math.sin(ph.paw + o) * p.pawOsc * 2, far);
