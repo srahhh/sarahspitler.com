@@ -16,7 +16,7 @@ const news=new Map(),cap=(d,s,did)=>{const n=d===R?"Rosie":"Welby";(d===R?$("#cr
 /* a motion score, in words */
 const describe=(d,{keys,g})=>{const his=d===R?"her":"his",o=[],add=s=>{if(!o.includes(s))o.push(s)},top=Math.max(...keys.map(q=>q.y||0)),turn=Math.max(...keys.map(q=>Math.abs(q.spin||0))),flip=Math.max(...keys.map(q=>Math.abs(q.rot||0)));
   for(const q of keys){if(flip>.6&&Math.abs(q.rot||0)>.25)add("does a flip");else if((q.y||0)>.22&&flip<=.6)add(top>1?"jumps high":"jumps");if(turn>.6&&Math.abs(q.spin||0)>.25)add("spins around");if((q.roll||0)>.5)add("rolls over");if((q.lie||0)>.55)add((g.zzz||0)>.3?"lies down and sleeps":"lies down");else if((q.sit||0)>.55)add("sits");if((q.paw||0)>.45)add("lifts a paw");if(Math.abs(q.x||0)>.4)add("runs around");if((q.crouch||0)>.7)add("crouches");if(Math.abs(q.tilt||0)>.5)add(`tilts ${his} head`);if(q.tongue)add("licks")}
-  if((g.bang||0)>.4)add("barks");if((g.shake||0)>.5)add("shakes");if((g.nod||0)>.5)add("nods");if(!o.length)add((g.tail||0)>.5?`wags ${his} tail`:`looks around`);
+  if((g.note||0)>.3&&keys.some(q=>q.mouth>.45&&q.head>.45))o.unshift("howls");if((g.bang||0)>.4)add("barks");if((g.shake||0)>.5)add("shakes");if((g.nod||0)>.5)add("nods");if(!o.length)add((g.tail||0)>.5?`wags ${his} tail`:`looks around`);
   const w=o.slice(0,3);return w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]};
 const size=()=>{const r=stage.getBoundingClientRect(),dpr=1;S=Math.max(3,Math.min(8,Math.floor(Math.min(r.width/92,r.height/64))));W=Math.ceil(r.width/S);H=Math.ceil(r.height/S);cv.width=W;cv.height=H;cv.style.width=W*S+"px";cv.style.height=H*S+"px";floor=H-4;dogs.forEach(d=>d.base=Math.round(W*d.home))};
 new ResizeObserver(size).observe(stage);size();
