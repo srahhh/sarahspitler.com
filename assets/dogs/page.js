@@ -3,7 +3,7 @@ const HERE=document.currentScript.src;
 {
 const $=s=>document.querySelector(s),stage=$(".stage"),cv=$("#c"),cx=cv.getContext("2d"),say=$("#say"),echo=$("#echo");let still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.floor(Math.random()*a.length)];
-const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0};
+const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0};
 const SPR={bone:["WW...WW","WWWWWWW","WWWWWWW","WW...WW"],heart:[".R.R.","RRRRR","RRRRR",".RRR.","..R.."],zzz:["KKK","..K",".K.","K..","KKK"],note:["..KK","..K.","..K.","KKK.","KKK."],bang:["O","O","O",".","O"],q:["OOO","..O",".OO","...",".O."],drop:[".L.",".L.","LLL","LLL"],star:["..Y..",".YYY.","YYYYY",".YYY.","..Y.."],crumb:["T"]};
 const TREAT=["TT.....TT","TTTTTTTTT",".TTTDTTT.","TTTTTTTTT","TT.....TT"],HAND=["...KK....","..KWWK...","..KWWKKK.","..KWWKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."],OUCH=["...KK....","..KRRK...","..KRRKKK.","..KBBKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."];
 const COL={R:"#fd0849",K:"#1a1a1a",O:"#f85c12",L:"#5b9bd8",Y:"#f5b400",W:"#fff",T:"#c98440",D:"#8f5520",B:"#f3c9a0",P:"#ff8fb1"};
@@ -58,7 +58,13 @@ const smear=(x,y)=>{for(let i=0;i<11;i++)slob.push({x:x+Math.round(Math.sin(i*.3
 const lick=(why)=>{const to=hand.on&&!treat?(hand.x-8*R.face-R.base)/span():0;start(R,{g:G({tail:1,wag:1,heart:.35,hold:.3,run:Math.abs(to)>.2?.8:0}),keys:[{dt:.3,look:1,ears:.4},{dt:.5,x:Math.max(-1,Math.min(1,to*R.face)),look:0,mouth:.4},{dt:.3,look:1,mouth:.5,x:Math.max(-1,Math.min(1,to*R.face))},{dt:1.5,look:1,mouth:.5,tongue:1,ears:-.3,x:Math.max(-1,Math.min(1,to*R.face)),at(){smear(Math.round(R.px+R.f*19),Math.round(R.py-16));letters().forEach((e,i)=>{if(Math.random()<.45)e.classList.add("wet")})}},{dt:.4,look:1,mouth:.4,ears:.4}]});cap(R,why||pick(["Ignored that. Licked the screen.","Heard you. Chose licking.","Would like to lick you about it."]))};
 const kissWelby=()=>{const gap=(B.px-R.base-35)/span();start(R,{g:G({tail:1,wag:.9,heart:.5,run:.9,hold:.2}),keys:[{dt:.2,ears:.6},{dt:.7,x:gap,ears:-.4,mouth:.4},{dt:1.5,x:gap,mouth:.5,tongue:1,ears:-.2},{dt:.3,x:gap,look:1,mouth:.4}]});if(!B.play)start(B,{g:G({tail:.4}),keys:[{dt:.9,ears:.2},{dt:.4,ears:-.8,eyes:1,tilt:-.4},{dt:1.2,ears:-.8,eyes:1},{dt:.4,look:1,ears:-.3}]});cap(R,"Ignored that. Licked Welby.")};
 const span=()=>Math.min(34,W*.17);
+/* some things aren't up to the model: tails stop, dogs squat, and Welby lifts a leg to pee. Rosie doesn't need a treat for this one. */
+const POTTY=/\b(pee(s|d|ing)?|wee|piddle|tinkle|potty|poo|poops?|pooped|pooping)\b/,PEE=/\b(pee(s|d|ing)?|wee|piddle|tinkle)\b/;
+const potty=(d,lift)=>{const k=lift?"cock":"squat",go=o=>({[k]:1,hush:1,...o});
+  start(d,{g:G({tail:.6,wag:0,hold:.3}),keys:[{dt:.45,hush:1,head:-.9,ears:.3},{dt:.3,hush:1,head:-.9,ears:.3},{dt:.4,...go({ears:-.1})},{dt:.7,...go({ears:-.1})},{dt:.15,...go({look:1,ears:-.4})},{dt:1.3,...go({look:1,ears:-.4})},{dt:.15,...go({look:1,eyes:1,ears:-.4})},{dt:.5,...go({look:1,eyes:1,ears:-.4})},{dt:.35,look:1,ears:.3},{dt:.5,look:1,mouth:.5,ears:.5}]});
+  cap(d,d===R?pick(["Didn’t need a treat for that.","Some privacy, please.","Finally, a good idea."]):lift?pick(["That’s his spot now.","Marked it. It’s his.","Aim: questionable."]):pick(["Holding eye contact the whole time.","Some privacy, please.","You asked."]),lift?"lifts his leg":"squats")};
 const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words(s);const low=s.toLowerCase(),r=/\brosie\b/.test(low),w=/\bwelb(y|ie)\b/.test(low),all=r===w,cmd=s.replace(/\b(rosie|welby|welbie)\b/gi," ").replace(/^[\s,]+|[\s,]+$/g,"")||"come here";
+  if(POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),risk=told<2?0:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
     setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
   else cap(B,"Not his problem.");
