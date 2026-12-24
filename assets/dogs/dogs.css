@@ -1,13 +1,13 @@
 /* Rosie and Welby (dogs.html). Everything is scoped to .dogs. */
 .dogs { --gut: clamp(16px, calc(21 * var(--u)), 21px); padding-top: var(--header-h); overflow-x: clip; }
 .dogs .top {min-height:calc(100vh - (var(--header-h) + 78px));min-height:calc(100dvh - (var(--header-h) + 78px));display:flex;flex-direction:column}
-.dogs form {padding:clamp(28px,6vh,72px) var(--gut) 0}
+.dogs form {display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:clamp(16px,2vw,32px);padding:clamp(28px,6vh,72px) var(--gut) 0}
 .dogs label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dogs #say {display:block;width:100%;padding:0 0 .12em;border:0;border-bottom:1px solid #000;border-radius:0;background:none;color:#000;font:300 clamp(27px,4.4vw,64px)/1.15 var(--font-sans);outline:none}
 .dogs #say::placeholder {color:#767676;opacity:1}.dogs #say:focus {border-bottom-color:#f85c12;box-shadow:0 1px #f85c12}
-.dogs .row {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0 0}
+.dogs .row {grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0 0}
 .dogs .row button {min-height:36px;text-decoration:underline;text-underline-offset:3px}.dogs .row button:hover {color:#c44a0a}
-.dogs #treat {display:inline-flex;align-items:center;gap:9px;padding:0 15px;border:1px solid #000;border-radius:99px;text-decoration:none}
+.dogs #treat {display:inline-flex;align-items:center;justify-content:center;gap:11px;width:172px;height:52px;font-size:16px;white-space:nowrap;border:1px solid #000;border-radius:99px;text-decoration:none}
 .dogs #treat canvas {width:27px;height:15px;image-rendering:pixelated}.dogs #treat[aria-pressed=true] {background:#ffd92e;color:#000}
 .dogs .stage {position:relative;flex:1 1 auto;min-height:330px;touch-action:manipulation;overflow:hidden}
 .dogs #c {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
@@ -32,4 +32,6 @@
 @media(max-width:700px){.dogs .cols,.dogs .cols dl {grid-template-columns:1fr}.dogs #tip {width:min(340px,calc(100vw - 32px))}}
 @media(prefers-reduced-motion:reduce){.dogs .how::details-content,.dogs .how summary i::after {transition:none}}
 .dogs .scores {display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;padding-top:8px}.dogs .scores canvas {width:100%;height:160px;display:block}.dogs .scores p {margin:0 0 4px}
+/* phones: the treat sits above the field, so it still comes first */
+@media(max-width:700px){.dogs form {grid-template-columns:1fr;padding-top:22px}.dogs .row {grid-column:1}.dogs #treat {width:150px;height:44px;margin-bottom:20px;font-size:14px}}
 @media(max-width:600px){.dogs .scores {grid-template-columns:1fr}.dogs .stage {min-height:270px}.dogs .cap {font-size:13px;line-height:18px;gap:12px}}
