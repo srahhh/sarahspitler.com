@@ -12,7 +12,7 @@ Open `index.html` in a browser, or serve the folder (`python3 -m http.server`) a
 - `assets/css/style.css` – all styles. Design tokens are at the top. Sizes are written as Figma pixels: `calc(140 * var(--u))` = 140px in the 1920 frame.
 - `assets/js/main.js` – menu, waving hand, Process & Takeaways carousel, About word trail
 - `assets/js/foothills.js` – the pixel foothills on Contact (sun position comes from the real time)
-- `assets/dogs/` – the Dogs page: `dog.js` draws them, `model.js` + `model.json` turn words into movement, `page.js` has their personalities and captions
+- `assets/dogs/` – the Dogs page: `dog.js` draws them, `model.js` + `model.json` turn words into movement, `page.js` has their personalities, captions and the things that turn up (ball, bowls, squirrel, bath, beds; word lists are in `THINGS`)
 - `assets/fonts/` – IBM Plex Sans / Mono (self-hosted, SIL Open Font License)
 - `assets/img/` – images
 

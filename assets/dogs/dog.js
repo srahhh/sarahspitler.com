@@ -22,10 +22,44 @@ const HEADS = {
 const BW = 92, BH = 96, GX = 44, GY = 74;   /* a dog's own little canvas; GX,GY = ground under the belly */
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, R0 = Math.round;
 
+/* fast asleep: Welby curls into a doughnut, Rosie is flat on her back with her legs everywhere */
+function asleep(name, p, ph) {
+  const m = new Map(), set = (x, y, c) => m.set(R0(x) + "," + R0(y), [R0(x), R0(y), c]), br = Math.sin(ph.breath) > .2 ? 1 : 0;
+  const oval = (cx, cy, rx, ry, c) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) set(x, y, typeof c === "function" ? c(x, y) : c); };
+  const limb = (pts, c, w = 3) => { for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2); for (let k = 0; k <= n; k++) for (let u = 0; u < w; u++) for (let v = 0; v < w; v++) set(mix(a[0], b[0], k / n) + u - (w - 1) / 2, mix(a[1], b[1], k / n) + v - (w - 1) / 2, typeof c === "function" ? c(i, k / n) : c); } };
+  const peek = p.eyes < .5;
+  if (name === "welby") {
+    oval(-1, -6.5 - br * .5, 15, 7 + br * .5, (x, y) => (y > -3 ? "D" : "B"));
+    oval(-1, -5, 8, 3.4, "D"); oval(-2, -4.4, 6.5, 2.2, "F");                                        /* the hole */
+    limb([[-13, -5], [-11, -2], [-5, -1], [1, -1]], "B", 2); oval(2, -1.5, 1.6, 1.6, "B");           /* tail tucked round, knob and all */
+    oval(8, -6, 6.5, 4.6, "B"); oval(3.5, -4, 4.4, 2.5, "W"); oval(9, -3, 4, 1.8, "W");               /* chin on his own back legs */
+    for (const [x, y] of [[-1, -5], [0, -5], [-1, -4], [0, -4], [1, -5]]) set(x, y, "N");
+    if (peek) { set(5, -7, "E"); set(6, -7, "E"); set(5, -8, "S"); set(6, -8, "S"); set(5, -6, "S"); } else for (const x of [4, 5, 6]) set(x, -6 - (x === 5 ? 0 : 1) + 1, "E");
+    set(5, -9, "W"); set(6, -9, "W");
+    limb([[12, -9], [16, -8], [18, -6]], "F", 2); set(14, -8, "P"); set(15, -7, "P");
+  } else {
+    limb([[-12, -2], [-18, -1], [-23, -1]], (i, k) => (i === 2 && k > .5 ? "W" : "D"), 2);            /* tail */
+    const kick = R0(Math.sin(ph.breath * .5) * 1.4);
+    limb([[-10, -6], [-15, -8], [-22, -11 + kick]], (i) => (i === 2 ? "H" : "F"), 4);                    /* far back leg */
+    limb([[6, -8], [3, -13], [-1, -13]], (i) => (i === 2 ? "H" : "F"));                               /* far front paw, limp */
+    oval(-2, -5.5 - br * .5, 13, 5.6 + br * .5, (x, y) => (y < -6.5 && x > -12 && x < 9 ? "W" : y < -4.5 && x > -13 && x < 10 ? "C" : y > -2 ? "D" : "B"));
+    limb([[-7, -6], [-7, -12], [-3, -19 - kick]], (i, k) => (i === 2 || k > .75 ? "C" : "B"), 4);         /* near back leg, straight up and out */
+    limb([[5, -7], [8, -13], [12, -13]], (i, k) => (i === 2 || k > .6 ? "C" : "B"));                   /* near front paw */
+    set(10, -1, "K"); for (let y = -8; y < 0; y++) { set(10, y, "K"); set(11, y, "K"); }
+    oval(15, -4.5, 5, 4.4, (x, y) => (y < -5.5 ? "C" : "B")); oval(20, -6, 4, 2.4, "C");               /* head, upside down */
+    for (const [x, y] of [[23, -6], [24, -6], [23, -5], [24, -5], [24, -7]]) set(x, y, "N");
+    oval(16, -1.6, 1.3, 1, "C"); if (peek) { set(17, -4, "A"); set(18, -4, "E"); } else { set(16, -3, "E"); set(17, -3, "E"); set(18, -4, "E"); }
+    limb([[12, -2], [10, 0], [8, 0]], "D", 2);                                                        /* ear on the floor */
+    for (const [x, y] of [[20, -9], [21, -9], [21, -10], [22, -9]]) set(x, y, "P");                    /* tongue out the top */
+  }
+  return { px: [...m.values()], mouth: name === "welby" ? [0, -6] : [22, -9] };
+}
+
 function drawDog(name, p, ph) {
   const g = new Array(BW * BH).fill(null);
   const set = (x, y, c) => { x = R0(x) + GX; y = R0(y) + GY; if (c && x >= 0 && y >= 0 && x < BW && y < BH) g[y * BW + x] = c; };
   const line = (x0, y0, x1, y1, c, w = 1, w1 = w) => { const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.4)); for (let i = 0; i <= n; i++) { const t = i / n, x = mix(x0, x1, t), y = mix(y0, y1, t), ww = R0(mix(w, w1, t)), cc = typeof c === "function" ? c(t) : c; for (let a = 0; a < ww; a++) for (let b = 0; b < Math.min(ww, 2); b++) set(x + a - (ww - 1) / 2, y + b, cc); } };
+  if ((p.nap || 0) > .5) return asleep(name, p, ph);
   const rolled = p.roll > .5, air = p.y > .06 || rolled || (p.rot % 1 > .08 && p.rot % 1 < .92);
   const sit = rolled ? 0 : p.sit * (1 - p.lie), lie = rolled ? 0 : p.lie, cr = rolled ? 0 : p.crouch, pt = rolled ? 0 : p.pitch, LEG = 9, sq = air ? 0 : p.squat || 0, cock = air ? 0 : p.cock || 0;
   const jig = R0(Math.sin(ph.body) * p.body * 1.2), br = Math.sin(ph.breath) > .3 ? 1 : 0;
@@ -63,9 +97,11 @@ function drawDog(name, p, ph) {
   legs(false);
   /* neck, collar, head */
   const H = HEADS[name], nod = Math.sin(ph.nod) * p.nod * 1.6, frontOn = p.look > .5 && !rolled;
-  const hx = xf - 6 + (frontOn ? -1 : 1) + (lie > .55 ? 2 : 0), hy = yr(1) - 10 - p.head * (lie > .5 ? 1 : 3) + nod + (lie > .55 ? 3 : 0) + Math.max(0, -pt) * 1.5;
+  const dip = rolled ? 0 : p.dip || 0;
+  const hx = xf - 6 + (frontOn ? -1 : 1) + (lie > .55 ? 2 : 0) + dip * 5, hy = yr(1) - 10 + dip * 12 - p.head * (lie > .5 ? 1 : 3) + nod + (lie > .55 ? 3 : 0) + Math.max(0, -pt) * 1.5;
+  if (dip > .15) line(xf - 2, yr(1) + 3, hx + 5, hy + 4, "B", 6);
   for (let y = R0(hy) + 6; y < yr(1) + 5; y++) for (let x = 0; x < 7; x++) set(xf - 6 + x, y, x > 4 ? "W" : "B");
-  const cy = R0(Math.max(hy + 9, yr(1) - 1)); if (!frontOn) { for (let x = 0; x < 8; x++) { set(xf - 6 + x, cy + (x > 4 ? 1 : 0), "K"); } set(xf, cy + 2, "G"); }
+  const cy = R0(Math.max(hy + 9, yr(1) - 1)); if (!frontOn && dip < .3) { for (let x = 0; x < 8; x++) { set(xf - 6 + x, cy + (x > 4 ? 1 : 0), "K"); } set(xf, cy + 2, "G"); }
   const shut = p.eyes > .55, m = p.mouth > .75 ? 3 : p.mouth > .45 ? 2 : p.mouth > .18 ? 1 : 0;
   const ear = (bx, by, ang, len, w, inner, flip, warp) => { for (let i = 0; i <= len; i++) { const t = i / len, x = bx + Math.cos(ang) * i * flip, y = by - Math.sin(ang) * i, ww = Math.max(1, R0(mix(w, 1, t))); for (let a = 0; a < ww; a++) { const q = warp(x, y + a - ww / 2); set(q[0], q[1], a === ww - 1 && inner && t > .15 && t < .8 ? inner : i > len - 2 ? "D" : name === "rosie" ? "D" : "F"); } } };
   if (frontOn) {

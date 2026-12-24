@@ -24,6 +24,11 @@ const Brain = (() => {
     v[D] = Math.min((raw.match(/!/g) || []).length, 3) / 3; v[D + 1] = raw.length > 2 && raw === raw.toUpperCase() && /[A-Z]/.test(raw) ? 1 : 0;
     v[D + 2] = raw.includes("?") ? 1 : 0; v[D + 3] = Math.min(n, 8) / 8; v[D + 4] = n ? oov / n : 1; v[D + 5] = el; return v;
   };
+  /* how close a word's meaning is to a handful of others, 0 to 1: lets "soccer" bring out the ball */
+  const near = (w, seeds) => {
+    const D = M.dim, vec = (q) => { const k = vi.get(M.alias[q] || q); return k === undefined ? null : unit(M.E.subarray(k * D, k * D + D)); }, unit = (v) => { const n = Math.hypot(...v) || 1; return Array.from(v, (a) => a / n); };
+    const a = vec(w); if (!a) return 0; const c = unit(seeds.map(vec).filter(Boolean).reduce((s, v) => s.map((q, i) => q + v[i]), new Array(D).fill(0))); return a.reduce((s, v, i) => s + v * c[i], 0);
+  };
   const run = (x) => { L.forEach((l, k) => { const y = Float32Array.from(l.b); for (let i = 0; i < l.n; i++) { const a = x[i]; if (a) for (let j = 0; j < l.m; j++) y[j] += a * l.w[i * l.m + j]; } if (k < L.length - 1) for (let j = 0; j < l.m; j++) if (y[j] < 0) y[j] = 0; x = y; }); return x; };
   /* mood: a nudge to the inputs, so the same words never play out quite the same way twice */
   const think = (text, mood = .035) => {
@@ -35,6 +40,6 @@ const Brain = (() => {
     const e = keys[keys.length - 1]; e.y = 0; e.spin = Math.round(e.spin * 2) / 2; e.rot = Math.round(e.rot);
     return { keys, g };
   };
-  return { load, think, raw: (t) => Array.from(run(feats(t))), get ready() { return !!L; } };
+  return { load, think, near, raw: (t) => Array.from(run(feats(t))), get ready() { return !!L; } };
 })();
 if (typeof module !== "undefined") module.exports = { Brain };

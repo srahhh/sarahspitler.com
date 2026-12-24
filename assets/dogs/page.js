@@ -3,7 +3,7 @@ const HERE=document.currentScript.src;
 {
 const $=s=>document.querySelector(s),stage=$(".stage"),cv=$("#c"),cx=cv.getContext("2d"),say=$("#say"),echo=$("#echo");let still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.floor(Math.random()*a.length)];
-const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0,ride:0,bx:0,by:0,flip:0};
+const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0,ride:0,bx:0,by:0,flip:0,dip:0,nap:0};
 const SPR={bone:["WW...WW","WWWWWWW","WWWWWWW","WW...WW"],heart:[".R.R.","RRRRR","RRRRR",".RRR.","..R.."],zzz:["KKK","..K",".K.","K..","KKK"],note:["..KK","..K.","..K.","KKK.","KKK."],bang:["O","O","O",".","O"],q:["OOO","..O",".OO","...",".O."],drop:[".L.",".L.","LLL","LLL"],star:["..Y..",".YYY.","YYYYY",".YYY.","..Y.."],crumb:["T"]};
 const TREAT=["TT.....TT","TTTTTTTTT",".TTTDTTT.","TTTTTTTTT","TT.....TT"],HAND=["...KK....","..KWWK...","..KWWKKK.","..KWWKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."],OUCH=["...KK....","..KRRK...","..KRRKKK.","..KBBKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."];
 const COL={R:"#fd0849",K:"#1a1a1a",O:"#f85c12",L:"#5b9bd8",Y:"#f5b400",W:"#fff",T:"#c98440",D:"#8f5520",B:"#f3c9a0",P:"#ff8fb1"};
@@ -30,6 +30,7 @@ const step=(d,dt)=>{const P=d.play;let g=d.g;
     const n=P.keys[P.i];
     if(n){const e=Math.min(1,P.u/n.dt),s=e*e*(3-2*e);for(const c in REST)d.p[c]=mix(d.from[c]||0,n[c]||0,c==="flip"||c==="bx"?e:s);d.p.tongue=n.tongue||0}
     else{d.p.tongue=0;if(P.u>P.hold){const end=Math.round((d.from.spin||0)*2)%2;if(end)d.face*=-1;d.p.spin=0;d.p.rot=0;const done=P.o.done;d.play=null;d.back=d.x!==0;if(done)done()}}
+  }else if(d.task){const c={...REST};g={tail:.6,wag:.6,nod:0,shake:0,body:0,run:0,pawOsc:0};d.task(d,dt,c,g);for(const k in REST)if(k!=="spin"&&k!=="rot")d.p[k]+=((c[k]||0)-d.p[k])*Math.min(1,dt*(k==="eyes"?30:k==="nap"?40:11));d.p.tongue=c.tongue||0
   }else{const c={...REST};
     const near=hand.on||treat;if(treat){c.look=0;c.ears=1;c.sit=d===R?1:.0;c.mouth=still?.4:.3+.3*Math.sin(t*3);c.head=Math.max(-.5,Math.min(1,(floor-20-hand.y)/22));if(Math.abs(hand.x-d.px)<16){c.look=1}}
     else if(t-lastTalk<2.5&&typing){c.look=1;c.ears=.8;c.tilt=d===B?.3*Math.sin(t*2):0}
@@ -39,9 +40,9 @@ const step=(d,dt)=>{const P=d.play;let g=d.g;
     if(!still)d.blink-=dt;if(!still&&d.blink<0){c.eyes=1;if(d.blink<-.14)d.blink=rnd(5,1.5)}
     for(const k in REST)if(k!=="spin"&&k!=="rot")d.p[k]+=(c[k]-d.p[k])*Math.min(1,dt*(k==="eyes"?40:9));
     d.p.tongue=0;g={tail:treat?1:(t-lastTalk<6?.6:.3),wag:treat?1:.35,nod:0,shake:0,body:0,run:0,pawOsc:0};
-    if(d.x){const m=Math.sign(-d.x)*Math.min(Math.abs(d.x),dt*26);d.x+=m;if(Math.abs(d.x)<.5)d.x=0;else{d.face=Math.sign(m);g.run=.8;d.p.look=0;d.p.sit=0}}}
-  if(still&&!P){g.wag=0;g.tail=treat?.8:.3}d.live=g;const f=d.ph,v=g.wag||0;
-  f.tail+=still&&!P?0:dt*(4+Math.max(0,v)*20);f.body+=dt*34*(g.body>.12?1:0);f.breath+=still?0:dt*2.4;f.run+=dt*(13+8*Math.max(0,g.run||0));f.paw+=dt*11;f.nod+=dt*13;f.shake+=dt*30;f.lick+=dt*13;
+    if(d.x){const m=Math.sign(-d.x)*Math.min(Math.abs(d.x),dt*(Math.abs(d.x)>50?54:26));d.x+=m;if(Math.abs(d.x)<.5){d.x=0;d.back=false}else{d.face=Math.sign(m);g.run=.8;d.p.look=0;d.p.sit=0}}}
+  if(still&&!P&&!d.task){g.wag=0;g.tail=treat?.8:.3}d.live=g;const f=d.ph,v=g.wag||0;
+  f.tail+=still&&!P&&!d.task?0:dt*(4+Math.max(0,v)*20);f.body+=dt*34*(g.body>.12?1:0);f.breath+=still?0:dt*2.4;f.run+=dt*(13+8*Math.max(0,g.run||0));f.paw+=dt*11;f.nod+=dt*13;f.shake+=dt*30;f.lick+=dt*13;
   for(const c of["tail","pawOsc","nod","shake","body","run"])d.p[c]=Math.abs(g[c]||0)<.14?0:Math.min(1.2,Math.max(0,g[c]));
   if(d.p.run&&P&&Math.abs((P.keys[P.i]||d.from).x-d.from.x)<.08&&d.p.y<.05)d.p.run*=.25;
   if(P){d.emit-=dt;if(d.emit<0&&P.i>0&&P.i<=P.keys.length){d.emit=.34;for(const e of["heart","zzz","note","bang","q","drop","bone","star"])if((g[e]||0)>.18&&Math.random()<g[e]*(e==="bang"?.8:.6))puff(d,e)}}
@@ -58,6 +59,119 @@ const smear=(x,y)=>{for(let i=0;i<11;i++)slob.push({x:x+Math.round(Math.sin(i*.3
 const lick=(why)=>{const to=hand.on&&!treat?(hand.x-8*R.face-R.base)/span():0;start(R,{g:G({tail:1,wag:1,heart:.35,hold:.3,run:Math.abs(to)>.2?.8:0}),keys:[{dt:.3,look:1,ears:.4},{dt:.5,x:Math.max(-1,Math.min(1,to*R.face)),look:0,mouth:.4},{dt:.3,look:1,mouth:.5,x:Math.max(-1,Math.min(1,to*R.face))},{dt:1.5,look:1,mouth:.5,tongue:1,ears:-.3,x:Math.max(-1,Math.min(1,to*R.face)),at(){smear(Math.round(R.px+R.f*19),Math.round(R.py-16));letters().forEach((e,i)=>{if(Math.random()<.45)e.classList.add("wet")})}},{dt:.4,look:1,mouth:.4,ears:.4}]});cap(R,why||pick(["Ignored that. Licked the screen.","Heard you. Chose licking.","Would like to lick you about it."]))};
 const kissWelby=()=>{const gap=(B.px-R.base-35)/span();start(R,{g:G({tail:1,wag:.9,heart:.5,run:.9,hold:.2}),keys:[{dt:.2,ears:.6},{dt:.7,x:gap,ears:-.4,mouth:.4},{dt:1.5,x:gap,mouth:.5,tongue:1,ears:-.2},{dt:.3,x:gap,look:1,mouth:.4}]});if(!B.play)start(B,{g:G({tail:.4}),keys:[{dt:.9,ears:.2},{dt:.4,ears:-.8,eyes:1,tilt:-.4},{dt:1.2,ears:-.8,eyes:1},{dt:.4,look:1,ears:-.3}]});cap(R,"Ignored that. Licked Welby.")};
 const span=()=>Math.min(34,W*.17);
+/* ---- things that turn up when a word calls for one ---- */
+let prop=null;const thing=$("#thing");
+const box=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
+const here=d=>d.base+d.x;
+/* walk or run to a spot; true once there */
+const go=(d,x,dt,v,c,g)=>{const gap=x-here(d);if(Math.abs(gap)<1.2)return true;d.x+=Math.sign(gap)*Math.min(Math.abs(gap),dt*v);d.face=Math.sign(gap);g.run=v>40?1:.8;return false};
+const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=true;stage.style.touchAction=""};
+const bring=(p,rosie,welby)=>{clear();prop=Object.assign(p,{t:0});for(const[d,f]of[[R,rosie],[B,welby]]){if(d.play){d.x=d.nx||0;d.p.x=0;d.play=null}d.loose=true;d.task=f;d.s={}}thing.hidden=false;thing.setAttribute("aria-label",p.label)};
+/* on narrow screens, how far each dog has to budge outwards so two things fit between them */
+const budge=need=>Math.max(0,Math.ceil((need-(B.base-R.base))/2));
+const fall=t=>t<.4?Math.round((1-t/.4)**2*34):t<.5?-1:0;   /* drops in from above */
+
+/* the ball: throw it with the mouse or a finger. Rosie lives for this. Welby watches, and now and then keeps it. */
+const BALL=[".YYY.","YYYWY","YYWYY","YWYYy",".yyy."];
+const playBall=(asked)=>{const p={label:"Throw the ball",x:-5,y:floor-40,vx:W*.62,vy:-26,air:0,rest:0,n:0,by:null,drag:false,down:false,trail:[]};
+  const toss=(vx,vy)=>{Object.assign(p,{vx,vy,by:null,drag:false,down:false,rest:0,air:0,steal:++p.n%4===3})};
+  p.tick=dt=>{p.air+=dt;if(p.drag){p.x=hand.x;p.y=Math.min(hand.y,floor-2);p.rest=0}
+    else if(p.by){p.x=p.by.m[0];p.y=Math.min(p.by.m[1]+1,floor-2);p.rest=0}
+    else{p.vy+=95*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>floor-2){p.y=floor-2;p.vy=p.vy>14?-p.vy*.56:0;p.vx*=.86}if(!p.vy)p.vx*=Math.max(0,1-1.6*dt);if((p.x<3&&p.vx<0)||(p.x>W-4&&p.vx>0)){p.x=Math.max(3,Math.min(W-4,p.x));p.vx*=-.55}
+      p.rest+=dt;if(p.rest>14){cap(R,"Ball’s gone. She’s still looking.");cap(B,"Listening.");clear()}}};
+  const grab=(d,dt,c,g,v)=>{const gap=p.x-here(d),dir=Math.sign(gap)||1;c.ears=-.3;c.mouth=.4;if(p.air>.45&&p.vy>0&&p.y<floor-12&&p.y>floor-28&&Math.abs(gap)<15)return true;if(Math.abs(gap)>17)go(d,p.x-dir*15,dt,v,c,g);else{d.face=dir;if(Math.abs(gap)<10)d.x-=dir*dt*20;c.dip=p.y>floor-10?1:0;return d.p.dip>.6&&p.y>floor-9}return false};
+  bring(p,(d,dt,c,g)=>{g.tail=1;g.wag=1;
+    if(p.by===d){c.mouth=.3;c.head=.3;if(go(d,d.base+2,dt,46,c,g)){d.face=1;p.by=null;p.x=here(d)+17;p.vx=7;p.vy=0;p.down=true;p.y=floor-8;cap(d,pick(["Again. Again. Again.","Brought it back. Throw it.","She could do this all day."]))}}
+    else if(p.by||p.drag||p.down){const to=p.down&&!p.drag?p.x-26:null;if(to!==null&&here(d)>to+3&&d.s.w!==p.n){if(go(d,to,dt,30,c,g))d.s.w=p.n}else d.s.w=p.n;d.face=Math.sign(p.x-here(d))||1;c.ears=1;c.pitch=p.by?0:-.8;c.sit=p.by?1:0;c.look=!p.drag&&Math.sin(t*1.7)>.2?1:0;c.mouth=.5}
+    else if(grab(d,dt,c,g,64)){const high=p.y<floor-12;p.by=d;cap(d,high?"Caught it in the air. Obviously.":pick(["Got it.","Got it. Got it. Got it."]),"brings the ball back")}},
+  (d,dt,c,g)=>{g.tail=.5;g.wag=.3;const s=d.s;
+    if(p.by===d){s.k=(s.k||0)+dt;c.lie=1;c.head=.2;c.look=0;c.ears=.3;if(s.k>3.4){s.k=0;p.by=null;p.vx=-30;p.vy=-14;p.steal=false;p.air=0;cap(d,"Fine. Have it.")}}
+    else if(p.steal&&!p.by&&!p.drag&&!p.down&&Math.abs(p.x-here(d))<40&&p.air>.4){if(grab(d,dt,c,g,60)){p.by=d;cap(d,"Took the ball. It’s his now.","steals the ball")}}
+    else if(go(d,d.base,dt,26,c,g)){d.face=Math.sign(p.x-here(d))||-1;c.ears=.5;c.sit=1;c.look=Math.sin(t*.9)>.5?1:0}});
+  p.box=()=>[p.x-5,p.y-5,11,11];p.hit=(x,y)=>Math.hypot(x-p.x,y-p.y)<8&&p.by!==B;stage.style.touchAction="none";
+  p.press=()=>{p.drag=true;p.by=null;p.down=false;p.trail=[]};p.move=()=>{p.trail.push([hand.x,hand.y,performance.now()]);if(p.trail.length>6)p.trail.shift()};
+  p.lift=()=>{const a=p.trail[0],b=p.trail[p.trail.length-1],s=a&&b?(b[2]-a[2])/1000:0,late=b?performance.now()-b[2]>140:true;const vx=s&&!late?(b[0]-a[0])/s:0,vy=s&&!late?(b[1]-a[1])/s:0;Math.hypot(vx,vy)<12?(p.trail.length>4?toss(0,0):p.use()):toss(Math.max(-W*.95,Math.min(W*.95,vx)),Math.max(-88,Math.min(60,vy)))};
+  p.use=()=>toss((p.x>W/2?-1:1)*W*rnd(.6,.4),-rnd(62,44));
+  p.front=()=>{const Y={Y:"#c3d82c",y:"#97ad1c",W:"#fff"};BALL.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!==".")dot(p.x-2+i,p.y-2+j,Y[q])}));if(p.y<floor-8&&!p.by){box(p.x-2,floor+2,4,1,"#d9d9d9")}};
+  cap(R,asked===B?"Nobody asked her. She went anyway.":pick(["No treat needed for this one.","Already running."]),"chases the ball");cap(B,asked===B?"Watched it go by. Not his thing.":pick(["Watching it go by.","That’s Rosie’s department."]))};
+
+/* dinner: Rosie finishes hers, then his */
+const dinner=()=>{const p={label:"Fill the bowls again",r:1,b:1,done:0,thief:false};const o=()=>budge(59),rx=()=>R.base-o()+22,bx=()=>B.base+o()-22;
+  const chew=(d,c)=>{c.dip=1;c.crouch=.45;c.mouth=.25+.25*Math.sin(t*16);c.ears=-.2;if(Math.random()<.12)fx.push({s:"crumb",c:"#8f5520",x:d.px+d.f*20+rnd(4,-4),y:floor-6,vx:rnd(16,-16),vy:rnd(-10,-20),g:80,t:0,life:.6})};
+  bring(p,(d,dt,c,g)=>{g.tail=1;g.wag=.8;if(p.t<.6){c.look=1;c.ears=1;return}
+    if(p.r>0){if(!go(d,R.base-o(),dt,30,c,g))return;d.face=1;chew(d,c);if(d.p.dip>.7)p.r-=dt/2.2}
+    else if(p.b>0){if(go(d,bx()-22,dt,48,c,g)){d.face=1;if(!p.thief){p.thief=true;cap(d,"Finished hers. Helping with his.","eats Welby’s dinner too");cap(B,pick(["Looking at you like you’ll fix it.","Would like to report a crime."]))}chew(d,c);if(d.p.dip>.7)p.b-=dt/1.5}else c.ears=.5}
+    else{c.sit=1;c.look=1;c.tongue=p.done<1.6?1:0;c.mouth=.4}},
+  (d,dt,c,g)=>{if(p.t<.6){c.look=1;c.ears=1;return}if(p.thief){g.tail=.2;g.wag=.1;if(go(d,d.base+o()+5,dt,20,c,g)){d.face=-1;c.sit=1;c.look=1;c.ears=-.5;c.tilt=.3}}else{g.tail=.6;g.wag=.5;if(go(d,d.base+o(),dt,26,c,g)){d.face=-1;chew(d,c);if(d.p.dip>.7)p.b-=dt/12}}});
+  p.tick=dt=>{if(p.r<=0&&p.b<=0){p.done+=dt;if(p.done>6)clear()}};
+  p.use=()=>{p.r=p.b=1;p.done=0;p.thief=false;cap(R,"Second dinner. Her best idea yet.");cap(B,"Eating faster this time.")};
+  p.box=()=>[rx()-9,floor-9,bx()-rx()+18,11];p.hit=(x,y)=>y>floor-12&&(Math.abs(x-rx())<9||Math.abs(x-bx())<9);
+  const bowl=(x,f,c1,c2)=>{const y=floor-fall(p.t);if(f>0){const h=Math.ceil(f*3);for(let i=0;i<h;i++)box(x-4+i,y-5-i,9-i*2,1,i%2?"#8f5520":"#a86a2c")}box(x-6,y-5,13,1,c2);box(x-6,y-4,13,2,c1);box(x-5,y-2,11,2,c1);box(x-6,y,13,1,c2)};
+  p.front=()=>{bowl(rx(),p.r,"#ff62b1","#d43f8d");bowl(bx(),p.b,"#2f5bd3","#1e2a78")};
+  cap(R,pick(["Best word there is.","No treat needed. This is the treat."]),"eats dinner");cap(B,"Eating like a gentleman.","eats dinner")};
+
+/* the squirrel */
+const SQ={sit:[".TTT.......","TTTTT......","TTtTT..T...","TT.TT.TTT..",".T.TTTTTeTN","..TTTTTTTT.","...TTTWWT..","...TTTTTT.."],run:[["TTT.....T..","TTTTTTTTTT.",".TTTTTTTeTN","...TTTTTTT.","..T..T..T.T"],["TTT.....T..","TTTTTTTTTT.",".TTTTTTTeTN","...TTTTTTT.","....TT.TT.."]]};
+const squirrel=()=>{const p={label:"Scare the squirrel off",x:W+8,off:false,lost:0,face:-1};const spot=()=>W*.5;
+  p.tick=dt=>{if(!p.off){if(p.x>spot()+1)p.x-=dt*74;else{p.sat=(p.sat||0)+dt;p.face=1;if(p.sat>2.6)p.use()}}else{p.x+=dt*92;if(p.x>W+40&&(p.lost+=dt)>1.5){cap(R,pick(["It got away. She’ll allow it.","Will be thinking about this for days."]));cap(B,pick(["Says it was this close.","Didn’t want it anyway."]));clear()}}};
+  const hunt=lag=>(d,dt,c,g)=>{g.tail=1;g.wag=p.off?.8:0;if(p.off){c.ears=-.7;c.mouth=.7;go(d,W+30+lag,dt,58-lag*.3,c,g)}else{d.face=Math.sign(p.x-here(d))||1;c.ears=1;c.crouch=p.sat?.75:0;c.hush=1;c.look=0}};
+  bring(p,hunt(0),hunt(8));
+  p.use=()=>{if(p.off)return;p.off=true;p.face=1;cap(R,"No treat needed for squirrels.","chases the squirrel off the screen");cap(B,"Actually working as a team.","chases the squirrel too")};
+  p.box=()=>[p.x-7,floor-10,14,11];p.hit=(x,y)=>Math.abs(x-p.x)<9&&y>floor-13;
+  p.front=()=>{const run=p.off||!p.sat,s=run?SQ.run[Math.floor(t*12)%2]:SQ.sit,K={T:"#9a6a45",t:"#7a5032",W:"#f3e4d2",e:"#1a1a1a",N:"#1a1a1a"},tw=!run&&Math.sin(t*9)>.6?1:0,hop=run&&Math.floor(t*12)%2?1:0;s.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!==".")dot(p.x+(i-5)*p.face,floor-s.length+1+j-hop-(tw&&i<5&&j<3?1:0),K[q])}))};
+  cap(R,"SQUIRREL.","freezes and stares at a squirrel");cap(B,"SQUIRREL.","freezes too")};
+
+/* bath time: Welby loves it, and the towel even more. Rosie is the worst husky. */
+const bath=(asked)=>{const p={label:"Pop a bubble",b:[],next:0,foam:0,stage:0,dry:0,popped:0};const tx=()=>B.base;
+  const later=(s,f)=>{if(p.stage===s-1){p.stage=s;p.at=p.t;f&&f()}};
+  p.tick=dt=>{const soak=p.t-p.at;if(p.stage<2||p.b.length){p.next-=dt;if(p.stage===1&&p.next<0){p.next=rnd(.95,.5);p.b.push({x:tx()+rnd(18,-18),y:floor-13,r:Math.round(rnd(4.4,1.8)),v:rnd(13,7),w:rnd(6)})}for(const b of p.b){b.y-=b.v*dt;b.x+=Math.sin(t*2+b.w)*dt*5}p.b=p.b.filter(b=>b.y>-4&&!b.gone)}
+    if(p.stage===1&&soak>7.5)later(2,()=>{cap(B,"Shaking off. Stand back.","hops out and shakes off")});
+    if(p.stage===2&&soak>1.7)later(3,()=>{p.dry=3.6;p.label="Dry Welby some more";thing.setAttribute("aria-label",p.label);cap(B,pick(["Towel time. The best part.","This is why he does baths."]),"gets dried off with a towel")});
+    if(p.stage===3&&(p.dry-=dt)<0)later(4,()=>{cap(B,"Clean. For now.");cap(R,"Is it over?")});
+    if(p.stage===4&&soak>1.2)clear()};
+  bring(p,(d,dt,c,g)=>{g.tail=.1;g.wag=.1;c.ears=-.9;if(p.t<.35){c.look=1;return}if(go(d,3,dt,78,c,g)){d.face=1;c.look=1;c.crouch=.6;c.eyes=p.stage===2?1:0}},
+  (d,dt,c,g)=>{g.tail=1;g.wag=1;d.face=-1;
+    if(p.stage===0){c.look=p.t<.5?1:0;c.ears=1;if(p.t>.7){c.y=p.t<1?.75:0;c.ride=1}if(p.t>1.25)later(1)}
+    else if(p.stage===1){c.ride=1;c.look=1;c.eyes=Math.sin(t*.8)>-.5?1:0;c.mouth=.45;c.ears=-.1;c.tilt=.25*Math.sin(t*1.4);if(Math.random()<dt*.5)puff(d,"heart")}
+    else if(p.stage===2){g.shake=1;g.body=p.t-p.at>.35?1:0;c.ears=.4;c.look=1;c.eyes=1;if(g.body&&Math.random()<.8)fx.push({s:"crumb",c:"#7cc0f0",x:d.px+rnd(16,-16),y:d.py-14-rnd(10),vx:rnd(70,-70),vy:rnd(-46,-10),g:90,t:0,life:.8})}
+    else if(p.stage===3){g.body=.9;c.look=1;c.eyes=1;c.mouth=.6;c.ears=.2;c.tilt=.35*Math.sin(t*5);if(Math.random()<dt*1.4)puff(d,"heart")}
+    else{c.look=1;c.mouth=.6;c.ears=.6}});
+  p.use=()=>{if(p.stage===3){p.dry=Math.min(7,p.dry+2);puff(B,"heart")}else if(p.b.length)pop(p.b[p.b.length-1])};
+  const pop=b=>{b.gone=true;p.popped++;for(let k=0;k<6;k++)fx.push({s:"crumb",c:k%2?"#ff8fb1":"#7cc0f0",x:b.x,y:b.y,vx:rnd(26,-26),vy:rnd(16,-26),g:30,t:0,life:.45})};
+  p.box=()=>[tx()-21,floor-(p.stage>1?30:14),42,p.stage>1?31:15];
+  p.hit=(x,y)=>{const b=p.b.find(b=>Math.hypot(x-b.x,y-b.y)<b.r+3);p.aim=b;return!!b||(p.stage===3&&Math.abs(x-tx())<20&&y>floor-32)};p.press=()=>{p.aim?pop(p.aim):p.use()};
+  const tubUp=()=>p.stage>=2?Math.min(60,Math.round((p.t-p.at)*(p.stage>2?999:70))):-fall(p.t)*-1;
+  p.back=()=>{const y=floor-tubUp();if(p.stage<3){box(tx()-20,y-13,40,2,"#9db4ea");box(tx()-18,y-11,36,3,"#cfe8fb")}};
+  p.front=()=>{const x=tx(),y=floor-tubUp();if(p.stage<3){box(x-21,y-12,42,2,"#2f5bd3");box(x-19,y-10,38,8,"#fff");box(x-20,y-10,1,6,"#2f5bd3");box(x+19,y-10,1,6,"#2f5bd3");box(x-19,y-4,1,2,"#2f5bd3");box(x+18,y-4,1,2,"#2f5bd3");box(x-18,y-2,36,1,"#2f5bd3");box(x-15,y-1,4,2,"#f5b400");box(x+11,y-1,4,2,"#f5b400");
+      if(p.stage===1){for(let i=-18;i<18;i+=4)box(x+i,y-14-(Math.sin(i+t*2)>.2?1:0),4,3,i%8?"#eaf6ff":"#fff");const[a,b]=B.m;box(a-4,b-14,8,3,"#eaf6ff");box(a-2,b-16,5,2,"#fff");box(a-4,b-12,9,1,"#b9e0fb")}}
+    for(const b of p.b){const n=b.r*8;for(let k=0;k<n;k++){const q=k/n*Math.PI*2;dot(b.x+Math.cos(q)*b.r,b.y+Math.sin(q)*b.r,k<n/2?"#7cc0f0":"#ff8fb1")}}
+    if(p.stage===3){const s=Math.round(Math.sin(t*13)*3),X=B.px-B.f*3+s,Y=B.py-20;for(let i=0;i<20;i++){const h=9+(i%5===0?1:0),dy=Math.round(Math.abs(i-9.5)*.18);box(X-10+i,Y+dy,1,h,i%5<2?"#ff8fb1":"#ffe3ec");box(X-10+i,Y+dy,1,1,"#f3a5bf");box(X-10+i,Y+dy+h,1,1,"#f3a5bf")}box(X-11,Y+2,1,8,"#f3b8cc");box(X+10,Y+2,1,8,"#f3b8cc")}};
+  cap(R,asked===R?"Absolutely not.":pick(["Worst husky. Hates getting wet.","Left the moment she heard it."]),"runs and hides at the edge of the screen");cap(B,asked===R?"Nobody asked him. He got in anyway.":pick(["His favorite word.","Already in the tub."]),"gets in the bath")};
+
+/* bed: Rosie on her back with her legs everywhere, Welby in a doughnut */
+const bedtime=()=>{const at=d=>d.base+(d===R?-1:1)*budge(49),p={label:"Poke the sleeping dogs",z:1.5};const down=d=>d.p.nap>.5;
+  bring(p,(d,dt,c,g)=>{g.tail=.2;g.wag=0;d.face=1;if(!go(d,at(d),dt,30,c,g))return;d.face=1;if(p.t<.5){c.look=1;c.ears=.8;return}c.ride=1;if(p.t<1.4){c.lie=1;c.eyes=1;return}c.lie=1;c.nap=1;c.ride=2;c.eyes=d.s.peek>0?0:1;d.s.peek=(d.s.peek||0)-dt},
+  (d,dt,c,g)=>{g.tail=.3;g.wag=0;const q=p.t-.5;if(q<0){c.look=1;c.ears=.8;return}c.ride=1;if(q<2.9){const k=Math.floor(q/.48);d.face=k%2?1:-1;d.x+=(at(d)-d.base+Math.sin(q/.96*Math.PI*2)*6-d.x)*Math.min(1,dt*10);g.run=.7;c.head=-.7;c.crouch=q>2.4?.8:.15;return}d.x+=(at(d)-d.base-d.x)*Math.min(1,dt*8);d.face=-1;c.lie=1;c.nap=q>3.2?1:0;c.ride=c.nap?1.6:1;c.eyes=d.s.peek>0?0:1;d.s.peek=(d.s.peek||0)-dt});
+  p.poke=d=>{if(!down(d))return;d.s.peek=1.8;cap(d,d===R?pick(["Opened one eye. Moved nothing.","Too comfortable to lick you."]):pick(["Opened one eye. Still a doughnut.","Not biting you. Too sleepy."]))};
+  p.use=()=>p.poke(pick(dogs));p.hit=()=>false;p.box=()=>[at(R)-24,floor-14,at(B)-at(R)+46,16];
+  p.tick=dt=>{if(!still&&down(R)&&(p.z-=dt)<0){p.z=1.3;const d=pick(dogs);if(down(d))puff(d,"zzz",d.px+d.f*14,d.py-14)}if(p.t>45){cap(R,"Slept wonderfully. Refuses to get up early.");cap(B,"Up. Mostly.");clear()}};
+  const bed=(d,w,c1,c2,back)=>{const x=at(d),y=floor-fall(p.t);if(back){box(x-w,y-7,w*2,4,c2);box(x-w+2,y-8,w*2-4,1,c2);box(x-w+3,y-5,w*2-6,3,"#fff4e2")}else{box(x-w-1,y-3,w*2+2,3,c1);box(x-w,y,w*2,1,c2);box(x-w-1,y-5,3,3,c1);box(x+w-2,y-5,3,3,c1);for(let i=-w+4;i<w-3;i+=7)box(x+i,y-2,1,1,c2)}};
+  p.back=()=>{bed(R,24,"#ff62b1","#d43f8d",true);bed(B,20,"#2f5bd3","#1e2a78",true)};p.front=()=>{bed(R,24,"#ff62b1","#d43f8d");bed(B,20,"#2f5bd3","#1e2a78")};
+  cap(R,pick(["On her back. Legs everywhere.","This is how she sleeps. Every time."]),"flops onto her bed, belly up");cap(B,pick(["Three circles, then doughnut.","One perfect doughnut."]),"circles three times and curls up in his bed")};
+
+/* which word brings which thing. After the listed words, the model can add ones that mean nearly the same. */
+const THINGS=[
+  [/\b(squirrels?|chipmunks?|rabbits?|bunny|bunnies|raccoons?)\b/,squirrel,["squirrel","rabbit","raccoon"],.77],
+  [/\b(balls?|fetch|throw|catch|tennis|play ?time)\b|^(let'?s |go |wanna |want to )?play\W*$/,playBall,["ball","tennis","soccer","baseball","basketball"],.74],
+  [/\b(bath(s|e|time|tub)?|shower|soapy?|shampoo|bubbles?|scrub|towel|muddy|dirty|stinky|smelly)\b/,bath,["bath","shower","soap","shampoo"],.74],
+  [/\b(dinner|breakfast|lunch|supper|hungry|food|kibble|eat|meal|feed|bowl)\b/,dinner,["breakfast","dinner","lunch","meal"],.65],
+  [/\b(bed(time)?|sleep(y|ing)?|asleep|naps?|napping|tired|snooze|good ?night)\b/,bedtime,["sleep","nap","bedtime","asleep"],.74]];
+const thingFor=low=>{const hit=THINGS.find(q=>q[0].test(low));if(hit)return hit[1];let best=null,top=0;for(const w of low.match(/[a-z]{3,}/g)||[])for(const q of THINGS){const s=Brain.near(w,q[2])-q[3];if(s>top){top=s;best=q[1]}}return best};
+
+/* the worst husky: no snow, no rain, no heat */
+const FUSS=[[/\b(snow(y|ing|ball)?|cold|freez(e|ing)|winter|icy?|blizzard)\b/,["A husky who hates snow. Yes, really.","Worst husky ever."],"shivers",{shake:.3,body:.6},{crouch:.7}],[/\b(rain(y|ing)?|wet|swim(ming)?|water|puddles?|storm)\b/,["One wet paw. Done for the day.","Worst husky ever."],"shakes off imaginary water",{shake:.9,body:.9},{crouch:.2,eyes:1}],[/\b(hot|heat|summer|sunny)\b/,["Too hot. Also too cold. Also too wet.","Worst husky ever."],"flops down and pants",{},{lie:1,mouth:.7}]];
+const fuss=low=>{const f=FUSS.find(q=>q[0].test(low));if(!f)return false;start(R,{g:G({tail:.1,wag:0,hold:.5,...f[3]}),keys:[{dt:.3,ears:-.8},{dt:.3,ears:-.9,look:1,...f[4]},{dt:1.5,ears:-.9,look:1,...f[4]},{dt:.4,ears:-.4,look:1}]});cap(R,pick(f[1]),f[2]);return true};
+
 /* some things aren't up to the model: tails stop, dogs squat, and Welby lifts a leg to pee. Rosie doesn't need a treat for this one. */
 const SKATE=/\b(kick[ -]?flips?|ollies?|skate(s|board|boards|boarding|r)?)\b/;
 const kickflip=d=>{const m=W<170?.12:.72,on=o=>({ride:1,...o});
@@ -73,13 +187,15 @@ const potty=(d,lift)=>{const k=lift?"cock":"squat",go=o=>({[k]:1,hush:1,...o});
   start(d,{g:G({tail:.6,wag:0,hold:.3}),keys:[{dt:.45,hush:1,head:-.9,ears:.3},{dt:.3,hush:1,head:-.9,ears:.3},{dt:.4,...go({ears:-.1})},{dt:.7,...go({ears:-.1})},{dt:.15,...go({look:1,ears:-.4})},{dt:1.3,...go({look:1,ears:-.4})},{dt:.15,...go({look:1,eyes:1,ears:-.4})},{dt:.5,...go({look:1,eyes:1,ears:-.4})},{dt:.35,look:1,ears:.3},{dt:.5,look:1,mouth:.5,ears:.5}]});
   cap(d,d===R?pick(["Didn’t need a treat for that.","Some privacy, please.","Finally, a good idea."]):lift?pick(["That’s his spot now.","Marked it. It’s his.","Aim: questionable."]):pick(["Holding eye contact the whole time.","Some privacy, please.","You asked."]),lift?"lifts his leg":"squats")};
 const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words(s);const low=s.toLowerCase(),r=/\brosie\b/.test(low),w=/\bwelb(y|ie)\b/.test(low),all=r===w,cmd=s.replace(/\b(rosie|welby|welbie)\b/gi," ").replace(/^[\s,]+|[\s,]+$/g,"")||"come here";
-  if(SKATE.test(low)){if(all||w)setTimeout(()=>kickflip(B),140);else cap(B,"Watching. Taking notes.");if(all||r)setTimeout(()=>kickflip(R),all?520:140);else cap(R,"Watching. Unimpressed.");return}
+  clear();if(SKATE.test(low)){if(all||w)setTimeout(()=>kickflip(B),140);else cap(B,"Watching. Taking notes.");if(all||r)setTimeout(()=>kickflip(R),all?520:140);else cap(R,"Watching. Unimpressed.");return}
   if(POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
+  const item=thingFor(low);if(item){item(all?null:r?R:B);return}
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),risk=told<2?0:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
     setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
   else cap(B,"Not his problem.");
   if(all||r){const food=/\b(treats?|cookies?|biscuits?|cheese|bacon|food|dinner|snacks?|chicken)\b/.test(low);setTimeout(()=>{
     if(treat){const sc=Brain.think(cmd+"!",.05);start(R,sc);cap(R,pick(["Suddenly an excellent listener.","Did it for the treat.","Amazing what a biscuit can do."]),describe(R,sc))}
+    else if(fuss(low)){}
     else if(food){start(R,Brain.think("treat"));cap(R,"Heard that word. Would like to see it.")}
     else{const n=Math.random();n<.56?lick():n<.76&&!R.x&&all?kissWelby():(start(R,Brain.think(pick(["lie down","sniff","what","yawn"]))),cap(R,pick(["Busy. Do you have a treat?","Pretending not to hear you.","Not without a treat."])))}},all?420:140)}
   else cap(R,"Not listening. Wasn’t going to anyway.")};
@@ -88,20 +204,22 @@ const give=d=>{setTreat(false);const o=d===R?B:R;start(d,{g:G({tail:1,wag:1,hear
 /* Welby bolts from your hand, waits a moment to see if you mean it, then trots home */
 const flee=()=>{if(B.play){B.x=B.nx||0;B.p.x=0}let way=hand.x<=B.px?1:-1;if(way*B.x>30)way=-way;const far=56/span();B.face=way;B.loose=true;
   start(B,{g:G({tail:.1,wag:.1,run:1,hold:.4}),keys:[{dt:.14,crouch:.7,ears:-.9},{dt:.16,y:.14,x:far*.1,ears:-.9},{dt:.95,x:far,ears:-.9},{dt:.35,x:far,ears:-.5,look:1},{dt:1.1,x:far,look:1,tilt:.35,ears:.4}]});cap(B,pick(["Ran away from your hand.","Not a fan of hands.","Saw the hand. Left."]))};
-const pet=d=>{if(d===R){lick("Licked your hand instead.")}else if(Math.random()<.35){start(B,{g:G({tail:.2,hold:.4}),keys:[{dt:.15,ears:-.8,head:.3},{dt:.12,mouth:1,head:.6,look:1},{dt:.1,mouth:0,head:.4,look:1,at(){hand.hurt=t+3.5;puff(B,"bang")}},{dt:.5,look:1,ears:.4},{dt:.4,look:1,tilt:.5,ears:.4}]});cap(B,"Bit you. He does that.")}else flee()};
+const pet=d=>{if(prop&&prop.poke){prop.poke(d);return}if(d===R){lick("Licked your hand instead.")}else if(Math.random()<.35){start(B,{g:G({tail:.2,hold:.4}),keys:[{dt:.15,ears:-.8,head:.3},{dt:.12,mouth:1,head:.6,look:1},{dt:.1,mouth:0,head:.4,look:1,at(){hand.hurt=t+3.5;puff(B,"bang")}},{dt:.5,look:1,ears:.4},{dt:.4,look:1,tilt:.5,ears:.4}]});cap(B,"Bit you. He does that.")}else flee()};
 
 /* ---- drawing ---- */
 const dot=(x,y,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),1,1)},spr=(rows,x,y,over)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=="."&&(COL[c]||over))dot(x+i,y+j,over||COL[c])}));
 const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
+  if(prop&&prop.back)prop.back();
   for(const d of dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
-    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33))-Math.round((p.ride||0)*3);if(d.play&&d.play.o.board){d.f=f;board(d,X,p)}d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
+    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.task&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33))-Math.round((p.ride||0)*3);if(d.play&&d.play.o.board){d.f=f;board(d,X,p)}d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}
+  if(prop){prop.front();const q=prop.box(),y=thing.style;y.width=q[2]*S+"px";y.height=q[3]*S+"px";y.transform=`translate(${q[0]*S}px,${q[1]*S}px)`}
   for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#b9e0fb";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
   for(const f of fx){if(f.t>f.life-.3&&Math.floor(f.t*16)%2)continue;f.s==="crumb"?dot(f.x,f.y,f.c):f.s==="bone"?spr(SPR.bone,f.x-3,f.y-2,"#c98440"):spr(SPR[f.s],f.x-2,f.y-2)}
   if(treat){const b=still?0:Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
-  else if(hand.on){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
+  else if(hand.on&&!(prop&&prop.drag)){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
 };
 /* the score, as rows of blocks: darker means more of it */
 const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-label",`${d===R?"Rosie":"Welby"} ${describe(d,{keys,g})}`);const w=c.width=360,h=c.height=160,k=c.getContext("2d"),rows=[["jump","y"],["sit","sit"],["lie","lie"],["paw","paw"],["ears","ears"],["mouth","mouth"],["eyes shut","eyes"],["tail"]],T=keys.reduce((s,q)=>s+q.dt,0),n=34;k.font="12px Plex, sans-serif";k.textBaseline="middle";
@@ -109,8 +227,9 @@ const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-lab
 const begin=start;
 let prev=0,acc=0,typing=false;
 const frame=n=>{const dt=Math.min(.1,(n-prev)/1000||0);prev=n;acc+=dt;if(acc>1/15){const s=acc;acc=0;t+=s;typing=document.activeElement===say&&say.value.length>0;
+  if(prop){prop.t+=s;prop.tick(s)}
   for(const d of dogs){const was=d.play;if(was&&was.x0===undefined){was.x0=d.x;d.x0=d.x;d.face0=d.face}step(d,s);if(was&&!d.play){d.x=d.nx}
-    if(!d.play&&!still&&!treat&&Brain.ready){d.next-=s;if(d.next<0){start(d,Brain.think(pick(d===R?["sniff","yawn","lie down","scratch","roll over","stretch"]:["sniff","sit","yawn","scratch","what","dig"]),.05))}}}
+    if(!d.play&&!d.task&&!still&&!treat&&Brain.ready){d.next-=s;if(d.next<0){start(d,Brain.think(pick(d===R?["sniff","yawn","lie down","scratch","roll over","stretch"]:["sniff","sit","yawn","scratch","what","dig"]),.05))}}}
   fx=fx.filter(f=>(f.t+=s)<f.life);fx.forEach(f=>{f.vy+=f.g*s;f.x+=f.vx*s;f.y+=f.vy*s});slob=slob.filter(q=>(q.t+=s)<5);paint()}requestAnimationFrame(frame)};
 requestAnimationFrame(frame);
 
@@ -127,9 +246,11 @@ const how=$(".how");how.addEventListener("toggle",()=>{if(how.open)setTimeout(()
 
 /* ---- hands and keys ---- */
 const at=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
-stage.addEventListener("pointermove",e=>{[hand.x,hand.y]=at(e);hand.on=e.pointerType==="mouse"});
+stage.addEventListener("pointermove",e=>{[hand.x,hand.y]=at(e);hand.on=e.pointerType==="mouse";if(prop&&prop.drag)prop.move()});
+for(const e of["pointerup","pointercancel"])stage.addEventListener(e,()=>{if(prop&&prop.drag)prop.lift()});
+thing.addEventListener("click",()=>{if(prop)prop.use()});
 stage.addEventListener("pointerleave",()=>{hand.on=false});
-stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);const d=dogs.find(d=>Math.abs(hand.x-d.px)<17&&hand.y>d.py-34&&hand.y<floor+4);if(d&&treat)give(d);else if(d&&Brain.ready)pet(d)});
+stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);if(prop&&!treat&&prop.hit(hand.x,hand.y)){if(prop.press)prop.press();else prop.use();if(prop&&prop.drag)stage.setPointerCapture(e.pointerId);return}const d=dogs.find(d=>Math.abs(hand.x-d.px)<17&&hand.y>d.py-34&&hand.y<floor+4);if(d&&treat)give(d);else if(d&&Brain.ready)pet(d)});
 $("#treat").addEventListener("click",()=>{setTreat(!treat);if(matchMedia("(hover:hover)").matches)say.focus({preventScroll:true})});
 say.addEventListener("input",()=>{lastTalk=t});
 $(".dogs form").addEventListener("submit",e=>{e.preventDefault();speak(say.value);say.value=""});
