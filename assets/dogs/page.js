@@ -95,6 +95,44 @@ const playBall=(asked)=>{const p={label:"Throw the ball",x:-5,y:floor-40,vx:W*.6
   p.front=()=>{const Y={Y:"#c3d82c",y:"#97ad1c",W:"#fff"};BALL.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!==".")dot(p.x-2+i,p.y-2+j,Y[q])}));if(p.y<floor-8&&!p.by){box(p.x-2,floor+2,4,1,"#d9d9d9")}};
   cap(R,asked===B?"Nobody asked her. She went anyway.":pick(["No treat needed for this one.","Already running."]),"chases the ball");cap(B,asked===B?"Watched it go by. Not his thing.":pick(["Watching it go by.","That’s Rosie’s department."]))};
 
+/* tug: Rosie's favorite. Your hand is one end of the rope. Pull away from her to win; stand still and she will.
+   who: "R" the rope is in her mouth only, "H" in your hand only, "both" the game is on */
+const FIST=[".KKKKKK..","KWWKWKWK.","KWWKWKWKK","KWWWWWWWK","KWWWWWWWK",".KWWWWWK.","..KKKKK.."];
+const tug=asked=>{const narrow=W<130,L=narrow?17:27,p={front1:R,label:"Pull the rope",who:"R",m:0,off:0,yank:0,next:1.4,heave:0,idle:0,wins:0,losses:0,hx:W*.5,hy:floor-24,f:1,at:0,lap:0};
+  const score=()=>`Rosie ${p.wins}, you ${p.losses}.`;
+  const reach=()=>{const mine=hand.on||p.drag;let x=mine?hand.x:(narrow?W*.56:W*.5)+Math.sin(t*1.3)*4,y=mine?hand.y:floor-25+Math.sin(t*2.1)*3;x+=p.f*p.heave*34;return[Math.max(5,Math.min(W-5,x)),Math.max(6,Math.min(floor-4,y))]};
+  p.tick=dt=>{const mine=hand.on||p.drag||p.heave>0;p.idle=mine?0:p.idle+dt;p.heave=Math.max(0,p.heave-dt);p.yank=Math.max(0,p.yank-dt);p.off+=((p.yank>0?9:0)-p.off)*Math.min(1,dt*(p.yank>0?22:7));const[x,y]=reach();p.hx=x-(p.who==="both"?p.f*p.off:0);p.hy=y;
+    const dist=Math.hypot(p.hx-R.m[0],p.hy-R.m[1]);p.strain=dist-L;
+    if(p.who!=="both"){if(!p.lap&&p.t>p.at&&dist<L+5){p.who="both";p.m=0;p.next=rnd(1.2,.6)}}
+    else if(p.strain>46){p.who="R";p.at=p.t+.3}
+    else{const n=Math.max(0,Math.min(1.3,p.strain/(narrow?8:14)));p.m+=(n>.5&&p.off<2?(n-.45)*1.25:-.2)*dt+(p.heave>0?dt*.9:0);if((p.next-=dt)<0){p.yank=.34;p.next=rnd(1.9,.9);p.m-=.05}
+      if(p.m>1){p.who="H";p.losses++;p.at=p.t+1.9;puff(R,"bang");cap(R,`${pick(["Let you win.","A fluke."])} ${score()}`,"loses her grip on the rope and wants it back")}
+      else if(p.m<-1){p.who="R";p.wins++;p.lap=2.9;cap(R,`${pick(["Won. Obviously.","Victory lap."])} ${score()}`,"pulls the rope out of your hand and shows it off")}}
+    if(p.idle>24){cap(R,"Took the rope to bed with her.");cap(B,"Listening.");clear()}};
+  bring(p,(d,dt,c,g)=>{g.tail=1;g.wag=1;const x=here(d),gap=p.hx-x;if(Math.abs(gap)>9)p.f=Math.sign(gap);const keep=()=>{const q=Math.max(13,Math.min(W-13,here(d)));d.x=q-d.base};
+    if(p.lap>0){p.lap-=dt;g.nod=1;g.shake=.6;c.mouth=.3;c.ears=.7;const to=Math.max(18,Math.min(W-18,p.lap>1.4?d.base-24:d.base+14));if(go(d,to,dt,44,c,g)){c.look=p.lap<.7?1:0;g.body=.8}if(p.lap<=0)p.lap=0;return}
+    d.face=p.f;
+    if(p.who==="both"){const dig=p.yank>0;c.mouth=.3;c.ears=-.6;c.look=0;c.hush=0;
+      if(dig){c.pitch=-.75;c.crouch=.5;c.head=-.2}else{c.pitch=Math.max(.5,Math.min(1,.62+Math.max(0,p.strain)*.03+.12*Math.sin(t*9)));c.head=-.5}
+      g.nod=dig?0:.7;const v=p.f*Math.max(0,p.strain)*3.4-p.f*(dig?62:p.strain<4?20:12);d.x+=Math.max(-66,Math.min(66,v))*dt;keep()}
+    else if(p.who==="H"&&p.t<p.at){c.pitch=-.85;c.ears=1;c.mouth=.4+.4*Math.sin(t*14);g.body=.7;if(Math.random()<dt*1.5)puff(d,"bang")}
+    else{c.ears=.6;c.mouth=.35;const to=p.hx-p.f*(L+9);if(!go(d,to,dt,p.who==="H"?66:52,c,g)){if(p.who==="H"&&Math.abs(to-here(d))<14)c.y=.35}d.face=p.f;keep()}},
+  (d,dt,c,g)=>{g.tail=.5;g.wag=.4;const o=narrow?17:0;if(go(d,d.base+o,dt,26,c,g)){d.face=Math.sign(here(R)-here(d))||-1;c.sit=1;c.ears=.6;c.look=p.lap>0||p.who==="H"?1:Math.sin(t*.8)>.6?1:0;c.tilt=c.look?.25:0}});
+  stage.style.touchAction="none";
+  p.hit=(x,y)=>!(Math.abs(x-B.px)<15&&y>B.py-30);p.press=()=>{p.drag=true};p.move=()=>{};p.lift=()=>{p.drag=false};p.use=()=>{p.heave=.55};
+  p.box=()=>[p.hx-7,p.hy-6,14,13];
+  /* two twisted strands, two pixels thick */
+  const strand=pts=>{let s=0;for(let i=1;i<pts.length;i++){const[a,b]=[pts[i-1],pts[i]],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));for(let k=0;k<n;k++,s++){const x=mix(a[0],b[0],k/n),y=mix(a[1],b[1],k/n),q=Math.floor(s/2)%3;box(x,y,1,1,q===0?"#2f5bd3":"#f85c12");box(x,y+1,1,1,q===1?"#2f5bd3":"#d4470a")}}};
+  const knot=(x,y,dx,dy)=>{box(x-2,y-1,4,4,"#f85c12");box(x-1,y,2,2,"#2f5bd3");for(let i=-1;i<2;i++)box(x+dx*3+(dy?i*2:0)-(dx?0:0),y+dy*3+(dx?i*2+1:0),dx?2:1,dy?2:1,i?"#f85c12":"#2f5bd3")};
+  const hang=(x,y,sw)=>{const pts=[[x,y]],n=6,len=L*.8;let X=x,Y=y;for(let i=1;i<=n;i++){const a=Math.sin(t*(sw?11:3)-i*.5)*(sw?.9:.25);X+=Math.sin(a)*len/n;Y=Math.min(floor-2,Y+Math.cos(a)*len/n);pts.push([X,Y])}strand(pts);knot(X,Y,0,1)};
+  p.front=()=>{const[a,b]=R.m,mx=a-R.f*2,my=b-1,f=R.f;
+    if(p.who==="both"){const d=Math.hypot(p.hx-mx,p.hy-my),sag=d<L?Math.sqrt(L*L-d*d)*.45:0,hum=sag<1?Math.sin(t*40)*.7:0,pts=[];for(let i=0;i<=10;i++){const k=i/10;pts.push([mix(mx,p.hx,k),Math.min(floor-1,mix(my,p.hy,k)+(sag+hum)*4*k*(1-k))])}strand(pts);strand([[mx,my],[mx-f*3,my+4]]);knot(mx-f*4,my+5,0,1)}
+    else if(p.who==="R"){hang(mx,my,p.lap>0);strand([[mx,my],[mx-f*3,my+4]]);knot(mx-f*4,my+5,0,1)}
+    else hang(p.hx,p.hy+2,false);
+    if(p.who!=="R"){spr(FIST,Math.round(p.hx)-4,Math.round(p.hy)-3);if(p.who==="both")knot(p.hx+p.f*6,p.hy,p.f,0)}else if(!hand.on)spr(HAND,Math.round(p.hx)-4,Math.round(p.hy)-2)};
+  Object.defineProperty(p,"grip",{get:()=>p.who!=="R"});
+  cap(R,asked===B?"Took the rope. It was never his.":pick(["Her favorite game. Hold on tight.","Forget the ball. This."]),"brings you a rope to pull");cap(B,asked===B?"Handed it straight to Rosie.":pick(["Refereeing.","Staying out of this one."]))};
+
 /* dinner: Rosie finishes hers, then his */
 const dinner=()=>{const p={label:"Fill the bowls again",r:1,b:1,done:0,thief:false};const o=()=>budge(59),rx=()=>R.base-o()+22,bx=()=>B.base+o()-22;
   const chew=(d,c)=>{c.dip=1;c.crouch=.45;c.mouth=.25+.25*Math.sin(t*16);c.ears=-.2;if(Math.random()<.12)fx.push({s:"crumb",c:"#8f5520",x:d.px+d.f*20+rnd(4,-4),y:floor-6,vx:rnd(16,-16),vy:rnd(-10,-20),g:80,t:0,life:.6})};
@@ -162,6 +200,7 @@ const bedtime=()=>{const at=d=>d.base+(d===R?-1:1)*budge(49),p={label:"Poke the 
 /* which word brings which thing. After the listed words, the model can add ones that mean nearly the same. */
 const THINGS=[
   [/\b(squirrels?|chipmunks?|rabbits?|bunny|bunnies|raccoons?)\b/,squirrel,["squirrel","rabbit","raccoon"],.77],
+  [/\b(tug(s|ging)?|ropes?|toys?|pull(ing)?)\b/,tug,["rope","ropes"],.9],
   [/\b(balls?|fetch|throw|catch|tennis|play ?time)\b|^(let'?s |go |wanna |want to )?play\W*$/,playBall,["ball","tennis","soccer","baseball","basketball"],.74],
   [/\b(bath(s|e|time|tub)?|shower|soapy?|shampoo|bubbles?|scrub|towel|muddy|dirty|stinky|smelly)\b/,bath,["bath","shower","soap","shampoo"],.74],
   [/\b(dinner|breakfast|lunch|supper|hungry|food|kibble|eat|meal|feed|bowl)\b/,dinner,["breakfast","dinner","lunch","meal"],.65],
@@ -210,7 +249,7 @@ const pet=d=>{if(prop&&prop.poke){prop.poke(d);return}if(d===R){lick("Licked you
 const dot=(x,y,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),1,1)},spr=(rows,x,y,over)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=="."&&(COL[c]||over))dot(x+i,y+j,over||COL[c])}));
 const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   if(prop&&prop.back)prop.back();
-  for(const d of dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
+  for(const d of prop&&prop.front1?[B,R]:dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
     const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.task&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33))-Math.round((p.ride||0)*3);if(d.play&&d.play.o.board){d.f=f;board(d,X,p)}d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
@@ -219,7 +258,7 @@ const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#b9e0fb";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
   for(const f of fx){if(f.t>f.life-.3&&Math.floor(f.t*16)%2)continue;f.s==="crumb"?dot(f.x,f.y,f.c):f.s==="bone"?spr(SPR.bone,f.x-3,f.y-2,"#c98440"):spr(SPR[f.s],f.x-2,f.y-2)}
   if(treat){const b=still?0:Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
-  else if(hand.on&&!(prop&&prop.drag)){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
+  else if(hand.on&&!(prop&&(prop.grip||prop.drag&&prop.trail))){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
 };
 /* the score, as rows of blocks: darker means more of it */
 const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-label",`${d===R?"Rosie":"Welby"} ${describe(d,{keys,g})}`);const w=c.width=360,h=c.height=160,k=c.getContext("2d"),rows=[["jump","y"],["sit","sit"],["lie","lie"],["paw","paw"],["ears","ears"],["mouth","mouth"],["eyes shut","eyes"],["tail"]],T=keys.reduce((s,q)=>s+q.dt,0),n=34;k.font="12px Plex, sans-serif";k.textBaseline="middle";
