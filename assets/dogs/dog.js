@@ -35,7 +35,7 @@ function drawDog(name, p, ph) {
   const yr = (u) => mix(rear, front, u) + top;
   /* tail */
   const tan = name === "welby", SHIN = tan ? "B" : "C", SHIN_FAR = tan ? "F" : "H";   /* Welby is tan all over but his chest and muzzle */
-  const wag = Math.sin(ph.tail) * p.tail, tl = 11, up = mix(.15, 1.05, cl(p.tail * .9)) - (p.ears < -.5 ? .5 : 0);
+  const wag = Math.sin(ph.tail) * p.tail, tl = tan ? 9 : 11, up = mix(.15, 1.05, cl(p.tail * .9)) - (p.ears < -.5 ? .5 : 0);
   let tx = xr + 1, ty = yr(0) + 2, ta = Math.PI - up + wag * .55;
   for (let i = 0; i < tl; i++) { const c = name === "rosie" ? (i > tl - 3 ? "W" : "B") : "B"; set(tx, ty, c); set(tx, ty + 1, i < tl - 2 ? "D" : c); if (i < 5) set(tx + 1, ty, "B"); tx += Math.cos(ta); ty -= Math.sin(ta); ta += (up > .5 ? -.05 : .04) + wag * .05; if (lie > .5 && ty > -2) ty = -2; }
   if (tan) ["   ", "BBB", "BBB", " BB"].forEach((row, j) => [...row].forEach((c, i) => { if (c !== " ") set(R0(tx) - 1 + i, R0(ty) - 1 + j, c); }));   /* the knob on the end */
