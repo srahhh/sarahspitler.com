@@ -4,16 +4,20 @@
 .dogs form {display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:clamp(16px,2vw,32px);padding:clamp(28px,6vh,72px) var(--gut) 0}
 .dogs label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .dogs #say {display:block;width:100%;padding:0 0 .12em;border:0;border-bottom:1px solid #000;border-radius:0;background:none;color:#000;font:300 clamp(27px,4.4vw,64px)/1.15 var(--font-sans);outline:none}
-.dogs #say::placeholder {color:#767676;opacity:1}.dogs #say:focus {border-bottom-color:#f85c12;box-shadow:0 1px #f85c12}
+.dogs #say::placeholder {color:#767676;opacity:1}.dogs #say:focus {border-bottom-color:#f85c12;box-shadow:0 2px #f85c12}
 .dogs .row {grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0 0}
-.dogs .row button {min-height:36px;text-decoration:underline;text-underline-offset:3px}.dogs .row button:hover {color:#c44a0a}
+.dogs .row button {min-width:24px;min-height:36px;text-decoration:underline;text-underline-offset:3px}.dogs .row button:hover {color:#c44a0a}
 .dogs #treat {display:inline-flex;align-items:center;justify-content:center;gap:11px;width:172px;height:52px;font-size:16px;white-space:nowrap;border:1px solid #000;border-radius:99px;text-decoration:none}
-.dogs #treat canvas {width:27px;height:15px;image-rendering:pixelated}.dogs #treat[aria-pressed=true] {background:#ffd92e;color:#000}
+.dogs #treat canvas {width:27px;height:15px;image-rendering:pixelated}.dogs #treat.is-on {background:#ffd92e;color:#000}
 .dogs .stage {position:relative;flex:1 1 auto;min-height:330px;touch-action:manipulation;overflow:hidden}
 .dogs #c {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 @media(hover:hover){.dogs .stage {cursor:none}}
+/* over each dog, for keyboards and screen readers; mouse and touch go straight to the drawing */
+.dogs .dogbtn {position:absolute;left:0;top:0;pointer-events:none}
+.dogs #hold {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #hold i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%}
+.dogs #hold i::before {content:"";width:6px;height:8px;border:solid currentColor;border-width:0 2px}.dogs #hold.is-on i::before {width:0;height:0;margin-left:2px;border-width:4px 0 4px 7px;border-color:transparent currentColor}
 .dogs #line {position:absolute;left:var(--gut);right:var(--gut);height:1px;background:#000;pointer-events:none}
-.dogs #echo {position:absolute;left:var(--gut);right:var(--gut);top:16px;margin:0;font:300 clamp(20px,2.4vw,34px)/1.2 var(--font-sans);text-align:center;color:#f85c12;pointer-events:none;transition:opacity .6s;overflow-wrap:anywhere}
+.dogs #echo {position:absolute;left:var(--gut);right:var(--gut);top:16px;margin:0;font:300 clamp(24px,2.4vw,34px)/1.2 var(--font-sans);text-align:center;color:#f85c12;pointer-events:none;transition:opacity .6s;overflow-wrap:anywhere}
 .dogs #echo span {display:inline-block;white-space:pre;transition:transform .5s cubic-bezier(.4,0,1,1),opacity .5s}.dogs #echo .gone {transform:translateY(60px) rotate(30deg);opacity:0}.dogs #echo .wet {color:#ff8fb1;transform:translateY(5px) skewX(-8deg)}
 .dogs .cap {display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px var(--gut) 0;min-height:76px}
 .dogs .cap p {margin:0;max-width:34ch;justify-self:center;text-align:center}.dogs .cap b {display:block;font-weight:400}.dogs .cap span {color:#4d4d4d}

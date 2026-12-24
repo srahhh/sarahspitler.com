@@ -1,7 +1,7 @@
 /* Rosie and Welby. dog.js draws them, model.js turns words into movement, this file is the page and their personalities. */
 const HERE=document.currentScript.src;
 {
-const $=s=>document.querySelector(s),stage=$(".stage"),cv=$("#c"),cx=cv.getContext("2d"),say=$("#say"),echo=$("#echo"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const $=s=>document.querySelector(s),stage=$(".stage"),cv=$("#c"),cx=cv.getContext("2d"),say=$("#say"),echo=$("#echo");let still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.floor(Math.random()*a.length)];
 const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0};
 const SPR={bone:["WW...WW","WWWWWWW","WWWWWWW","WW...WW"],heart:[".R.R.","RRRRR","RRRRR",".RRR.","..R.."],zzz:["KKK","..K",".K.","K..","KKK"],note:["..KK","..K.","..K.","KKK.","KKK."],bang:["O","O","O",".","O"],q:["OOO","..O",".OO","...",".O."],drop:[".L.",".L.","LLL","LLL"],star:["..Y..",".YYY.","YYYYY",".YYY.","..Y.."],crumb:["T"]};
@@ -11,7 +11,13 @@ const COL={R:"#fd0849",K:"#1a1a1a",O:"#f85c12",L:"#5b9bd8",Y:"#f5b400",W:"#fff",
 let W=160,H=60,S=5,floor=50,fx=[],slob=[],hand={x:-99,y:-99,on:false,hurt:0},treat=false,t=0,lastTalk=0,sinceBite=0,told=0;
 const dog=(name,home,face)=>({name,home,face,p:{...REST},from:null,play:null,x:0,base:0,ph:{tail:rnd(6),body:0,breath:rnd(6),run:0,paw:0,nod:0,shake:0,lick:0},blink:rnd(4,1),g:{tail:.5,wag:.35},queue:[],emit:0,next:rnd(14,7),mouth:[0,0]});
 const R=dog("rosie",.29,1),B=dog("welby",.71,-1),dogs=[R,B];
-const cap=(d,s)=>{const e=d===R?$("#cr"):$("#cw");if(e.textContent!==s)e.textContent=s};
+/* captions; the same news goes to screen readers, along with what the dog did */
+const news=new Map(),cap=(d,s,did)=>{const n=d===R?"Rosie":"Welby";(d===R?$("#cr"):$("#cw")).textContent=s;news.set(d,did?`${n} ${did}. ${s}`:`${n}: ${s}`);clearTimeout(cap.t);cap.t=setTimeout(()=>{const v=[...news.values()].join(" ");news.clear();$("#said").textContent="";setTimeout(()=>$("#said").textContent=v,60)},650)};
+/* a motion score, in words */
+const describe=(d,{keys,g})=>{const his=d===R?"her":"his",o=[],add=s=>{if(!o.includes(s))o.push(s)},top=Math.max(...keys.map(q=>q.y||0)),turn=Math.max(...keys.map(q=>Math.abs(q.spin||0))),flip=Math.max(...keys.map(q=>Math.abs(q.rot||0)));
+  for(const q of keys){if(flip>.6&&Math.abs(q.rot||0)>.25)add("does a flip");else if((q.y||0)>.22&&flip<=.6)add(top>1?"jumps high":"jumps");if(turn>.6&&Math.abs(q.spin||0)>.25)add("spins around");if((q.roll||0)>.5)add("rolls over");if((q.lie||0)>.55)add((g.zzz||0)>.3?"lies down and sleeps":"lies down");else if((q.sit||0)>.55)add("sits");if((q.paw||0)>.45)add("lifts a paw");if(Math.abs(q.x||0)>.4)add("runs around");if((q.crouch||0)>.7)add("crouches");if(Math.abs(q.tilt||0)>.5)add(`tilts ${his} head`);if(q.tongue)add("licks")}
+  if((g.bang||0)>.4)add("barks");if((g.shake||0)>.5)add("shakes");if((g.nod||0)>.5)add("nods");if(!o.length)add((g.tail||0)>.5?`wags ${his} tail`:`looks around`);
+  const w=o.slice(0,3);return w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]};
 const size=()=>{const r=stage.getBoundingClientRect(),dpr=1;S=Math.max(3,Math.min(8,Math.floor(Math.min(r.width/92,r.height/64))));W=Math.ceil(r.width/S);H=Math.ceil(r.height/S);cv.width=W;cv.height=H;cv.style.width=W*S+"px";cv.style.height=H*S+"px";floor=H-4;dogs.forEach(d=>d.base=Math.round(W*d.home))};
 new ResizeObserver(size).observe(stage);size();
 
@@ -25,12 +31,12 @@ const step=(d,dt)=>{const P=d.play;let g=d.g;
     if(n){const e=Math.min(1,P.u/n.dt),s=e*e*(3-2*e);for(const c in REST)d.p[c]=mix(d.from[c]||0,n[c]||0,s);d.p.tongue=n.tongue||0}
     else{d.p.tongue=0;if(P.u>P.hold){const end=Math.round((d.from.spin||0)*2)%2;if(end)d.face*=-1;d.p.spin=0;d.p.rot=0;const done=P.o.done;d.play=null;d.back=d.x!==0;if(done)done()}}
   }else{const c={...REST};
-    const near=hand.on||treat;if(treat){c.look=0;c.ears=1;c.sit=d===R?1:.0;c.mouth=.3+.3*Math.sin(t*3);c.head=Math.max(-.5,Math.min(1,(floor-20-hand.y)/22));if(Math.abs(hand.x-d.px)<16){c.look=1}}
+    const near=hand.on||treat;if(treat){c.look=0;c.ears=1;c.sit=d===R?1:.0;c.mouth=still?.4:.3+.3*Math.sin(t*3);c.head=Math.max(-.5,Math.min(1,(floor-20-hand.y)/22));if(Math.abs(hand.x-d.px)<16){c.look=1}}
     else if(t-lastTalk<2.5&&typing){c.look=1;c.ears=.8;c.tilt=d===B?.3*Math.sin(t*2):0}
     else if(!still&&Math.sin(t*.23+(d===R?0:2))>.55)c.look=1;
     if(treat&&!d.goto){const f=Math.sign(hand.x-d.px);if(f&&Math.abs(hand.x-d.px)>12)d.face=f}
     if(!treat&&!d.goto&&!d.back&&Math.abs(d.x)<1)d.face=d===R?1:-1;
-    d.blink-=dt;if(d.blink<0){c.eyes=1;if(d.blink<-.14)d.blink=rnd(5,1.5)}
+    if(!still)d.blink-=dt;if(!still&&d.blink<0){c.eyes=1;if(d.blink<-.14)d.blink=rnd(5,1.5)}
     for(const k in REST)if(k!=="spin"&&k!=="rot")d.p[k]+=(c[k]-d.p[k])*Math.min(1,dt*(k==="eyes"?40:9));
     d.p.tongue=0;g={tail:treat?1:(t-lastTalk<6?.6:.3),wag:treat?1:.35,nod:0,shake:0,body:0,run:0,pawOsc:0};
     if(d.x){const m=Math.sign(-d.x)*Math.min(Math.abs(d.x),dt*26);d.x+=m;if(Math.abs(d.x)<.5)d.x=0;else{d.face=Math.sign(m);g.run=.8;d.p.look=0;d.p.sit=0}}}
@@ -54,14 +60,14 @@ const kissWelby=()=>{const gap=(B.px-R.base-35)/span();start(R,{g:G({tail:1,wag:
 const span=()=>Math.min(34,W*.17);
 const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words(s);const low=s.toLowerCase(),r=/\brosie\b/.test(low),w=/\bwelb(y|ie)\b/.test(low),all=r===w,cmd=s.replace(/\b(rosie|welby|welbie)\b/gi," ").replace(/^[\s,]+|[\s,]+$/g,"")||"come here";
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),risk=told<2?0:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
-    setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]))}},140)}
+    setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
   else cap(B,"Not his problem.");
   if(all||r){const food=/\b(treats?|cookies?|biscuits?|cheese|bacon|food|dinner|snacks?|chicken)\b/.test(low);setTimeout(()=>{
-    if(treat){start(R,Brain.think(cmd+"!",.05));cap(R,pick(["Suddenly an excellent listener.","Did it for the treat.","Amazing what a biscuit can do."]))}
+    if(treat){const sc=Brain.think(cmd+"!",.05);start(R,sc);cap(R,pick(["Suddenly an excellent listener.","Did it for the treat.","Amazing what a biscuit can do."]),describe(R,sc))}
     else if(food){start(R,Brain.think("treat"));cap(R,"Heard that word. Would like to see it.")}
     else{const n=Math.random();n<.56?lick():n<.76&&!R.x&&all?kissWelby():(start(R,Brain.think(pick(["lie down","sniff","what","yawn"]))),cap(R,pick(["Busy. Do you have a treat?","Pretending not to hear you.","Not without a treat."])))}},all?420:140)}
   else cap(R,"Not listening. Wasn’t going to anyway.")};
-const setTreat=v=>{treat=v;const b=$("#treat");b.setAttribute("aria-pressed",v);b.lastElementChild.textContent=v?"Put it back":"Grab a treat";say.placeholder=v?"Now tell them what to do":"Say something to the dogs";if(v){if(hand.y<0||hand.x<0){hand.x=W/2;hand.y=floor-34}cap(R,"You have her full attention.");cap(B,"Has also noticed the treat.")}else{cap(R,"Back to not listening.");cap(B,"Listening.")}};
+const setTreat=v=>{treat=v;const b=$("#treat");b.classList.toggle("is-on",v);$("#br").setAttribute("aria-label",v?"Give Rosie the treat":"Pet Rosie");$("#bw").setAttribute("aria-label",v?"Give Welby the treat":"Pet Welby");b.lastElementChild.textContent=v?"Put it back":"Grab a treat";say.placeholder=v?"Now tell them what to do":"Say something to the dogs";if(v){if(hand.y<0||hand.x<0){hand.x=W/2;hand.y=floor-34}cap(R,"You have her full attention.");cap(B,"Has also noticed the treat.")}else{cap(R,"Back to not listening.");cap(B,"Listening.")}};
 const give=d=>{setTreat(false);const o=d===R?B:R;start(d,{g:G({tail:1,wag:1,heart:.7,hold:.3}),keys:[{dt:.18,look:1,mouth:1,head:.6,ears:.6},{dt:.1,look:1,at(){for(let k=0;k<8;k++)fx.push({s:"crumb",c:COL.T,x:d.px+d.f*9+rnd(5,-5),y:d.py-16,vx:rnd(20,-20),vy:rnd(-12),g:70,t:0,life:.9})}},...[1,0,1,0,1,0].map(m=>({dt:.15,look:1,mouth:m*.7,ears:.3})),{dt:.5,look:1,tilt:.4,mouth:.5,ears:.5}]});cap(d,d===R?"Got the treat. Loves you. Won’t listen now.":"Got the treat. Didn’t take any fingers.");cap(o,d===R?"Saw that.":"Will remember this.")};
 const pet=d=>{if(d===R){lick("Licked your hand instead.")}else if(Math.random()<.35){start(B,{g:G({tail:.2,hold:.4}),keys:[{dt:.15,ears:-.8,head:.3},{dt:.12,mouth:1,head:.6,look:1},{dt:.1,mouth:0,head:.4,look:1,at(){hand.hurt=t+3.5;puff(B,"bang")}},{dt:.5,look:1,ears:.4},{dt:.4,look:1,tilt:.5,ears:.4}]});cap(B,"Bit you. He does that.")}else{start(B,Brain.think(pick(["good boy","love","belly rub"])));cap(B,"Enjoyed that. You got lucky.")}};
 
@@ -71,14 +77,15 @@ const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   for(const d of dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
     const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;const X=Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33));d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
+    {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}
   for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#ffc1d6";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
   for(const f of fx){if(f.t>f.life-.3&&Math.floor(f.t*16)%2)continue;f.s==="crumb"?dot(f.x,f.y,f.c):f.s==="bone"?spr(SPR.bone,f.x-3,f.y-2,"#c98440"):spr(SPR[f.s],f.x-2,f.y-2)}
-  if(treat){const b=Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
+  if(treat){const b=still?0:Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
   else if(hand.on){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
 };
 /* the score, as rows of blocks: darker means more of it */
-const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw"),w=c.width=360,h=c.height=160,k=c.getContext("2d"),rows=[["jump","y"],["sit","sit"],["lie","lie"],["paw","paw"],["ears","ears"],["mouth","mouth"],["eyes shut","eyes"],["tail"]],T=keys.reduce((s,q)=>s+q.dt,0),n=34;k.font="12px Plex, sans-serif";k.textBaseline="middle";
+const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-label",`${d===R?"Rosie":"Welby"} ${describe(d,{keys,g})}`);const w=c.width=360,h=c.height=160,k=c.getContext("2d"),rows=[["jump","y"],["sit","sit"],["lie","lie"],["paw","paw"],["ears","ears"],["mouth","mouth"],["eyes shut","eyes"],["tail"]],T=keys.reduce((s,q)=>s+q.dt,0),n=34;k.font="12px Plex, sans-serif";k.textBaseline="middle";
   rows.forEach(([l,ch],r)=>{k.fillStyle="#4d4d4d";k.fillText(l,0,r*20+10);for(let i=0;i<n;i++){let s=i/n*T,j=0,prev=REST;while(j<keys.length-1&&s>keys[j].dt){s-=keys[j].dt;prev=keys[j];j++}const v=ch?mix(prev[ch]||0,keys[j][ch]||0,Math.min(1,s/keys[j].dt)):(g.tail||0)*(.6+.4*Math.sin(i*(.6+g.wag)));k.globalAlpha=.07+.93*Math.min(1,Math.abs(v));k.fillStyle=d===R?"#6b4230":"#c9822f";k.fillRect(66+i*8.6,r*20+3,7,14);k.globalAlpha=1}})};
 const begin=start;
 let prev=0,acc=0,typing=false;
@@ -89,6 +96,8 @@ const frame=n=>{const dt=Math.min(.1,(n-prev)/1000||0);prev=n;acc+=dt;if(acc>1/1
 requestAnimationFrame(frame);
 
 /* ---- tips and drawer ---- */
+{const h=$("#hold"),set=()=>{h.classList.toggle("is-on",still);h.lastElementChild.textContent=still?"Play motion":"Pause motion"};set();h.addEventListener("click",()=>{still=!still;set()})}
+for(const[d,s]of[[R,"#br"],[B,"#bw"]])$(s).addEventListener("click",()=>{if(!Brain.ready)return;hand.on=false;treat?give(d):pet(d)});
 {const w=$(".tips"),b=$("#tipb"),tip=$("#tip");let pinned=false,timer;
 const place=()=>{tip.style.left="0px";const over=tip.getBoundingClientRect().right-(document.documentElement.clientWidth-16),s=Math.max(0,over);tip.style.left=-s+"px";tip.style.setProperty("--ax",14+s-(s?4:0)+"px")};
 const show=v=>{clearTimeout(timer);tip.hidden=!v;b.setAttribute("aria-expanded",v);if(v)place();else pinned=false};

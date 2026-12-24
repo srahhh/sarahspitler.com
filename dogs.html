@@ -48,7 +48,7 @@
   <main class="dogs">
     <h1 class="sr-only">Dogs</h1>
 <div class="top">
-<form autocomplete="off"><button type="button" id="treat" aria-pressed="false"><canvas width="9" height="5" aria-hidden="true"></canvas><span>Grab a treat</span></button><label for="say">Say something to the dogs</label><input id="say" maxlength="60" placeholder="Say something to the dogs" enterkeyhint="send" autocapitalize="off" spellcheck="false">
+<form autocomplete="off"><button type="button" id="treat"><canvas width="9" height="5" aria-hidden="true"></canvas><span>Grab a treat</span></button><label for="say">Say something to the dogs</label><input id="say" maxlength="60" placeholder="Say something to the dogs" enterkeyhint="send" autocapitalize="off" spellcheck="false">
 <div class="row"><span>Try</span><button type="button" data-t="hi">hi</button><button type="button" data-t="jump higher!">jump higher!</button><button type="button" data-t="scuba">scuba</button><button type="button" data-t="tax season">tax season</button>
 <div class="tips"><button type="button" id="tipb" aria-expanded="false" aria-controls="tip"><i aria-hidden="true">?</i>Tips</button>
 <div id="tip" hidden><ul>
@@ -57,10 +57,11 @@
 <li><b>Welby usually obeys</b>Sometimes he bites, though, and your sentence loses a few letters.</li>
 <li><b>Pet them</b>Click or tap a dog. Rosie licks your hand. Welby might bite it.</li>
 <li><b>Say anything</b>They know about 50 reactions. The rest they improvise.</li>
-</ul></div></div></div></form>
-<div class="stage"><canvas id="c" role="img" aria-label="Rosie, a brown dog with cream eyebrows, and Welby, a tan dog with airplane ears"></canvas><i id="line"></i><p id="echo" aria-hidden="true"></p></div>
-<div class="cap"><p><b>Rosie</b><span id="cr" aria-live="polite">Waiting for something better than words.</span></p><p><b>Welby</b><span id="cw" aria-live="polite">Listening.</span></p></div>
-<details class="think"><summary>See what they were thinking</summary><div class="scores"><div><p>Rosie’s last move</p><canvas id="sr" height="160"></canvas></div><div><p>Welby’s last move</p><canvas id="sw" height="160"></canvas></div></div></details>
+</ul></div></div><button type="button" id="hold"><i aria-hidden="true"></i><span>Pause motion</span></button></div></form>
+<div class="stage"><canvas id="c" role="img" aria-label="Rosie, a brown dog with cream eyebrows, and Welby, a tan dog with airplane ears"></canvas><button type="button" class="dogbtn" id="br" aria-label="Pet Rosie"></button><button type="button" class="dogbtn" id="bw" aria-label="Pet Welby"></button><i id="line"></i><p id="echo" aria-hidden="true"></p></div>
+<div class="cap"><p><b>Rosie</b><span id="cr">Waiting for something better than words.</span></p><p><b>Welby</b><span id="cw">Listening.</span></p></div>
+<p class="sr-only" id="said" role="status"></p>
+<details class="think"><summary>See what they were thinking</summary><div class="scores"><div><p>Rosie’s last move</p><canvas id="sr" height="160" role="img" aria-label="Nothing yet"></canvas></div><div><p>Welby’s last move</p><canvas id="sw" height="160" role="img" aria-label="Nothing yet"></canvas></div></div></details>
 </div>
 <details class="how"><summary><span>How this works</span><i aria-hidden="true"></i></summary><div class="wrap"><div class="cols">
 <section><h2>A very small language model</h2>
