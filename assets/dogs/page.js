@@ -60,20 +60,25 @@ const lick=(why)=>{const to=hand.on&&!treat?(hand.x-8*R.face-R.base)/span():0;st
 const kissWelby=()=>{const gap=(B.px-R.base-35)/span();start(R,{g:G({tail:1,wag:.9,heart:.5,run:.9,hold:.2}),keys:[{dt:.2,ears:.6},{dt:.7,x:gap,ears:-.4,mouth:.4},{dt:1.5,x:gap,mouth:.5,tongue:1,ears:-.2},{dt:.3,x:gap,look:1,mouth:.4}]});if(!B.play)start(B,{g:G({tail:.4}),keys:[{dt:.9,ears:.2},{dt:.4,ears:-.8,eyes:1,tilt:-.4},{dt:1.2,ears:-.8,eyes:1},{dt:.4,look:1,ears:-.3}]});cap(R,"Ignored that. Licked Welby.")};
 const span=()=>Math.min(34,W*.17);
 /* ---- things that turn up when a word calls for one ---- */
-let prop=null;const thing=$("#thing");
+let prop=null;const thing=$("#thing"),spare=$("#spare");
 const box=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w,h)};
 const here=d=>d.base+d.x;
 /* walk or run to a spot; true once there */
 const go=(d,x,dt,v,c,g)=>{const gap=x-here(d);if(Math.abs(gap)<1.2)return true;d.x+=Math.sign(gap)*Math.min(Math.abs(gap),dt*v);d.face=Math.sign(gap);g.run=v>40?1:.8;return false};
-const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=true;stage.style.touchAction=""};
-const bring=(p,rosie,welby)=>{clear();prop=Object.assign(p,{t:0});for(const[d,f]of[[R,rosie],[B,welby]]){if(d.play){d.x=d.nx||0;d.p.x=0;d.play=null}d.loose=true;d.task=f;d.s={}}thing.hidden=false;thing.setAttribute("aria-label",p.label)};
+const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=spare.hidden=true;stage.style.touchAction=""};
+const bring=(p,rosie,welby)=>{clear();prop=Object.assign(p,{t:0});for(const[d,f]of[[R,rosie],[B,welby]]){if(d.play){d.x=d.nx||0;d.p.x=0;d.play=null}d.loose=true;d.task=f;d.s={}}thing.hidden=false;thing.setAttribute("aria-label",p.label);spare.hidden=!p.extra;if(p.extra)spare.setAttribute("aria-label",p.extra.label)};
 /* on narrow screens, how far each dog has to budge outwards so two things fit between them */
 const budge=need=>Math.max(0,Math.ceil((need-(B.base-R.base))/2));
 const fall=t=>t<.4?Math.round((1-t/.4)**2*34):t<.5?-1:0;   /* drops in from above */
 
+/* "play": tug is on, with a ball on the floor in case you'd rather. Pick up either one to switch. */
+const floorBall=(x,y)=>({label:"Play with the ball instead",x,y,vy:0,tick(dt){this.vy+=95*dt;this.y+=this.vy*dt;if(this.y>floor-2){this.y=floor-2;this.vy=this.vy>14?-this.vy*.55:0}},draw(){drawBall(this.x,this.y)},hit(a,b){return Math.hypot(a-this.x,b-this.y)<7},use(drag){playBall(null,{x:this.x,y:this.y,drag})}});
+const floorRope=x=>({label:"Play tug instead",x,y:floor-2,tick(){},draw(){for(let i=-9;i<9;i++){const y=floor-1+(Math.floor((i+20)/5)%2?-1:0);box(this.x+i,y,1,1,Math.floor((i+20)/2)%3?"#f85c12":"#2f5bd3")}for(const s of[-1,1]){box(this.x+s*10-1,floor-3,3,4,"#f85c12");box(this.x+s*10,floor-2,1,2,"#2f5bd3");box(this.x+s*13-1,floor-2,2,1,"#f85c12");box(this.x+s*13-1,floor,2,1,"#f85c12")}},hit(a,b){return Math.abs(a-this.x)<15&&b>floor-8},use(){tug(null,{hand:true,ball:prop})}});
+const play=asked=>tug(asked,{extra:true});
 /* the ball: throw it with the mouse or a finger. Rosie lives for this. Welby watches, and now and then keeps it. */
 const BALL=[".YYY.","YYYWY","YYWYY","YWYYy",".yyy."];
-const playBall=(asked)=>{const p={label:"Throw the ball",x:-5,y:floor-40,vx:W*.62,vy:-26,air:0,rest:0,n:0,by:null,drag:false,down:false,trail:[]};
+const drawBall=(x,y)=>{const Y={Y:"#c3d82c",y:"#97ad1c",W:"#fff"};BALL.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!==".")dot(x-2+i,y-2+j,Y[q])}))};
+const playBall=(asked,from)=>{const p={label:"Throw the ball",x:-5,y:floor-40,vx:W*.62,vy:-26,air:0,rest:0,n:0,by:null,drag:false,down:false,trail:[]};if(from)Object.assign(p,{x:from.x,y:from.y,vx:0,vy:0,air:1,drag:!!from.drag,extra:floorRope(Math.max(16,Math.min(W-16,here(R)+R.face*16)))});
   const toss=(vx,vy)=>{Object.assign(p,{vx,vy,by:null,drag:false,down:false,rest:0,air:0,steal:++p.n%4===3})};
   p.tick=dt=>{p.air+=dt;if(p.drag){p.x=hand.x;p.y=Math.min(hand.y,floor-2);p.rest=0}
     else if(p.by){p.x=p.by.m[0];p.y=Math.min(p.by.m[1]+1,floor-2);p.rest=0}
@@ -92,13 +97,14 @@ const playBall=(asked)=>{const p={label:"Throw the ball",x:-5,y:floor-40,vx:W*.6
   p.press=()=>{p.drag=true;p.by=null;p.down=false;p.trail=[]};p.move=()=>{p.trail.push([hand.x,hand.y,performance.now()]);if(p.trail.length>6)p.trail.shift()};
   p.lift=()=>{const a=p.trail[0],b=p.trail[p.trail.length-1],s=a&&b?(b[2]-a[2])/1000:0,late=b?performance.now()-b[2]>140:true;const vx=s&&!late?(b[0]-a[0])/s:0,vy=s&&!late?(b[1]-a[1])/s:0;Math.hypot(vx,vy)<12?(p.trail.length>4?toss(0,0):p.use()):toss(Math.max(-W*.95,Math.min(W*.95,vx)),Math.max(-88,Math.min(60,vy)))};
   p.use=()=>toss((p.x>W/2?-1:1)*W*rnd(.6,.4),-rnd(62,44));
-  p.front=()=>{const Y={Y:"#c3d82c",y:"#97ad1c",W:"#fff"};BALL.forEach((r,j)=>[...r].forEach((q,i)=>{if(q!==".")dot(p.x-2+i,p.y-2+j,Y[q])}));if(p.y<floor-8&&!p.by){box(p.x-2,floor+2,4,1,"#d9d9d9")}};
+  p.front=()=>{drawBall(p.x,p.y);if(p.y<floor-8&&!p.by){box(p.x-2,floor+2,4,1,"#d9d9d9")}};
+  if(from){if(!from.drag)p.use();cap(R,pick(["Dropped the rope. Ball!","Ball is also good."]),"drops the rope for the ball");cap(B,"Still watching.");return}
   cap(R,asked===B?"Nobody asked her. She went anyway.":pick(["No treat needed for this one.","Already running."]),"chases the ball");cap(B,asked===B?"Watched it go by. Not his thing.":pick(["Watching it go by.","That’s Rosie’s department."]))};
 
 /* tug: Rosie's favorite. Your hand is one end of the rope. Pull away from her to win; stand still and she will.
    who: "R" the rope is in her mouth only, "H" in your hand only, "both" the game is on */
 const FIST=[".KKKKKK..","KWWKWKWK.","KWWKWKWKK","KWWWWWWWK","KWWWWWWWK",".KWWWWWK.","..KKKKK.."];
-const tug=asked=>{const narrow=W<130,L=narrow?17:27,p={front1:R,label:"Pull the rope",who:"R",m:0,off:0,yank:0,next:1.4,heave:0,idle:0,wins:0,losses:0,hx:W*.5,hy:floor-24,f:1,at:0,lap:0};
+const tug=(asked,o={})=>{const narrow=W<130,L=narrow?17:27,p={front1:R,label:"Pull the rope",who:o.hand?"H":"R",m:0,off:0,yank:0,next:1.4,heave:0,idle:0,wins:0,losses:0,hx:W*.5,hy:floor-24,f:1,at:.25,lap:0,extra:o.ball?floorBall(o.ball.x,o.ball.y):o.extra?floorBall(W*(narrow?.6:.57),-6):null};
   const score=()=>`Rosie ${p.wins}, you ${p.losses}.`;
   const reach=()=>{const mine=hand.on||p.drag;let x=mine?hand.x:(narrow?W*.56:W*.5)+Math.sin(t*1.3)*4,y=mine?hand.y:floor-25+Math.sin(t*2.1)*3;x+=p.f*p.heave*34;return[Math.max(5,Math.min(W-5,x)),Math.max(6,Math.min(floor-4,y))]};
   p.tick=dt=>{const mine=hand.on||p.drag||p.heave>0;p.idle=mine?0:p.idle+dt;p.heave=Math.max(0,p.heave-dt);p.yank=Math.max(0,p.yank-dt);p.off+=((p.yank>0?9:0)-p.off)*Math.min(1,dt*(p.yank>0?22:7));const[x,y]=reach();p.hx=x-(p.who==="both"?p.f*p.off:0);p.hy=y;
@@ -131,7 +137,8 @@ const tug=asked=>{const narrow=W<130,L=narrow?17:27,p={front1:R,label:"Pull the 
     else hang(p.hx,p.hy+2,false);
     if(p.who!=="R"){spr(FIST,Math.round(p.hx)-4,Math.round(p.hy)-3);if(p.who==="both")knot(p.hx+p.f*6,p.hy,p.f,0)}else if(!hand.on)spr(HAND,Math.round(p.hx)-4,Math.round(p.hy)-2)};
   Object.defineProperty(p,"grip",{get:()=>p.who!=="R"});
-  cap(R,asked===B?"Took the rope. It was never his.":pick(["Her favorite game. Hold on tight.","Forget the ball. This."]),"brings you a rope to pull");cap(B,asked===B?"Handed it straight to Rosie.":pick(["Refereeing.","Staying out of this one."]))};
+  if(o.hand){cap(R,"The rope! Even better.","runs back for the rope");cap(B,"Refereeing again.");return}
+  cap(R,asked===B?"Took the rope. It was never his.":pick(["Her favorite game. Hold on tight.","Forget the ball. This."]),o.extra?"brings you a rope to pull. There’s a ball on the floor too":"brings you a rope to pull");cap(B,asked===B?"Handed it straight to Rosie.":pick(["Refereeing.","Staying out of this one."]))};
 
 /* dinner: Rosie finishes hers, then his */
 const dinner=()=>{const p={label:"Fill the bowls again",r:1,b:1,done:0,thief:false};const o=()=>budge(59),rx=()=>R.base-o()+22,bx=()=>B.base+o()-22;
@@ -200,8 +207,9 @@ const bedtime=()=>{const at=d=>d.base+(d===R?-1:1)*budge(49),p={label:"Poke the 
 /* which word brings which thing. After the listed words, the model can add ones that mean nearly the same. */
 const THINGS=[
   [/\b(squirrels?|chipmunks?|rabbits?|bunny|bunnies|raccoons?)\b/,squirrel,["squirrel","rabbit","raccoon"],.77],
+  [/\bplay ?time\b|^(let'?s |go |wanna |want to |time to )?play( with me)?\W*$/,play,[],9],
   [/\b(tug(s|ging)?|ropes?|toys?|pull(ing)?)\b/,tug,["rope","ropes"],.9],
-  [/\b(balls?|fetch|throw|catch|tennis|play ?time)\b|^(let'?s |go |wanna |want to )?play\W*$/,playBall,["ball","tennis","soccer","baseball","basketball"],.74],
+  [/\b(balls?|fetch|throw|catch|tennis)\b/,playBall,["ball","tennis","soccer","baseball","basketball"],.74],
   [/\b(bath(s|e|time|tub)?|shower|soapy?|shampoo|bubbles?|scrub|towel|muddy|dirty|stinky|smelly)\b/,bath,["bath","shower","soap","shampoo"],.74],
   [/\b(dinner|breakfast|lunch|supper|hungry|food|kibble|eat|meal|feed|bowl)\b/,dinner,["breakfast","dinner","lunch","meal"],.65],
   [/\b(bed(time)?|sleep(y|ing)?|asleep|naps?|napping|tired|snooze|good ?night)\b/,bedtime,["sleep","nap","bedtime","asleep"],.74]];
@@ -228,7 +236,7 @@ const potty=(d,lift)=>{const k=lift?"cock":"squat",go=o=>({[k]:1,hush:1,...o});
 const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words(s);const low=s.toLowerCase(),r=/\brosie\b/.test(low),w=/\bwelb(y|ie)\b/.test(low),all=r===w,cmd=s.replace(/\b(rosie|welby|welbie)\b/gi," ").replace(/^[\s,]+|[\s,]+$/g,"")||"come here";
   clear();if(SKATE.test(low)){if(all||w)setTimeout(()=>kickflip(B),140);else cap(B,"Watching. Taking notes.");if(all||r)setTimeout(()=>kickflip(R),all?520:140);else cap(R,"Watching. Unimpressed.");return}
   if(POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
-  const item=thingFor(low);if(item){item(all?null:r?R:B);return}
+  const item=thingFor(cmd.toLowerCase());if(item){item(all?null:r?R:B);return}
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),risk=told<2?0:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
     setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
   else cap(B,"Not his problem.");
@@ -254,7 +262,7 @@ const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}
-  if(prop){prop.front();const q=prop.box(),y=thing.style;y.width=q[2]*S+"px";y.height=q[3]*S+"px";y.transform=`translate(${q[0]*S}px,${q[1]*S}px)`}
+  if(prop){if(prop.extra){const e=prop.extra,y=spare.style;e.draw();y.width=18*S+"px";y.height=11*S+"px";y.transform=`translate(${(e.x-9)*S}px,${(e.y-7)*S}px)`}prop.front();const q=prop.box(),y=thing.style;y.width=q[2]*S+"px";y.height=q[3]*S+"px";y.transform=`translate(${q[0]*S}px,${q[1]*S}px)`}
   for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#b9e0fb";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
   for(const f of fx){if(f.t>f.life-.3&&Math.floor(f.t*16)%2)continue;f.s==="crumb"?dot(f.x,f.y,f.c):f.s==="bone"?spr(SPR.bone,f.x-3,f.y-2,"#c98440"):spr(SPR[f.s],f.x-2,f.y-2)}
   if(treat){const b=still?0:Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
@@ -266,7 +274,7 @@ const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-lab
 const begin=start;
 let prev=0,acc=0,typing=false;
 const frame=n=>{const dt=Math.min(.1,(n-prev)/1000||0);prev=n;acc+=dt;if(acc>1/15){const s=acc;acc=0;t+=s;typing=document.activeElement===say&&say.value.length>0;
-  if(prop){prop.t+=s;prop.tick(s)}
+  if(prop){prop.t+=s;if(prop.extra)prop.extra.tick(s);prop.tick(s)}
   for(const d of dogs){const was=d.play;if(was&&was.x0===undefined){was.x0=d.x;d.x0=d.x;d.face0=d.face}step(d,s);if(was&&!d.play){d.x=d.nx}
     if(!d.play&&!d.task&&!still&&!treat&&Brain.ready){d.next-=s;if(d.next<0){start(d,Brain.think(pick(d===R?["sniff","yawn","lie down","scratch","roll over","stretch"]:["sniff","sit","yawn","scratch","what","dig"]),.05))}}}
   fx=fx.filter(f=>(f.t+=s)<f.life);fx.forEach(f=>{f.vy+=f.g*s;f.x+=f.vx*s;f.y+=f.vy*s});slob=slob.filter(q=>(q.t+=s)<5);paint()}requestAnimationFrame(frame)};
@@ -288,8 +296,9 @@ const at=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/S,(
 stage.addEventListener("pointermove",e=>{[hand.x,hand.y]=at(e);hand.on=e.pointerType==="mouse";if(prop&&prop.drag)prop.move()});
 for(const e of["pointerup","pointercancel"])stage.addEventListener(e,()=>{if(prop&&prop.drag)prop.lift()});
 thing.addEventListener("click",()=>{if(prop)prop.use()});
+spare.addEventListener("click",()=>{if(prop&&prop.extra){prop.extra.use(false);thing.focus()}});
 stage.addEventListener("pointerleave",()=>{hand.on=false});
-stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);if(prop&&!treat&&prop.hit(hand.x,hand.y)){if(prop.press)prop.press();else prop.use();if(prop&&prop.drag)stage.setPointerCapture(e.pointerId);return}const d=dogs.find(d=>Math.abs(hand.x-d.px)<17&&hand.y>d.py-34&&hand.y<floor+4);if(d&&treat)give(d);else if(d&&Brain.ready)pet(d)});
+stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);if(prop&&!treat&&prop.extra&&prop.extra.hit(hand.x,hand.y)&&!(prop.trail&&prop.hit(hand.x,hand.y))){prop.extra.use(true);if(prop.drag)stage.setPointerCapture(e.pointerId);return}if(prop&&!treat&&prop.hit(hand.x,hand.y)){if(prop.press)prop.press();else prop.use();if(prop&&prop.drag)stage.setPointerCapture(e.pointerId);return}const d=dogs.find(d=>Math.abs(hand.x-d.px)<17&&hand.y>d.py-34&&hand.y<floor+4);if(d&&treat)give(d);else if(d&&Brain.ready)pet(d)});
 $("#treat").addEventListener("click",()=>{setTreat(!treat);if(matchMedia("(hover:hover)").matches)say.focus({preventScroll:true})});
 say.addEventListener("input",()=>{lastTalk=t});
 $(".dogs form").addEventListener("submit",e=>{e.preventDefault();speak(say.value);say.value=""});
