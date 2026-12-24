@@ -1,0 +1,35 @@
+/* Rosie and Welby (dogs.html). Everything is scoped to .dogs. */
+.dogs { --gut: clamp(16px, calc(21 * var(--u)), 21px); padding-top: var(--header-h); overflow-x: clip; }
+.dogs .top {min-height:calc(100vh - (var(--header-h) + 78px));min-height:calc(100dvh - (var(--header-h) + 78px));display:flex;flex-direction:column}
+.dogs form {padding:clamp(28px,6vh,72px) var(--gut) 0}
+.dogs label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dogs #say {display:block;width:100%;padding:0 0 .12em;border:0;border-bottom:1px solid #000;border-radius:0;background:none;color:#000;font:300 clamp(27px,4.4vw,64px)/1.15 var(--font-sans);outline:none}
+.dogs #say::placeholder {color:#767676;opacity:1}.dogs #say:focus {border-bottom-color:#f85c12;box-shadow:0 1px #f85c12}
+.dogs .row {display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0 0}
+.dogs .row button {min-height:36px;text-decoration:underline;text-underline-offset:3px}.dogs .row button:hover {color:#c44a0a}
+.dogs #treat {display:inline-flex;align-items:center;gap:9px;padding:0 15px;border:1px solid #000;border-radius:99px;text-decoration:none}
+.dogs #treat canvas {width:27px;height:15px;image-rendering:pixelated}.dogs #treat[aria-pressed=true] {background:#ffd92e;color:#000}
+.dogs .stage {position:relative;flex:1 1 auto;min-height:330px;touch-action:manipulation;overflow:hidden}
+.dogs #c {position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+@media(hover:hover){.dogs .stage {cursor:none}}
+.dogs #line {position:absolute;left:var(--gut);right:var(--gut);height:1px;background:#000;pointer-events:none}
+.dogs #echo {position:absolute;left:var(--gut);right:var(--gut);top:16px;margin:0;font:300 clamp(20px,2.4vw,34px)/1.2 var(--font-sans);text-align:center;color:#f85c12;pointer-events:none;transition:opacity .6s;overflow-wrap:anywhere}
+.dogs #echo span {display:inline-block;white-space:pre;transition:transform .5s cubic-bezier(.4,0,1,1),opacity .5s}.dogs #echo .gone {transform:translateY(60px) rotate(30deg);opacity:0}.dogs #echo .wet {color:#ff8fb1;transform:translateY(5px) skewX(-8deg)}
+.dogs .cap {display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px var(--gut) 0;min-height:76px}
+.dogs .cap p {margin:0;max-width:34ch;justify-self:center;text-align:center}.dogs .cap b {display:block;font-weight:400}.dogs .cap span {color:#4d4d4d}
+.dogs .tips {position:relative}.dogs #tipb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #tipb i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-style:normal;font-size:12px;line-height:1}
+.dogs #tip {position:absolute;z-index:5;left:0;top:calc(100% + 10px);width:340px;padding:18px 20px;background:#fff;border:1px solid #000}
+.dogs #tip::before {content:"";position:absolute;left:var(--ax,14px);top:-6px;width:10px;height:10px;background:#fff;border:solid #000;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.dogs #tip ul {margin:0;padding:0;list-style:none;display:grid;gap:12px}.dogs #tip b {display:block;font-weight:400;color:#c44a0a}
+.dogs .think {padding:8px var(--gut) 18px}.dogs .think summary {width:max-content;min-height:28px;cursor:pointer;color:#4d4d4d}
+.dogs .how {border-top:1px solid #000}.dogs .how summary {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px var(--gut);cursor:pointer;list-style:none;font:300 clamp(22px,2vw,30px)/1.2 var(--font-sans)}.dogs .how summary::-webkit-details-marker {display:none}.dogs .how summary:hover {color:#c44a0a}.dogs .how summary:focus-visible {outline-offset:-4px}
+.dogs .how summary i {position:relative;flex:none;width:20px;height:20px}.dogs .how summary i::before,.dogs .how summary i::after {content:"";position:absolute;left:0;top:9.5px;width:20px;height:1px;background:currentColor;transition:transform .3s}.dogs .how summary i::after {transform:rotate(90deg)}.dogs .how[open] summary i::after {transform:none}
+.dogs .how::details-content {display:block;height:0;overflow:clip;transition:height .45s cubic-bezier(.3,0,.1,1),content-visibility .45s allow-discrete}.dogs .how[open]::details-content {height:auto}@supports(interpolate-size:allow-keywords){.dogs .how {interpolate-size:allow-keywords}}
+.dogs .cols {display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,5vw,80px);max-width:1160px;padding:12px var(--gut) 56px;font-size:16px;line-height:25px}.dogs .cols h2 {margin:0 0 12px;font:300 22px/28px var(--font-sans)}.dogs .cols p {margin:0 0 14px;max-width:62ch}
+.dogs .cols a {color:inherit;text-underline-offset:3px}.dogs .cols a:hover {color:#c44a0a}
+.dogs .cols dl {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:8px 0 0}.dogs .cols dt {font:300 clamp(30px,3.4vw,46px)/1.1 var(--font-sans);color:#c44a0a}.dogs .cols dd {margin:6px 0 0;max-width:30ch;font-size:14px;line-height:20px;color:#4d4d4d}
+@media(min-width:900px){.dogs #tip {width:760px}.dogs #tip ul {grid-template-columns:repeat(3,1fr);gap:16px 28px}.dogs #tip li:nth-child(2) {grid-row:span 2}}
+@media(max-width:700px){.dogs .cols,.dogs .cols dl {grid-template-columns:1fr}.dogs #tip {width:min(340px,calc(100vw - 32px))}}
+@media(prefers-reduced-motion:reduce){.dogs .how::details-content,.dogs .how summary i::after {transition:none}}
+.dogs .scores {display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;padding-top:8px}.dogs .scores canvas {width:100%;height:160px;display:block}.dogs .scores p {margin:0 0 4px}
+@media(max-width:600px){.dogs .scores {grid-template-columns:1fr}.dogs .stage {min-height:270px}.dogs .cap {font-size:13px;line-height:18px;gap:12px}}
