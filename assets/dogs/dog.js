@@ -38,7 +38,7 @@ function drawDog(name, p, ph) {
   const wag = Math.sin(ph.tail) * p.tail, tl = 11, up = mix(.15, 1.05, cl(p.tail * .9)) - (p.ears < -.5 ? .5 : 0);
   let tx = xr + 1, ty = yr(0) + 2, ta = Math.PI - up + wag * .55;
   for (let i = 0; i < tl; i++) { const c = name === "rosie" ? (i > tl - 3 ? "W" : "B") : "B"; set(tx, ty, c); set(tx, ty + 1, i < tl - 2 ? "D" : c); if (i < 5) set(tx + 1, ty, "B"); tx += Math.cos(ta); ty -= Math.sin(ta); ta += (up > .5 ? -.05 : .04) + wag * .05; if (lie > .5 && ty > -2) ty = -2; }
-  if (tan) [" BB ", "BBBB", "BBBB", " DD "].forEach((row, j) => [...row].forEach((c, i) => { if (c !== " ") set(R0(tx) - 2 + i, R0(ty) - 1 + j, c); }));   /* the knob on the end */
+  if (tan) [" B ", "BBB", "BBB", " D "].forEach((row, j) => [...row].forEach((c, i) => { if (c !== " ") set(R0(tx) - 1 + i, R0(ty) - 1 + j, c); }));   /* the knob on the end */
   /* legs */
   const run = p.run, sw = (o) => Math.sin(ph.run + o) * 5 * run, lift = (o) => Math.max(0, Math.cos(ph.run + o)) * 3 * run;
   const leg = (ax, ay, fx, fy, far, hind) => { const u = far ? "F" : "B", l = far ? SHIN_FAR : SHIN, kx = mix(ax, fx, .5) + (hind ? -1.5 : .5) * (fy > ay + 4 ? 1 : 0), ky = mix(ay, fy, .5), w = far ? 2 : 3; line(ax, ay, kx, ky, (t) => (t < .7 ? u : l), w); line(kx, ky, fx, fy - 1, l, 2); set(fx - 1, fy, l); set(fx, fy, l); set(fx + 1, fy, l); set(fx + 2, fy, far ? null : l); };
