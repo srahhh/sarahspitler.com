@@ -3,7 +3,7 @@ const HERE=document.currentScript.src;
 {
 const $=s=>document.querySelector(s),stage=$(".stage"),cv=$("#c"),cx=cv.getContext("2d"),say=$("#say"),echo=$("#echo");let still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.floor(Math.random()*a.length)];
-const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0};
+const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0,ride:0,bx:0,by:0,flip:0};
 const SPR={bone:["WW...WW","WWWWWWW","WWWWWWW","WW...WW"],heart:[".R.R.","RRRRR","RRRRR",".RRR.","..R.."],zzz:["KKK","..K",".K.","K..","KKK"],note:["..KK","..K.","..K.","KKK.","KKK."],bang:["O","O","O",".","O"],q:["OOO","..O",".OO","...",".O."],drop:[".L.",".L.","LLL","LLL"],star:["..Y..",".YYY.","YYYYY",".YYY.","..Y.."],crumb:["T"]};
 const TREAT=["TT.....TT","TTTTTTTTT",".TTTDTTT.","TTTTTTTTT","TT.....TT"],HAND=["...KK....","..KWWK...","..KWWKKK.","..KWWKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."],OUCH=["...KK....","..KRRK...","..KRRKKK.","..KBBKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."];
 const COL={R:"#fd0849",K:"#1a1a1a",O:"#f85c12",L:"#5b9bd8",Y:"#f5b400",W:"#fff",T:"#c98440",D:"#8f5520",B:"#f3c9a0",P:"#ff8fb1"};
@@ -28,7 +28,7 @@ const step=(d,dt)=>{const P=d.play;let g=d.g;
   if(P){g=P.g;P.u+=dt;const k=P.keys[P.i];
     if(k&&P.u>=k.dt){if(k.at)k.at();P.u-=k.dt;d.from={...k};P.i++}
     const n=P.keys[P.i];
-    if(n){const e=Math.min(1,P.u/n.dt),s=e*e*(3-2*e);for(const c in REST)d.p[c]=mix(d.from[c]||0,n[c]||0,s);d.p.tongue=n.tongue||0}
+    if(n){const e=Math.min(1,P.u/n.dt),s=e*e*(3-2*e);for(const c in REST)d.p[c]=mix(d.from[c]||0,n[c]||0,c==="flip"||c==="bx"?e:s);d.p.tongue=n.tongue||0}
     else{d.p.tongue=0;if(P.u>P.hold){const end=Math.round((d.from.spin||0)*2)%2;if(end)d.face*=-1;d.p.spin=0;d.p.rot=0;const done=P.o.done;d.play=null;d.back=d.x!==0;if(done)done()}}
   }else{const c={...REST};
     const near=hand.on||treat;if(treat){c.look=0;c.ears=1;c.sit=d===R?1:.0;c.mouth=still?.4:.3+.3*Math.sin(t*3);c.head=Math.max(-.5,Math.min(1,(floor-20-hand.y)/22));if(Math.abs(hand.x-d.px)<16){c.look=1}}
@@ -59,11 +59,21 @@ const lick=(why)=>{const to=hand.on&&!treat?(hand.x-8*R.face-R.base)/span():0;st
 const kissWelby=()=>{const gap=(B.px-R.base-35)/span();start(R,{g:G({tail:1,wag:.9,heart:.5,run:.9,hold:.2}),keys:[{dt:.2,ears:.6},{dt:.7,x:gap,ears:-.4,mouth:.4},{dt:1.5,x:gap,mouth:.5,tongue:1,ears:-.2},{dt:.3,x:gap,look:1,mouth:.4}]});if(!B.play)start(B,{g:G({tail:.4}),keys:[{dt:.9,ears:.2},{dt:.4,ears:-.8,eyes:1,tilt:-.4},{dt:1.2,ears:-.8,eyes:1},{dt:.4,look:1,ears:-.3}]});cap(R,"Ignored that. Licked Welby.")};
 const span=()=>Math.min(34,W*.17);
 /* some things aren't up to the model: tails stop, dogs squat, and Welby lifts a leg to pee. Rosie doesn't need a treat for this one. */
+const SKATE=/\b(kick[ -]?flips?|ollies?|skate(s|board|boards|boarding|r)?)\b/;
+const kickflip=d=>{const m=W<170?.12:.72,on=o=>({ride:1,...o});
+  start(d,{g:G({tail:.8,wag:.5,hold:.5,star:.5}),keys:[{dt:.75,bx:0,ears:.8,head:-.4},{dt:.14,crouch:.7},{dt:.16,...on({y:.3})},{dt:.14,...on({crouch:.6})},{dt:.65,...on({x:.4*m,crouch:.25,ears:-.5})},{dt:.16,...on({x:.5*m,crouch:1})},{dt:.38,...on({x:.68*m,y:1.3,by:.68,flip:.5,ears:.8,mouth:.6})},{dt:.38,...on({x:.86*m,flip:1,crouch:.7})},{dt:.3,...on({x:.96*m,flip:1,ears:-.3})},{dt:.9,...on({x:m,flip:1,look:1,ears:.6,mouth:.6})},{dt:.16,x:m,flip:1,y:.25},{dt:.16,x:m,flip:1,bx:.25,crouch:.4},{dt:.9,x:m,flip:1,bx:2.2,look:1,mouth:.5,ears:.5}]},{board:d===R?["#ff62b1","#1e2a78"]:["#2f5bd3","#ffd92e"]});d.from.bx=-1.2;
+  cap(d,d===R?pick(["Secretly great at this.","For a skateboard, she’ll listen.","Landed it. Wants a treat now."]):pick(["Landed it.","Never had a lesson.","Has been practicing."]),"does a kickflip on a skateboard")};
+/* the board from the side: deck and wheels on the ground, or turning over its long edge in the air */
+const board=(d,X,p)=>{const[deck,wheel]=d.play.o.board,x=X+Math.round(p.bx*(W*.32+18))*d.f,y=floor-2-Math.round(p.by/1.7*Math.max(12,floor-33)),a=Math.max(0,Math.min(1,(p.flip-.17)/.66))*Math.PI*2,h=Math.round(Math.abs(Math.sin(a))*3),w=Math.round(Math.cos(a)*2)||1;
+  cx.fillStyle=wheel;if(h<3||Math.sin(a)<0)for(const q of[-9,8])cx.fillRect(x+q,w>0?y+1:y+w,2,2);
+  cx.fillStyle=h&&Math.sin(a)>0?"#1a1a1a":deck;cx.fillRect(x-13,y-h,26,h*2+1);cx.fillStyle=deck;if(h){cx.fillRect(x-13,y+(Math.sin(a)>0?h:-h),26,1);cx.fillRect(x-14,y-h+1,28,h*2-1)}else{cx.fillRect(x-15,y-w/Math.abs(w),2,1);cx.fillRect(x+13,y-w/Math.abs(w),2,1)}
+  if(h&&Math.sin(a)>0){cx.fillStyle="#1a1a1a";cx.fillRect(x-13,y-h+1,26,Math.max(1,h*2-1))}};
 const POTTY=/\b(pee(s|d|ing)?|wee|piddle|tinkle|potty|poo|poops?|pooped|pooping)\b/,PEE=/\b(pee(s|d|ing)?|wee|piddle|tinkle)\b/;
 const potty=(d,lift)=>{const k=lift?"cock":"squat",go=o=>({[k]:1,hush:1,...o});
   start(d,{g:G({tail:.6,wag:0,hold:.3}),keys:[{dt:.45,hush:1,head:-.9,ears:.3},{dt:.3,hush:1,head:-.9,ears:.3},{dt:.4,...go({ears:-.1})},{dt:.7,...go({ears:-.1})},{dt:.15,...go({look:1,ears:-.4})},{dt:1.3,...go({look:1,ears:-.4})},{dt:.15,...go({look:1,eyes:1,ears:-.4})},{dt:.5,...go({look:1,eyes:1,ears:-.4})},{dt:.35,look:1,ears:.3},{dt:.5,look:1,mouth:.5,ears:.5}]});
   cap(d,d===R?pick(["Didn’t need a treat for that.","Some privacy, please.","Finally, a good idea."]):lift?pick(["That’s his spot now.","Marked it. It’s his.","Aim: questionable."]):pick(["Holding eye contact the whole time.","Some privacy, please.","You asked."]),lift?"lifts his leg":"squats")};
 const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words(s);const low=s.toLowerCase(),r=/\brosie\b/.test(low),w=/\bwelb(y|ie)\b/.test(low),all=r===w,cmd=s.replace(/\b(rosie|welby|welbie)\b/gi," ").replace(/^[\s,]+|[\s,]+$/g,"")||"come here";
+  if(SKATE.test(low)){if(all||w)setTimeout(()=>kickflip(B),140);else cap(B,"Watching. Taking notes.");if(all||r)setTimeout(()=>kickflip(R),all?520:140);else cap(R,"Watching. Unimpressed.");return}
   if(POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),risk=told<2?0:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
     setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
@@ -84,7 +94,7 @@ const pet=d=>{if(d===R){lick("Licked your hand instead.")}else if(Math.random()<
 const dot=(x,y,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),1,1)},spr=(rows,x,y,over)=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=="."&&(COL[c]||over))dot(x+i,y+j,over||COL[c])}));
 const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   for(const d of dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
-    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33));d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
+    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33))-Math.round((p.ride||0)*3);if(d.play&&d.play.o.board){d.f=f;board(d,X,p)}d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}
