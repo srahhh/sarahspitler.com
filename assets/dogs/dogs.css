@@ -18,7 +18,7 @@
 .dogs #hold i::before {content:"";width:6px;height:8px;border:solid currentColor;border-width:0 2px}.dogs #hold.is-on i::before {width:0;height:0;margin-left:2px;border-width:4px 0 4px 7px;border-color:transparent currentColor}
 .dogs #line {position:absolute;left:var(--gut);right:var(--gut);height:1px;background:#000;pointer-events:none}
 .dogs #echo {position:absolute;left:var(--gut);right:var(--gut);top:16px;margin:0;font:300 clamp(24px,2.4vw,34px)/1.2 var(--font-sans);text-align:center;color:#f85c12;pointer-events:none;transition:opacity .6s;overflow-wrap:anywhere}
-.dogs #echo span {display:inline-block;white-space:pre;transition:transform .5s cubic-bezier(.4,0,1,1),opacity .5s}.dogs #echo .gone {transform:translateY(60px) rotate(30deg);opacity:0}.dogs #echo .wet {color:#ff8fb1;transform:translateY(5px) skewX(-8deg)}
+.dogs #echo span {display:inline-block;white-space:pre;transition:transform .5s cubic-bezier(.4,0,1,1),opacity .5s}.dogs #echo .gone {transform:translateY(60px) rotate(30deg);opacity:0}.dogs #echo .wet {color:#6db7ea;transform:translateY(5px) skewX(-8deg)}
 .dogs .cap {display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px var(--gut) 0;min-height:76px}
 .dogs .cap p {margin:0;max-width:34ch;justify-self:center;text-align:center}.dogs .cap b {display:block;font-weight:400}.dogs .cap span {color:#4d4d4d}
 .dogs .tips {position:relative}.dogs #tipb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #tipb i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-style:normal;font-size:12px;line-height:1}

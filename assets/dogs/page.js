@@ -79,7 +79,7 @@ const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}
-  for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#ffc1d6";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
+  for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#b9e0fb";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
   for(const f of fx){if(f.t>f.life-.3&&Math.floor(f.t*16)%2)continue;f.s==="crumb"?dot(f.x,f.y,f.c):f.s==="bone"?spr(SPR.bone,f.x-3,f.y-2,"#c98440"):spr(SPR[f.s],f.x-2,f.y-2)}
   if(treat){const b=still?0:Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
   else if(hand.on){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
