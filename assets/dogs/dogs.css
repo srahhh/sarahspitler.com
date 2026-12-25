@@ -32,10 +32,23 @@
 .dogs .cols {display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,5vw,80px);max-width:1160px;padding:12px var(--gut) 56px;font-size:16px;line-height:25px}.dogs .cols h2 {margin:0 0 12px;font:300 22px/28px var(--font-sans)}.dogs .cols p {margin:0 0 14px;max-width:62ch}
 .dogs .cols a {color:inherit;text-underline-offset:3px}.dogs .cols a:hover {color:#c44a0a}
 .dogs .cols dl {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:8px 0 0}.dogs .cols dt {font:300 clamp(30px,3.4vw,46px)/1.1 var(--font-sans);color:#c44a0a}.dogs .cols dd {margin:6px 0 0;max-width:30ch;font-size:14px;line-height:20px;color:#4d4d4d}
-@media(min-width:900px){.dogs #tip {width:760px}.dogs #tip ul {grid-template-columns:repeat(3,1fr);gap:16px 28px}.dogs #tip li:nth-child(2) {grid-row:span 2}}
+@media(min-width:900px){.dogs #tip {width:760px}.dogs #tip ul {grid-template-columns:repeat(3,1fr);gap:16px 28px}}
 @media(max-width:700px){.dogs .cols,.dogs .cols dl {grid-template-columns:1fr}.dogs #tip {width:min(340px,calc(100vw - 32px))}}
 @media(prefers-reduced-motion:reduce){.dogs .how::details-content,.dogs .how summary i::after {transition:none}}
 .dogs .scores {display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;padding-top:8px}.dogs .scores canvas {width:100%;height:160px;display:block}.dogs .scores p {margin:0 0 4px}
 /* phones: the treat sits above the field, so it still comes first */
 @media(max-width:700px){.dogs form {grid-template-columns:1fr;padding-top:22px}.dogs .row {grid-column:1}.dogs #treat {width:150px;height:44px;margin-bottom:20px;font-size:14px}}
 @media(max-width:600px){.dogs .scores {grid-template-columns:1fr}.dogs .stage {min-height:270px}.dogs .cap {font-size:13px;line-height:18px;gap:12px}}
+/* teach a trick */
+.dogs #teachb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #teachb i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-style:normal}
+.dogs #mine {display:contents}
+.dogs #teach {width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;background:#fff;border:1px solid #000;color:#000;overflow:auto}.dogs #teach::backdrop {background:rgba(255,255,255,.72)}
+.dogs #lesson {position:relative;display:block;padding:24px}.dogs #teach h2 {margin:0 40px 20px 0;font:300 28px/1.15 var(--font-sans)}
+.dogs #lesson label,.dogs #lesson p {position:static;display:block;width:auto;height:auto;clip-path:none;margin:0 0 6px;font-weight:400}
+.dogs #word {display:block;width:100%;margin-bottom:22px;padding:4px 0 6px;border:0;border-bottom:1px solid #000;border-radius:0;background:none;font:300 26px/1.2 var(--font-sans);outline:none}.dogs #word::placeholder {color:#767676;opacity:1}.dogs #word:focus {border-bottom-color:#f85c12;box-shadow:0 2px #f85c12}
+.dogs #moves {display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}.dogs #moves button {display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid #000;border-radius:99px}.dogs #moves button:hover {border-color:#c44a0a;color:#c44a0a}
+.dogs #moves i {display:none}.dogs #moves [aria-pressed=true] {background:#ffd92e;color:#000;border-color:#000}.dogs #moves [aria-pressed=true] i {display:grid;place-items:center;width:20px;height:20px;margin-left:-6px;border-radius:50%;background:#000;color:#fff;font-style:normal;font-size:12px}
+.dogs #lesson #oops {min-height:20px;margin:12px 0 8px;color:#b23c00}
+.dogs #go {width:100%;height:52px;border-radius:99px;background:#000;color:#fff;font-size:16px}.dogs #go:hover {background:#c44a0a}
+.dogs #teachx {position:absolute;right:10px;top:12px;display:grid;place-items:center;width:44px;height:44px}.dogs #teachx svg {width:14px;height:14px}
+.dogs #knownh {margin-top:22px;padding-top:16px;border-top:1px solid #d4d4d4}.dogs #known {margin:0;padding:0;list-style:none}.dogs #known li {display:flex;align-items:center;justify-content:space-between;min-height:40px}.dogs #known button {min-height:40px;text-decoration:underline;text-underline-offset:3px}.dogs #known button:hover {color:#c44a0a}

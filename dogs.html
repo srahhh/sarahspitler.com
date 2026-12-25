@@ -49,16 +49,25 @@
     <h1 class="sr-only">Dogs</h1>
 <div class="top">
 <form autocomplete="off"><button type="button" id="treat"><canvas width="9" height="5" aria-hidden="true"></canvas><span>Grab a treat</span></button><label for="say">Say something to the dogs</label><input id="say" maxlength="60" placeholder="Say something to the dogs" enterkeyhint="send" autocapitalize="off" spellcheck="false">
-<div class="row"><span>Try</span><button type="button" data-t="play">play</button><button type="button" data-t="jump higher!">jump higher!</button><button type="button" data-t="scuba">scuba</button><button type="button" data-t="moon">moon</button><button type="button" data-t="do a kickflip">do a kickflip</button>
+<div class="row"><span>Try</span><button type="button" data-t="play">play</button><button type="button" data-t="zoomies">zoomies</button><button type="button" data-t="jump higher!">jump higher!</button><button type="button" data-t="scuba">scuba</button><button type="button" data-t="moon">moon</button><button type="button" data-t="do a kickflip">do a kickflip</button>
+<span id="mine"></span>
+<button type="button" id="teachb"><i aria-hidden="true">+</i>Teach a trick</button>
 <div class="tips"><button type="button" id="tipb" aria-expanded="false" aria-controls="tip"><i aria-hidden="true">?</i>Tips</button>
 <div id="tip" hidden><ul>
 <li><b>Talk to both, or just one</b>Type a command and both dogs hear it. Use a name to talk to one, like “Rosie, sit”.</li>
 <li><b>Rosie works for treats</b>Without one, she ignores you and licks you instead. Grab a treat and she’ll do anything. Click her to hand it over, and she stops listening again.</li>
 <li><b>Welby usually obeys</b>Sometimes he bites, though, and your sentence loses a few letters.</li>
 <li><b>Pet them</b>Click or tap a dog. Rosie licks your hand. Welby bites it or bolts.</li>
+<li><b>Teach them a trick</b>Make up a word, pick a few moves, and watch Welby practice. They’ll remember it next time.</li>
 <li><b>Say anything</b>They improvise most of it. Some words bring toys.</li>
 </ul></div></div><button type="button" id="hold"><i aria-hidden="true"></i><span>Pause motion</span></button></div></form>
 <div class="stage"><canvas id="c" role="img" aria-label="Rosie, a brown dog with cream eyebrows, and Welby, a tan dog with airplane ears"></canvas><button type="button" class="dogbtn" id="br" aria-label="Pet Rosie"></button><button type="button" class="dogbtn" id="bw" aria-label="Pet Welby"></button><button type="button" class="dogbtn" id="thing" hidden></button><button type="button" class="dogbtn" id="spare" hidden></button><i id="line"></i><p id="echo" aria-hidden="true"></p></div>
+<dialog id="teach" aria-labelledby="teachh"><form id="lesson" autocomplete="off"><button type="button" id="teachx" aria-label="Close"><svg viewBox="0 0 13 13" fill="none" stroke="currentColor" aria-hidden="true"><path d="M.5.5l12 12M12.5.5l-12 12"/></svg></button>
+<h2 id="teachh">Teach them a trick</h2>
+<label for="word">Make up a word</label><input id="word" maxlength="14" placeholder="flombo" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+<div role="group" aria-labelledby="movesh"><p id="movesh">Pick up to three moves, in order</p><div id="moves"></div></div>
+<p id="oops" role="alert"></p><button type="submit" id="go">Start practicing</button>
+<div id="knownh" hidden><p>Tricks they know</p><ul id="known"></ul></div></form></dialog>
 <div class="cap"><p><b>Rosie</b><span id="cr">Waiting for something better than words.</span></p><p><b>Welby</b><span id="cw">Listening.</span></p></div>
 <p class="sr-only" id="said" role="status"></p>
 <details class="think"><summary>See what they were thinking</summary><div class="scores"><div><p>Rosie’s last move</p><canvas id="sr" height="160" role="img" aria-label="Nothing yet"></canvas></div><div><p>Welby’s last move</p><canvas id="sw" height="160" role="img" aria-label="Nothing yet"></canvas></div></div></details>
@@ -67,6 +76,7 @@
 <section><h2>A very small language model</h2>
 <p>If you can call it that. Rosie and Welby run on a tiny neural network I built and trained with Claude’s help. It can’t write a sentence. It reads what you type and answers in dog.</p>
 <p>It starts with the meanings of about 26,000 words, borrowed from <a href="https://github.com/stanfordnlp/glove" target="_blank" rel="noopener">GloVe</a>, a free set from Stanford. I described about 50 reactions, like wave, jump and beg, and trained the network to connect words to movement. Type a word it was never taught and it blends the closest ideas. Nobody showed it how to react to scuba or waffles. Try them.</p>
+<p>You can teach them a word, too. Make one up and pick the moves, and the network practices right here in your browser until it gets them right. Each trick is just 185 numbers, saved on your device and nowhere else.</p>
 <p>Their personalities aren’t learned. I set those rules myself. No model needed training to know that Welby bites.</p></section>
 <section><h2>Why I made it</h2>
 <p>I’m curious about how much a small, self-hosted model can do. This one is about a megabyte, smaller than many photos. It runs in your browser, so what you type to the dogs never leaves this page. There’s no account, no subscription and no data center doing the thinking.</p>
