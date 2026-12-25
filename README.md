@@ -7,6 +7,7 @@ Open `index.html` in a browser, or serve the folder (`python3 -m http.server`) a
 - `index.html` – Work (home): project list with hover state
 - `work/bnsf.html` – the model project page; the other `work/*.html` files are stubs that follow it
 - `about.html`, `contact.html`, `dogs.html`
+- `404.html` – shown for any address that doesn't exist. Its paths start with `/` because it can appear at any depth. No password, no Statcounter
 
 ## Where things live
 - `assets/css/style.css` – all styles. Design tokens are at the top. Sizes are written as Figma pixels: `calc(140 * var(--u))` = 140px in the 1920 frame.
