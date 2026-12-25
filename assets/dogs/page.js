@@ -8,6 +8,8 @@ const SPR={bone:["WW...WW","WWWWWWW","WWWWWWW","WW...WW"],heart:[".R.R.","RRRRR"
 const TREAT=["TT.....TT","TTTTTTTTT",".TTTDTTT.","TTTTTTTTT","TT.....TT"],HAND=["...KK....","..KWWK...","..KWWKKK.","..KWWKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."],OUCH=["...KK....","..KRRK...","..KRRKKK.","..KBBKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."];
 const COL={R:"#fd0849",K:"#1a1a1a",O:"#f85c12",L:"#5b9bd8",Y:"#f5b400",W:"#fff",T:"#c98440",D:"#8f5520",B:"#f3c9a0",P:"#ff8fb1"};
 {const t=$("#treat canvas").getContext("2d");TREAT.forEach((r,y)=>[...r].forEach((c,x)=>{if(COL[c]){t.fillStyle=COL[c];t.fillRect(x,y,1,1)}}))}
+/* a treat is in your hand unless something else has turned up: then it waits in the corner, so your hand is free to play, and comes back after */
+const held=()=>treat&&!prop,park=()=>[W-9,7];let aside=0,from={x:0,y:0};
 let W=160,H=60,S=5,floor=50,fx=[],slob=[],hand={x:-99,y:-99,on:false,hurt:0},treat=false,t=0,lastTalk=0,sinceBite=0,told=0;
 const dog=(name,home,face)=>({name,home,face,p:{...REST},from:null,play:null,x:0,base:0,ph:{tail:rnd(6),body:0,breath:rnd(6),run:0,paw:0,nod:0,shake:0,lick:0},blink:rnd(4,1),g:{tail:.5,wag:.35},queue:[],emit:0,next:rnd(14,7),mouth:[0,0]});
 const R=dog("rosie",.29,1),B=dog("welby",.71,-1),dogs=[R,B];
@@ -32,16 +34,16 @@ const step=(d,dt)=>{const P=d.play;let g=d.g;
     else{d.p.tongue=0;if(P.u>P.hold){const end=Math.round((d.from.spin||0)*2)%2;if(end)d.face*=-1;d.p.spin=0;d.p.rot=0;const done=P.o.done;d.play=null;d.back=d.x!==0;if(done)done()}}
   }else if(d.task){const c={...REST};g={tail:.6,wag:.6,nod:0,shake:0,body:0,run:0,pawOsc:0};d.task(d,dt,c,g);for(const k in REST)if(k!=="spin"&&k!=="rot")d.p[k]+=((c[k]||0)-d.p[k])*Math.min(1,dt*(k==="eyes"?30:k==="nap"?40:11));d.p.tongue=c.tongue||0
   }else{const c={...REST};
-    const near=hand.on||treat;if(treat){c.look=0;c.ears=1;c.sit=d===R?1:.0;c.mouth=still?.4:.3+.3*Math.sin(t*3);c.head=Math.max(-.5,Math.min(1,(floor-20-hand.y)/22));if(Math.abs(hand.x-d.px)<16){c.look=1}}
+    const near=hand.on||held();if(held()){c.look=0;c.ears=1;c.sit=d===R?1:.0;c.mouth=still?.4:.3+.3*Math.sin(t*3);c.head=Math.max(-.5,Math.min(1,(floor-20-hand.y)/22));if(Math.abs(hand.x-d.px)<16){c.look=1}}
     else if(t-lastTalk<2.5&&typing){c.look=1;c.ears=.8;c.tilt=d===B?.3*Math.sin(t*2):0}
     else if(!still&&Math.sin(t*.23+(d===R?0:2))>.55)c.look=1;
-    if(treat&&!d.goto){const f=Math.sign(hand.x-d.px);if(f&&Math.abs(hand.x-d.px)>12)d.face=f}
-    if(!treat&&!d.goto&&!d.back&&Math.abs(d.x)<1)d.face=d===R?1:-1;
+    if(held()&&!d.goto){const f=Math.sign(hand.x-d.px);if(f&&Math.abs(hand.x-d.px)>12)d.face=f}
+    if(!held()&&!d.goto&&!d.back&&Math.abs(d.x)<1)d.face=d===R?1:-1;
     if(!still)d.blink-=dt;if(!still&&d.blink<0){c.eyes=1;if(d.blink<-.14)d.blink=rnd(5,1.5)}
     for(const k in REST)if(k!=="spin"&&k!=="rot")d.p[k]+=(c[k]-d.p[k])*Math.min(1,dt*(k==="eyes"?40:9));
-    d.p.tongue=0;g={tail:treat?1:(t-lastTalk<6?.6:.3),wag:treat?1:.35,nod:0,shake:0,body:0,run:0,pawOsc:0};
+    d.p.tongue=0;g={tail:held()?1:(t-lastTalk<6?.6:.3),wag:held()?1:.35,nod:0,shake:0,body:0,run:0,pawOsc:0};
     if(d.x){const m=Math.sign(-d.x)*Math.min(Math.abs(d.x),dt*(Math.abs(d.x)>50?54:26));d.x+=m;if(Math.abs(d.x)<.5){d.x=0;d.back=false}else{d.face=Math.sign(m);g.run=.8;d.p.look=0;d.p.sit=0}}}
-  if(still&&!P&&!d.task){g.wag=0;g.tail=treat?.8:.3}d.live=g;const f=d.ph,v=g.wag||0;
+  if(still&&!P&&!d.task){g.wag=0;g.tail=held()?.8:.3}d.live=g;const f=d.ph,v=g.wag||0;
   f.tail+=still&&!P&&!d.task?0:dt*(4+Math.max(0,v)*20);f.body+=dt*34*(g.body>.12?1:0);f.breath+=still?0:dt*2.4;f.run+=dt*(13+8*Math.max(0,g.run||0));f.paw+=dt*11;f.nod+=dt*13;f.shake+=dt*30;f.lick+=dt*13;
   for(const c of["tail","pawOsc","nod","shake","body","run"])d.p[c]=Math.abs(g[c]||0)<.14?0:Math.min(1.2,Math.max(0,g[c]));
   if(d.p.run&&P&&Math.abs((P.keys[P.i]||d.from).x-d.from.x)<.08&&d.p.y<.05)d.p.run*=.25;
@@ -56,7 +58,7 @@ const G=(o={})=>({tail:.7,wag:.7,speed:0,rep:0,hold:0,...o});
 const bite=()=>{sinceBite=0;const l=letters(),n=Math.max(1,Math.min(l.length-1,Math.round(rnd(4.4,1.6)))),i=Math.floor(rnd(l.length-n+1));
   start(B,{g:G({tail:.3,hold:.6,pawOsc:.5}),keys:[{dt:.3,crouch:.9,ears:-.7,head:.4},{dt:.2,y:1.15,head:1,mouth:1,ears:.6},{dt:.1,y:1.3,head:1,mouth:0,ears:.6,at(){l.slice(i,i+n).forEach(e=>e.classList.add("gone"));puff(B,"bang");for(let k=0;k<7;k++)fx.push({s:"crumb",c:COL.O,x:B.px+rnd(8,-8),y:B.py-34,vx:rnd(24,-24),vy:rnd(-16),g:70,t:0,life:1});cap(B,"Bit your sentence.")}},{dt:.25,y:0,mouth:.4},{dt:.15,crouch:.5},{dt:.2,mouth:.7,look:1},{dt:.2,mouth:0,look:1},{dt:.2,mouth:.7,look:1},{dt:.2,look:1},{dt:.4,look:1,tilt:.4,ears:.5}]})};
 const smear=(x,y)=>{for(let i=0;i<11;i++)slob.push({x:x+Math.round(Math.sin(i*.35)*2),y:y-i,w:4+(i>1&&i<9?1:0),t:0})};
-const lick=(why)=>{const to=hand.on&&!treat?(hand.x-8*R.face-R.base)/span():0;start(R,{g:G({tail:1,wag:1,heart:.35,hold:.3,run:Math.abs(to)>.2?.8:0}),keys:[{dt:.3,look:1,ears:.4},{dt:.5,x:Math.max(-1,Math.min(1,to*R.face)),look:0,mouth:.4},{dt:.3,look:1,mouth:.5,x:Math.max(-1,Math.min(1,to*R.face))},{dt:1.5,look:1,mouth:.5,tongue:1,ears:-.3,x:Math.max(-1,Math.min(1,to*R.face)),at(){smear(Math.round(R.px+R.f*19),Math.round(R.py-16));letters().forEach((e,i)=>{if(Math.random()<.45)e.classList.add("wet")})}},{dt:.4,look:1,mouth:.4,ears:.4}]});cap(R,why||pick(["Ignored that. Licked the screen.","Heard you. Chose licking.","Would like to lick you about it."]))};
+const lick=(why)=>{const to=hand.on&&!held()?(hand.x-8*R.face-R.base)/span():0;start(R,{g:G({tail:1,wag:1,heart:.35,hold:.3,run:Math.abs(to)>.2?.8:0}),keys:[{dt:.3,look:1,ears:.4},{dt:.5,x:Math.max(-1,Math.min(1,to*R.face)),look:0,mouth:.4},{dt:.3,look:1,mouth:.5,x:Math.max(-1,Math.min(1,to*R.face))},{dt:1.5,look:1,mouth:.5,tongue:1,ears:-.3,x:Math.max(-1,Math.min(1,to*R.face)),at(){smear(Math.round(R.px+R.f*19),Math.round(R.py-16));letters().forEach((e,i)=>{if(Math.random()<.45)e.classList.add("wet")})}},{dt:.4,look:1,mouth:.4,ears:.4}]});cap(R,why||pick(["Ignored that. Licked the screen.","Heard you. Chose licking.","Would like to lick you about it."]))};
 const kissWelby=()=>{const gap=(B.px-R.base-35)/span();start(R,{g:G({tail:1,wag:.9,heart:.5,run:.9,hold:.2}),keys:[{dt:.2,ears:.6},{dt:.7,x:gap,ears:-.4,mouth:.4},{dt:1.5,x:gap,mouth:.5,tongue:1,ears:-.2},{dt:.3,x:gap,look:1,mouth:.4}]});if(!B.play)start(B,{g:G({tail:.4}),keys:[{dt:.9,ears:.2},{dt:.4,ears:-.8,eyes:1,tilt:-.4},{dt:1.2,ears:-.8,eyes:1},{dt:.4,look:1,ears:-.3}]});cap(R,"Ignored that. Licked Welby.")};
 const span=()=>Math.min(34,W*.17);
 /* ---- things that turn up when a word calls for one ---- */
@@ -65,14 +67,14 @@ const box=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),w
 const here=d=>d.base+d.x;
 /* walk or run to a spot; true once there */
 const go=(d,x,dt,v,c,g)=>{const gap=x-here(d);if(Math.abs(gap)<1.2)return true;d.x+=Math.sign(gap)*Math.min(Math.abs(gap),dt*v);d.face=Math.sign(gap);g.run=v>40?1:.8;return false};
-const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=spare.hidden=true};
-const bring=(p,rosie,welby)=>{clear();prop=Object.assign(p,{t:0});for(const[d,f]of[[R,rosie],[B,welby]]){if(d.play){d.x=d.nx||0;d.p.x=0;d.play=null}d.loose=true;d.task=f;d.s={}}thing.hidden=false;thing.setAttribute("aria-label",p.label);spare.hidden=!p.extra;if(p.extra)spare.setAttribute("aria-label",p.extra.label)};
+const clear=()=>{if(!prop)return;prop=null;R.task=B.task=null;thing.hidden=spare.hidden=true;labels()};
+const bring=(p,rosie,welby)=>{clear();prop=Object.assign(p,{t:0});for(const[d,f]of[[R,rosie],[B,welby]]){if(d.play){d.x=d.nx||0;d.p.x=0;d.play=null}d.loose=true;d.task=f;d.s={}}thing.hidden=false;thing.setAttribute("aria-label",p.label);spare.hidden=!p.extra;if(p.extra)spare.setAttribute("aria-label",p.extra.label);labels()};
 /* on narrow screens, how far each dog has to budge outwards so two things fit between them */
 const budge=need=>Math.max(0,Math.ceil((need-(B.base-R.base))/2));
 const fall=t=>t<.4?Math.round((1-t/.4)**2*34):t<.5?-1:0;   /* drops in from above */
 
 /* "play": tug is on, with a ball on the floor in case you'd rather. Pick up either one to switch. */
-const floorBall=(x,y)=>({label:"Play with the ball instead",x,y,vy:0,tick(dt){this.vy+=95*dt;this.y+=this.vy*dt;if(this.y>floor-2){this.y=floor-2;this.vy=this.vy>14?-this.vy*.55:0}},draw(){drawBall(this.x,this.y)},hit(a,b){return Math.hypot(a-this.x,b-this.y)<7},use(drag){playBall(null,{x:this.x,y:this.y,drag})}});
+const floorBall=(x,y)=>({label:"Play with the ball instead",x,y,vy:0,tick(dt){this.vy+=95*dt;this.y+=this.vy*dt;if(this.y>floor-2){this.y=floor-2;this.vy=this.vy>14?-this.vy*.55:0}},draw(){drawBall(this.x,this.y)},hit(a,b){return this.y>floor-12&&Math.hypot(a-this.x,b-this.y)<7},use(drag){playBall(null,{x:this.x,y:this.y,drag})}});
 const floorRope=x=>({label:"Play tug instead",x,y:floor-2,tick(){},draw(){for(let i=-9;i<9;i++){const y=floor-1+(Math.floor((i+20)/5)%2?-1:0);box(this.x+i,y,1,1,Math.floor((i+20)/2)%3?"#f85c12":"#2f5bd3")}for(const s of[-1,1]){box(this.x+s*10-1,floor-3,3,4,"#f85c12");box(this.x+s*10,floor-2,1,2,"#2f5bd3");box(this.x+s*13-1,floor-2,2,1,"#f85c12");box(this.x+s*13-1,floor,2,1,"#f85c12")}},hit(a,b){return Math.abs(a-this.x)<15&&b>floor-8},use(){tug(null,{hand:true,ball:prop})}});
 const play=asked=>tug(asked,{extra:true});
 /* the ball: throw it with the mouse or a finger. Rosie lives for this. Welby watches, and now and then keeps it. */
@@ -246,7 +248,8 @@ const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words
     else if(food){start(R,Brain.think("treat"));cap(R,"Heard that word. Would like to see it.")}
     else{const n=Math.random();n<.56?lick():n<.76&&!R.x&&all?kissWelby():(start(R,Brain.think(pick(["lie down","sniff","what","yawn"]))),cap(R,pick(["Busy. Do you have a treat?","Pretending not to hear you.","Not without a treat."])))}},all?420:140)}
   else cap(R,"Not listening. Wasn’t going to anyway.")};
-const setTreat=v=>{treat=v;const b=$("#treat");b.classList.toggle("is-on",v);$("#br").setAttribute("aria-label",v?"Give Rosie the treat":"Pet Rosie");$("#bw").setAttribute("aria-label",v?"Give Welby the treat":"Pet Welby");b.lastElementChild.textContent=v?"Put it back":"Grab a treat";say.placeholder=v?"Now tell them what to do":"Say something to the dogs";if(v){if(hand.y<0||hand.x<0){hand.x=W/2;hand.y=floor-34}cap(R,"You have her full attention.");cap(B,"Has also noticed the treat.")}else{cap(R,"Back to not listening.");cap(B,"Listening.")}};
+const labels=()=>{const v=held();$("#br").setAttribute("aria-label",v?"Give Rosie the treat":"Pet Rosie");$("#bw").setAttribute("aria-label",v?"Give Welby the treat":"Pet Welby")};
+const setTreat=v=>{treat=v;const b=$("#treat");b.classList.toggle("is-on",v);if(v)clear();labels();b.lastElementChild.textContent=v?"Put it back":"Grab a treat";say.placeholder=v?"Now tell them what to do":"Say something to the dogs";if(v){if(hand.y<0||hand.x<0){hand.x=W/2;hand.y=floor-34}cap(R,"You have her full attention.");cap(B,"Has also noticed the treat.")}else{cap(R,"Back to not listening.");cap(B,"Listening.")}};
 const give=d=>{setTreat(false);const o=d===R?B:R;start(d,{g:G({tail:1,wag:1,heart:.7,hold:.3}),keys:[{dt:.18,look:1,mouth:1,head:.6,ears:.6},{dt:.1,look:1,at(){for(let k=0;k<8;k++)fx.push({s:"crumb",c:COL.T,x:d.px+d.f*9+rnd(5,-5),y:d.py-16,vx:rnd(20,-20),vy:rnd(-12),g:70,t:0,life:.9})}},...[1,0,1,0,1,0].map(m=>({dt:.15,look:1,mouth:m*.7,ears:.3})),{dt:.5,look:1,tilt:.4,mouth:.5,ears:.5}]});cap(d,d===R?"Got the treat. Loves you. Won’t listen now.":"Got the treat. Didn’t take any fingers.");cap(o,d===R?"Saw that.":"Will remember this.")};
 /* Welby bolts from your hand, waits a moment to see if you mean it, then trots home */
 const flee=()=>{if(B.play){B.x=B.nx||0;B.p.x=0}let way=hand.x<=B.px?1:-1;if(way*B.x>30)way=-way;const far=56/span();B.face=way;B.loose=true;
@@ -265,8 +268,8 @@ const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   if(prop){if(prop.extra){const e=prop.extra,y=spare.style;e.draw();y.width=18*S+"px";y.height=11*S+"px";y.transform=`translate(${(e.x-9)*S}px,${(e.y-7)*S}px)`}prop.front();const q=prop.box(),y=thing.style;y.width=q[2]*S+"px";y.height=q[3]*S+"px";y.transform=`translate(${q[0]*S}px,${q[1]*S}px)`}
   for(const s of slob){cx.globalAlpha=Math.max(0,.75*(1-s.t/5));cx.fillStyle="#b9e0fb";cx.fillRect(s.x-2,Math.round(s.y+s.t*s.t*.35),s.w,1)}cx.globalAlpha=1;
   for(const f of fx){if(f.t>f.life-.3&&Math.floor(f.t*16)%2)continue;f.s==="crumb"?dot(f.x,f.y,f.c):f.s==="bone"?spr(SPR.bone,f.x-3,f.y-2,"#c98440"):spr(SPR[f.s],f.x-2,f.y-2)}
-  if(treat){const b=still?0:Math.round(Math.sin(t*3));spr(TREAT,Math.round(hand.x)-4,Math.round(hand.y)-2+(hand.on?0:b))}
-  else if(hand.on&&!(prop&&(prop.grip||prop.drag&&prop.trail))){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
+  if(treat){if(!prop&&hand.x<0){hand.x=W/2;hand.y=floor-34}const b=still?0:Math.round(Math.sin(t*3)),k=aside*aside*(3-2*aside),q=park();spr(TREAT,Math.round(mix(prop&&aside<1?from.x:hand.x,q[0],k))-4,Math.round(mix(prop&&aside<1?from.y:hand.y,q[1],k))-2+(hand.on||prop?0:b))}
+  if(!held()&&hand.on&&!(prop&&(prop.grip||prop.drag&&prop.trail))){const h=t<hand.hurt;spr(h?OUCH:HAND,Math.round(hand.x)-4+(h&&hand.hurt-t>3?Math.round(rnd(2,-2)):0),Math.round(hand.y)-2)}
 };
 /* the score, as rows of blocks: darker means more of it */
 const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-label",`${d===R?"Rosie":"Welby"} ${describe(d,{keys,g})}`);const w=c.width=360,h=c.height=160,k=c.getContext("2d"),rows=[["jump","y"],["sit","sit"],["lie","lie"],["paw","paw"],["ears","ears"],["mouth","mouth"],["eyes shut","eyes"],["tail"]],T=keys.reduce((s,q)=>s+q.dt,0),n=34;k.font="12px Plex, sans-serif";k.textBaseline="middle";
@@ -274,15 +277,16 @@ const draw=(d,keys,g)=>{const c=d===R?$("#sr"):$("#sw");c.setAttribute("aria-lab
 const begin=start;
 let prev=0,acc=0,typing=false;
 const frame=n=>{const dt=Math.min(.1,(n-prev)/1000||0);prev=n;acc+=dt;if(acc>1/15){const s=acc;acc=0;t+=s;typing=document.activeElement===say&&say.value.length>0;
+  if(held())from={x:hand.x,y:hand.y};aside=still?(prop?1:0):Math.max(0,Math.min(1,aside+(prop?s:-s)*2.6));
   if(prop){prop.t+=s;if(prop.extra)prop.extra.tick(s);prop.tick(s)}
   for(const d of dogs){const was=d.play;if(was&&was.x0===undefined){was.x0=d.x;d.x0=d.x;d.face0=d.face}step(d,s);if(was&&!d.play){d.x=d.nx}
-    if(!d.play&&!d.task&&!still&&!treat&&Brain.ready){d.next-=s;if(d.next<0){start(d,Brain.think(pick(d===R?["sniff","yawn","lie down","scratch","roll over","stretch"]:["sniff","sit","yawn","scratch","what","dig"]),.05))}}}
+    if(!d.play&&!d.task&&!still&&!held()&&Brain.ready){d.next-=s;if(d.next<0){start(d,Brain.think(pick(d===R?["sniff","yawn","lie down","scratch","roll over","stretch"]:["sniff","sit","yawn","scratch","what","dig"]),.05))}}}
   fx=fx.filter(f=>(f.t+=s)<f.life);fx.forEach(f=>{f.vy+=f.g*s;f.x+=f.vx*s;f.y+=f.vy*s});slob=slob.filter(q=>(q.t+=s)<5);paint()}requestAnimationFrame(frame)};
 requestAnimationFrame(frame);
 
 /* ---- tips and drawer ---- */
 {const h=$("#hold"),set=()=>{h.classList.toggle("is-on",still);h.lastElementChild.textContent=still?"Play motion":"Pause motion"};set();h.addEventListener("click",()=>{still=!still;set()})}
-for(const[d,s]of[[R,"#br"],[B,"#bw"]])$(s).addEventListener("click",()=>{if(!Brain.ready)return;hand.on=false;if(treat)give(d);else{hand.x=hand.y=-99;pet(d)}});
+for(const[d,s]of[[R,"#br"],[B,"#bw"]])$(s).addEventListener("click",()=>{if(!Brain.ready)return;hand.on=false;if(held())give(d);else{hand.x=hand.y=-99;pet(d)}});
 {const w=$(".tips"),b=$("#tipb"),tip=$("#tip");let pinned=false,timer;
 const place=()=>{tip.style.left="0px";const over=tip.getBoundingClientRect().right-(document.documentElement.clientWidth-16),s=Math.max(0,over);tip.style.left=-s+"px";tip.style.setProperty("--ax",14+s-(s?4:0)+"px")};
 const show=v=>{clearTimeout(timer);tip.hidden=!v;b.setAttribute("aria-expanded",v);if(v)place();else pinned=false};
@@ -293,14 +297,14 @@ const how=$(".how");how.addEventListener("toggle",()=>{if(how.open)setTimeout(()
 
 /* ---- hands and keys ---- */
 /* on a phone the page scrolls as usual over the dogs; only a finger that lands on a toy holds it still */
-stage.addEventListener("touchstart",e=>{const q=e.touches[0],r=stage.getBoundingClientRect(),x=(q.clientX-r.left)/S,y=(q.clientY-r.top)/S;if(e.touches.length===1&&prop&&!treat&&((prop.press&&prop.hit(x,y))||(prop.extra&&prop.extra.hit(x,y))))e.preventDefault()},{passive:false});
+stage.addEventListener("touchstart",e=>{const q=e.touches[0],r=stage.getBoundingClientRect(),x=(q.clientX-r.left)/S,y=(q.clientY-r.top)/S;if(e.touches.length===1&&prop&&((prop.press&&prop.hit(x,y))||(prop.extra&&prop.extra.hit(x,y))))e.preventDefault()},{passive:false});
 const at=e=>{const r=stage.getBoundingClientRect();return[(e.clientX-r.left)/S,(e.clientY-r.top)/S]};
 stage.addEventListener("pointermove",e=>{[hand.x,hand.y]=at(e);hand.on=e.pointerType==="mouse";if(prop&&prop.drag)prop.move()});
 for(const e of["pointerup","pointercancel"])stage.addEventListener(e,()=>{if(prop&&prop.drag)prop.lift()});
 thing.addEventListener("click",()=>{if(prop)prop.use()});
 spare.addEventListener("click",()=>{if(prop&&prop.extra){prop.extra.use(false);thing.focus()}});
 stage.addEventListener("pointerleave",()=>{hand.on=false});
-stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);if(prop&&!treat&&prop.extra&&prop.extra.hit(hand.x,hand.y)&&!(prop.trail&&prop.hit(hand.x,hand.y))){prop.extra.use(true);if(prop.drag)stage.setPointerCapture(e.pointerId);return}if(prop&&!treat&&prop.hit(hand.x,hand.y)){if(prop.press)prop.press();else prop.use();if(prop&&prop.drag)stage.setPointerCapture(e.pointerId);return}const d=dogs.find(d=>Math.abs(hand.x-d.px)<17&&hand.y>d.py-34&&hand.y<floor+4);if(d&&treat)give(d);else if(d&&Brain.ready)pet(d)});
+stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);if(treat&&prop&&!prop.drag&&Math.hypot(hand.x-park()[0],hand.y-park()[1])<11){clear();if(e.pointerType!=="mouse"){hand.x=W/2;hand.y=floor-34}return}if(prop&&prop.extra&&prop.extra.hit(hand.x,hand.y)&&!(prop.trail&&prop.hit(hand.x,hand.y))){prop.extra.use(true);if(prop.drag)stage.setPointerCapture(e.pointerId);return}if(prop&&prop.hit(hand.x,hand.y)){if(prop.press)prop.press();else prop.use();if(prop&&prop.drag)stage.setPointerCapture(e.pointerId);return}const d=dogs.find(d=>Math.abs(hand.x-d.px)<17&&hand.y>d.py-34&&hand.y<floor+4);if(d&&held())give(d);else if(d&&Brain.ready)pet(d)});
 $("#treat").addEventListener("click",()=>{setTreat(!treat);if(matchMedia("(hover:hover)").matches)say.focus({preventScroll:true})});
 say.addEventListener("input",()=>{lastTalk=t});
 $(".dogs form").addEventListener("submit",e=>{e.preventDefault();speak(say.value);say.value=""});
