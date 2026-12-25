@@ -10,6 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/syslab/syslab.css">
   <script src="../assets/js/gate.js"></script>
 </head>
 <body style="--accent: #f85c12">
@@ -82,7 +83,17 @@
       <!-- Media carousel: one .media__slide per item, one caption <span> per slide, in the same order -->
       <figure class="media media--carousel" data-media-carousel>
         <div class="media__frame">
-          <div class="media__track" tabindex="0" aria-label="Home page recordings — 2 items, scroll sideways">
+          <div class="media__track" tabindex="0" aria-label="Movement across the site, recordings — 4 items, scroll sideways">
+            <div class="media__slide">
+              <div class="video" data-video>
+                <video src="../assets/video/bnsf-intermodal.mp4" poster="../assets/img/bnsf-intermodal-poster.jpg" width="1600" height="1134" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: scrolling the Intermodal page past headline statistics, product tiles, a benefits list and an animated “Intermodal 101” diagram of a shipment’s journey"></video>
+              </div>
+            </div>
+            <div class="media__slide">
+              <div class="video" data-video>
+                <video src="../assets/video/bnsf-menu-overlay.mp4" poster="../assets/img/bnsf-menu-overlay-poster.jpg" width="1600" height="864" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: moving through the Ship menu overlay as a shimmer runs along the dividers between its columns"></video>
+              </div>
+            </div>
             <div class="media__slide">
               <div class="video" data-video>
                 <video src="../assets/video/bnsf-home-scroll.mp4" poster="../assets/img/bnsf-home-scroll-poster.jpg" width="1600" height="1174" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: scrolling down the BNSF.com home page as a “Ship it, easy” button joins the navigation"></video>
@@ -97,11 +108,13 @@
         </div>
         <figcaption>
           <span class="media__captions" aria-live="polite">
-            <span>Every page resolves into a low-friction next step, and a persistent “Ship It” button becomes part of the navigation as you scroll.</span>
+            <span>From a system of interactive tiles to motion-based “101” explainers of how rail shipping works, the design aimed to simplify and make rail shipping feel accessible and modern. The site launched in November 2026, and this is a capture from the live page at <a href="https://www.bnsf.com" target="_blank" rel="noopener">BNSF.com</a>.</span>
+            <span hidden>Small touches, such as a shimmer effect on menu section dividers, brought life to the experience.</span>
+            <span hidden>Every page resolves into a low-friction next step, and a persistent “Ship It” button becomes part of the navigation as you scroll.</span>
             <span hidden>On the Home page, an extra touch of a small moving train playfully positions the dotted line as a metaphor that “moves” the user through the site.</span>
           </span>
           <span class="media__nav">
-            <span class="media__count" aria-hidden="true">1 / 2</span>
+            <span class="media__count" aria-hidden="true">1 / 4</span>
             <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
             <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
           </span>
@@ -117,20 +130,20 @@
           <div class="media__track" tabindex="0" aria-label="Search and self-serve recordings — 2 items, scroll sideways">
             <div class="media__slide">
               <div class="video" data-video>
-                <video src="../assets/video/bnsf-type-to-filter.mp4" poster="../assets/img/bnsf-type-to-filter-poster.jpg" width="1600" height="1096" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: typing in the “Find your Facility” directory narrows the list letter by letter, then a facility expands to show its services"></video>
+                <video src="../assets/video/bnsf-search-flow.mp4" poster="../assets/img/bnsf-search-flow-poster.jpg" width="1600" height="930" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: opening “Ask BNSF anything”, asking how to ship 300k lbs of fertilizer in Texas, and reading an AI answer with sources and related questions"></video>
               </div>
             </div>
             <div class="media__slide">
               <div class="video" data-video>
-                <video src="../assets/video/bnsf-search-flow.mp4" poster="../assets/img/bnsf-search-flow-poster.jpg" width="1600" height="930" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: opening “Ask BNSF anything”, asking how to ship 300k lbs of fertilizer in Texas, and reading an AI answer with sources and related questions"></video>
+                <video src="../assets/video/bnsf-type-to-filter.mp4" poster="../assets/img/bnsf-type-to-filter-poster.jpg" width="1600" height="1096" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: typing in the “Find your Facility” directory narrows the list letter by letter, then a facility expands to show its services"></video>
               </div>
             </div>
           </div>
         </div>
         <figcaption>
           <span class="media__captions" aria-live="polite">
-            <span>A directory that answers as you type. Results narrow with every letter, matches are highlighted and the count updates live, so finding a facility takes no knowledge of how BNSF is organized. Details open in place.</span>
-            <span hidden>Search starts with a question, not a keyword. “Ask BNSF anything” offers common questions as a way in, then answers in plain language with numbered sources, related follow-ups and a route to a person, with full results one click away.</span>
+            <span>Search starts with a question, not a keyword. “Ask BNSF anything” offers common questions as a way in, then answers in plain language with numbered sources, related follow-ups and a route to a person, with full results one click away.</span>
+            <span hidden>A directory that answers as you type. Results narrow with every letter, matches are highlighted and the count updates live, so finding a facility takes no knowledge of how BNSF is organized. Details open in place.</span>
           </span>
           <span class="media__nav">
             <span class="media__count" aria-hidden="true">1 / 2</span>
@@ -145,32 +158,11 @@
         <dl class="stats"><div><dt>60+</dt><dd>reusable components across the site</dd></div><div><dt>11</dt><dd>months from proof of concept to MVP launch</dd></div></dl>
       </section>
 
-      <figure class="media media--carousel" data-media-carousel>
+      <figure class="media">
         <div class="media__frame">
-          <div class="media__track" tabindex="0" aria-label="Component system recordings — 2 items, scroll sideways">
-            <div class="media__slide">
-              <div class="video" data-video>
-                <video src="../assets/video/bnsf-intermodal.mp4" poster="../assets/img/bnsf-intermodal-poster.jpg" width="1600" height="1134" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: scrolling the Intermodal page past headline statistics, product tiles, a benefits list and an animated “Intermodal 101” diagram of a shipment’s journey"></video>
-              </div>
-            </div>
-            <div class="media__slide">
-              <div class="video" data-video>
-                <video src="../assets/video/bnsf-menu-overlay.mp4" poster="../assets/img/bnsf-menu-overlay-poster.jpg" width="1600" height="864" autoplay muted loop playsinline controls preload="metadata" aria-label="Screen recording: moving through the Ship menu overlay as a shimmer runs along the dividers between its columns"></video>
-              </div>
-            </div>
-          </div>
+          <div class="syslab" data-syslab data-base="../assets/syslab/" role="group" aria-label="BNSF design system, interactive"></div>
         </div>
-        <figcaption>
-          <span class="media__captions" aria-live="polite">
-            <span>From a system of interactive tiles to motion-based “101” explainers of how rail shipping works, the design aimed to simplify and make rail shipping feel accessible and modern.</span>
-            <span hidden>Small touches, such as a shimmer effect on menu section dividers, brought life to the experience.</span>
-          </span>
-          <span class="media__nav">
-            <span class="media__count" aria-hidden="true">1 / 2</span>
-            <button class="media__prev" type="button" aria-label="Previous item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
-            <button class="media__next" type="button" aria-label="Next item"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button>
-          </span>
-        </figcaption>
+        <figcaption>One component, built from the tokens up. Pick a color or a layout early on, and it carries through to the finished page.</figcaption>
       </figure>
     </div>
 
@@ -224,6 +216,7 @@
   <footer class="site-footer">© Sarah Spitler, 2026</footer>
 
   <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/syslab/syslab.js" defer></script>
 <!-- Default Statcounter code for portfolio
 http://sarahspitler.com -->
 <script type="text/javascript">

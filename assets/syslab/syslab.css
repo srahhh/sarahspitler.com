@@ -1,0 +1,225 @@
+/* BNSF design system piece (work/bnsf.html). Every rule sits under .syslab, so nothing here reaches the rest of the site. */
+/* Roboto 400 and 700 are in style.css. It only shows if the pictures of words (type/) can't load. */
+@font-face { font-family: "Roboto"; font-weight: 300; font-style: normal; font-display: swap; src: url("../fonts/roboto-latin-300-normal.woff2") format("woff2"); }
+
+.syslab img { max-width: none; border-radius: 0; }
+
+/* ---------- The lab ---------- */
+.syslab { container-type: inline-size; --rule: #c9c9c9; color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+.syslab :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Steps: five stops on a dotted line. The dotted line is BNSF's own motif, a stand-in for track. */
+.syslab .ds-track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); padding-top: 34px; }
+.syslab .ds-track::before { content: ""; position: absolute; left: 0; right: 0; top: 33px; height: 2px;
+  background: linear-gradient(90deg, #f85d13, #f78913 45%, #82b8c9 80%); -webkit-mask: repeating-linear-gradient(90deg, #000 0 4px, #0000 4px 8px); mask: repeating-linear-gradient(90deg, #000 0 4px, #0000 4px 8px); }
+.syslab .ds-loco { position: absolute; left: 0; top: 15px; width: 88px; height: auto; pointer-events: none; transition: left .7s cubic-bezier(.3, .1, .2, 1); }
+.syslab .ds-step { min-height: 44px; padding: 12px 8px 6px 0; text-align: left; font-size: 16px; line-height: 22px; color: var(--caption); }
+.syslab .ds-step:hover { color: var(--ink); }
+.syslab .ds-step[aria-selected="true"] { color: var(--ink); font-weight: 500; }
+.syslab .ds-head { margin: 20px 0 24px; }
+.syslab .ds-head h2 { margin: 0; font-weight: 300; font-size: 28px; line-height: 34px; text-wrap: balance; }
+.syslab .ds-head p { margin: 6px 0 0; max-width: 68ch; color: var(--caption); text-wrap: pretty; }
+
+.syslab .ds-body { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 36px; align-items: start; }
+.syslab .ds-group + .ds-group { margin-top: 20px; }
+.syslab .ds-label { margin: 0 0 8px; font-size: 13px; line-height: 18px; color: var(--caption); }
+.syslab .ds-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.syslab .ds-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; gap: 7px; min-height: 32px; padding: 5px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); font-size: 13px; line-height: 18px; transition: background-color .2s, border-color .2s, color .2s; }
+.syslab .ds-chip:hover { border-color: var(--ink); }
+.syslab .ds-chip.is-on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.syslab .ds-chip[aria-disabled="true"] { color: #6b6b6b; border-style: dashed; background: none; cursor: help; }
+.syslab .ds-dot { width: 14px; height: 14px; margin-left: -3px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25), 0 0 0 2px #fff; flex: none; }
+.syslab .ds-why { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--caption); }
+.syslab .ds-stage { min-width: 0; }
+.syslab .ds-foot { margin: 14px 0 0; max-width: 72ch; font-size: 14px; line-height: 21px; color: var(--caption); }
+.syslab .ds-foot b { font-weight: 500; color: var(--ink); }
+.syslab .ds-edge { box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+
+/* ---------- BNSF pieces. Every color below is a token set by syslab.js ---------- */
+.syslab .bn { --lava: #f85d13; background: var(--bg); color: var(--text); font-family: "Roboto", "Helvetica Neue", Arial, sans-serif; }
+.syslab .bn h3, .syslab .bn h4, .syslab .bn p { margin: 0; }
+.syslab .bn .eyebrow { font-size: 16px; line-height: 19px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
+.syslab .bn .h2 { font-weight: 300; font-size: 70px; line-height: 84px; color: var(--head); text-wrap: balance; }
+.syslab .bn .h4 { font-weight: 300; font-size: 40px; line-height: 48px; color: var(--c, var(--text)); }
+.syslab .bn .h5 { font-weight: 700; font-size: 24px; line-height: 29px; color: var(--c, var(--text)); }
+.syslab .bn .h5m { font-weight: 400; font-size: 24px; line-height: 34px; letter-spacing: -.017em; color: var(--c, var(--text)); }
+.syslab .bn .h6 { font-size: 22px; line-height: 31px; letter-spacing: -.025em; }
+.syslab .bn .lg { font-size: 20px; line-height: 24px; letter-spacing: -.02em; max-width: 1000px; }
+.syslab .bn .body { font-size: 16px; line-height: 24px; }
+.syslab .bn .light { font-weight: 300; font-size: 16px; line-height: 20px; letter-spacing: -.04em; }
+.syslab .bn .link { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-size: 16px; line-height: 19px; letter-spacing: -.025em; color: var(--text); }
+.syslab .bn .link.caps { gap: 8px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.syslab .bn .link svg { width: 11px; height: 9px; color: var(--arrow); transition: transform .2s; }
+.syslab .bn :is(.link:hover, :is(.crd, .row):hover .link) svg { transform: translateX(4px); }
+.syslab .bn .btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; transition: background-color .2s, border-color .2s; }
+.syslab .bn .btn--1 { height: 52px; padding: 0 22px; font-weight: 700; font-size: 20px; letter-spacing: -.02em; color: #fff; background: var(--btn); }
+.syslab .bn .btn--1:hover { background: var(--btnh); }
+/* Hover underline, drawn left to right. syslab.js places it (--rt, --rh) and leaves gaps around descenders (--rg). Buttons: 1px. Links: the color and thickness of their arrow. */
+.syslab .bn :is(.link, .btn) .ut::before { content: ""; position: absolute; left: 0; top: var(--rt, 100%); width: 100%; height: var(--rh, 1px); background: var(--rule); -webkit-mask-image: var(--rg, none); mask-image: var(--rg, none); clip-path: inset(-1px 100% -1px 0); transition: clip-path .28s cubic-bezier(.3, 0, .15, 1); }
+.syslab .bn .link { --rule: var(--arrow); }
+.syslab .bn :is(.crd, .row):has(.link) { cursor: pointer; } /* the whole card acts as its link */
+.syslab .bn .btn--1 { --rule: #f85d13; }
+.syslab .bn .btn--2 { --rule: var(--text); }
+.syslab .bn :is(:is(.link, .btn):hover, :is(.crd, .row):hover .link) .ut::before { clip-path: inset(-1px 0); }
+.syslab .bn :is(:is(.link, .btn):hover, :is(.crd, .row):hover .link):not(:has(.ut)) { text-decoration: underline 1px var(--rule); text-underline-offset: 3px; }
+.syslab .bn .btn--2 { height: 36px; padding: 0 16px; font-size: 16px; letter-spacing: -.025em; color: var(--text); border: 1px solid var(--btnl); }
+.syslab .bn .btn--2:hover { border-color: var(--btn2h); }
+.syslab .bn :is(.link, .btn):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 7px var(--focus); border-radius: 999px; }
+.syslab .bn .tag { padding: 5px 10px; border-radius: 4px; background: #d5d4d4; color: #2b2926; font-size: 12px; line-height: 19px; letter-spacing: .1em; text-transform: uppercase; }
+.syslab .bn .time { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; line-height: 18px; color: var(--text2); }
+.syslab .bn .time svg { width: 22px; height: 22px; opacity: .75; }
+
+/* Univers: each word is a picture used as a mask, so it takes the text color. The real words stay in the page for screen readers. */
+.syslab .ut { position: relative; }
+.syslab .ut .ur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.syslab .ut .u { display: inline-block; height: 1.25em; margin: -.2em -.12em -.15em; vertical-align: -.15em; background: currentColor; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; }
+/* Univers sits higher in its line than Roboto; labels and buttons are centered on cap height instead */
+.syslab :is(.h2, .h4, .h5, .h6, .body, .light, .say) .uv { position: relative; top: -.09em; }
+.syslab .say.tagw .uv { top: 0; }
+@media (forced-colors: active) { .syslab .ut .u { forced-color-adjust: none; background: CanvasText; } }
+
+/* Dotted line */
+.syslab .ln { --o: 0px; --p: 8px; position: absolute; pointer-events: none; z-index: 1; }
+.syslab .ln.t, .syslab .ln.b { left: 0; right: 0; height: var(--ln, 2px); background: linear-gradient(90deg, var(--g)); -webkit-mask: repeating-linear-gradient(90deg, #000 var(--o) calc(var(--o) + var(--p) * .25), #0000 0 calc(var(--o) + var(--p) * .75), #000 0 calc(var(--o) + var(--p))); mask: repeating-linear-gradient(90deg, #000 var(--o) calc(var(--o) + var(--p) * .25), #0000 0 calc(var(--o) + var(--p) * .75), #000 0 calc(var(--o) + var(--p))); }
+.syslab .ln.l, .syslab .ln.r { top: 0; bottom: 0; width: var(--ln, 2px); background: linear-gradient(var(--g)); -webkit-mask: repeating-linear-gradient(#000 var(--o) calc(var(--o) + var(--p) * .25), #0000 0 calc(var(--o) + var(--p) * .75), #000 0 calc(var(--o) + var(--p))); mask: repeating-linear-gradient(#000 var(--o) calc(var(--o) + var(--p) * .25), #0000 0 calc(var(--o) + var(--p) * .75), #000 0 calc(var(--o) + var(--p))); }
+.syslab .ln.in { width: var(--ln-in, 1px); } /* between cards */
+.syslab .ln.t { top: 0; } .syslab .ln.b { bottom: 0; } .syslab .ln.l { left: 0; } .syslab .ln.r { right: 0; }
+
+/* Component at its two design widths: 1440 and 390 */
+.syslab .blk { position: relative; width: 1440px; padding: 0 84px; }
+.syslab .blk-head { position: relative; padding: 100px 40px 72px; display: grid; gap: 20px; }
+/* eyebrow and intro are trimmed to cap height in the design */
+.syslab .blk-head .eyebrow { margin: -4px 0 -3px; }
+.syslab .blk-head .lg { margin: -5px 0; }
+.syslab .blk-cards { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.syslab .blk-gap { position: relative; height: 100px; }
+.syslab .crd { position: relative; display: flex; flex-direction: column; }
+.syslab .crd-img { display: block; width: 100%; height: 325px; object-fit: cover; }
+.syslab .crd-txt { position: relative; flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 50px 24px; }
+.syslab .crd--tag .crd-txt { gap: 24px; }
+.syslab .crd--tag .crd-meta { margin-top: auto; }
+.syslab .crd-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.syslab .crd--tag .link { margin-top: -4px; }
+.syslab .blk--1 .crd-txt { padding-inline: 230px; align-items: center; text-align: center; }
+.syslab .blk--1 .crd-txt .link { align-self: center; }
+.syslab .blk--1 .crd--tag .crd-txt { padding-inline: 84px; align-items: flex-start; text-align: left; }
+.syslab .blk--1 .crd--tag .link { align-self: flex-start; }
+.syslab .row { position: relative; display: grid; grid-template-columns: 306px minmax(0, 1fr); min-height: 306px; }
+.syslab .row-img { width: 306px; height: 100%; object-fit: cover; }
+.syslab .row-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; color: var(--tileink); background: var(--tile); }
+.syslab .row:nth-child(even) .row-tile { background: var(--tile2); }
+.syslab .row-tile svg { width: 122px; height: 122px; }
+.syslab .row-tile span { font-weight: 700; font-size: 24px; line-height: 29px; letter-spacing: .05em; }
+.syslab .row-txt { padding: 36px 40px; align-self: center; display: flex; flex-direction: column; gap: 8px; }
+.syslab .row-txt .eyebrow { margin-bottom: 12px; }
+.syslab .row-txt .link { margin-top: 16px; }
+.syslab .addon-line { position: relative; height: 100px; }
+.syslab .addon-line img { position: absolute; left: 40px; bottom: 1px; width: 200px; }
+.syslab .addon { position: relative; padding: 24px 40px 0 72px; min-height: 92px; }
+.syslab .addon p { font-weight: 300; font-size: 24px; line-height: 38px; margin-bottom: 8px; }
+
+.syslab .blk--m { width: 390px; padding: 0 24px; }
+.syslab .blk--m .blk-head { padding: 72px 24px 40px; gap: 12px; }
+.syslab .blk--m .h2 { font-size: 40px; line-height: 48px; }
+.syslab .blk--m .lg { font-size: 16px; line-height: 24px; letter-spacing: 0; margin: 0; }
+.syslab .blk--m .blk-head .eyebrow, .syslab .blk--m .row .eyebrow { font-size: 12px; }
+.syslab .blk--m .blk-cards { grid-template-columns: minmax(0, 1fr); }
+.syslab .blk--m .crd .crd-txt { padding: 50px 24px; align-items: flex-start; text-align: left; }
+/* tagged article without a heading: tighter, from the system. 30 above and below, 36 to the tag, 20 to the link */
+.syslab .bn .crd.crd--bare .crd-txt { padding-block: 30px; gap: 20px; }
+.syslab .bn .crd--bare .light { margin-bottom: 16px; }
+.syslab .bn .crd--bare .link { margin-top: 0; line-height: 18px; }
+.syslab .blk--m .crd .link { align-self: flex-start; }
+.syslab .blk--m .row { grid-template-columns: 148px minmax(0, 1fr); min-height: 0; }
+.syslab .blk--m .row-img, .syslab .blk--m .row-tile { width: 148px; height: 148px; }
+.syslab .blk--m .row-tile { gap: 10px; } .syslab .blk--m .row-tile svg { width: 64px; height: 64px; } .syslab .blk--m .row-tile span { font-size: 14px; line-height: 17px; }
+.syslab .blk--m .row-txt { display: contents; }
+.syslab .blk--m .row-top { align-self: center; padding: 0 12px 0 16px; }
+.syslab .blk--m .row-top .h4 { font-size: 22px; line-height: 27px; }
+.syslab .blk--m .row-rest { grid-column: 1 / -1; padding: 24px 24px 36px; }
+.syslab .blk--m .addon-line img { left: 24px; }
+.syslab .blk--m .addon { padding: 20px 24px 0; } .syslab .blk--m .addon p { font-size: 22px; line-height: 28px; }
+.syslab .row-top, .syslab .row-rest { display: flex; flex-direction: column; align-items: flex-start; }
+
+/* ---------- Steps ---------- */
+.syslab .ds-fit { overflow: hidden; }
+.syslab .ds-fit > * { transform-origin: 0 0; }
+.syslab .ds-scroll { overflow-y: auto; overscroll-behavior-y: auto; max-height: min(720px, 78vh); scrollbar-width: thin; }
+.syslab .ds-scroll.is-m { width: 390px; max-width: 100%; margin: 0 auto; }
+.syslab .pic { position: relative; font-family: "Roboto", "Helvetica Neue", Arial, sans-serif; color: #2b2926; }
+.syslab .pic > img { display: block; width: 100%; height: 100%; }
+.syslab .say { position: absolute; }
+.syslab .say p { margin: 0; }
+.syslab .say.q { font-size: 24px; line-height: 33.6px; } .syslab .say.q p + p { margin-top: 33px; }
+.syslab .say.by { font-size: 16px; line-height: 20px; } .syslab .say.by small { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.syslab .say.nh { font-weight: 300; font-size: 50px; line-height: 60px; color: #0069aa; }
+.syslab .say.nb { font-size: 16px; line-height: 24px; } .syslab .say.nb.sm { font-size: 14px; line-height: 19px; }
+.syslab .say.nt { font-size: 24px; line-height: 29px; color: #6b6967; } .syslab .say.nt.on { font-weight: 700; color: #2b2926; }
+.syslab .say.tagw { font-size: 12px; line-height: 29px; letter-spacing: .1em; text-align: center; text-transform: uppercase; color: #fff; }
+
+.syslab .tk { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+.syslab .tk-say { padding: 40px 36px; display: flex; flex-direction: column; gap: 14px; }
+.syslab .tk-say .h2 { font-size: 44px; line-height: 50px; }
+.syslab .tk-list { list-style: none; margin: 0; padding: 8px 0 8px 28px; font-family: var(--font-sans); }
+.syslab .tk-list li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid #e3e3e3; }
+.syslab .tk-list li:last-child { border: 0; }
+.syslab .tk-sw { grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.syslab .tk-name { font-size: 15px; line-height: 20px; }
+.syslab .tk-from { grid-column: 2; font-size: 13px; line-height: 18px; color: var(--caption); }
+.syslab .tk-ratio { text-align: right; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.syslab .tk-pass { grid-column: 3; text-align: right; font-size: 13px; line-height: 18px; color: var(--caption); }
+.syslab .tk-rule { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 3fr)); gap: 24px; align-items: center; }
+.syslab .tk-rule p { margin: 0; font-size: 15px; line-height: 22px; color: var(--caption); }
+.syslab .tk-rule b { display: block; font-weight: 500; color: var(--ink); }
+.syslab .tk-rule figure { margin: 0; }
+.syslab .tk-rule figcaption { display: block; font-style: normal; margin-top: 8px; font-size: 13px; line-height: 18px; color: var(--caption); }
+.syslab .tk-demo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 22px 18px; background: #2b2926; }
+.syslab .tk-demo i { height: 64px; background: var(--k); } .syslab .tk-demo i:nth-child(2) { filter: brightness(.92); }
+
+.syslab .at { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px 32px; padding: 40px 36px 44px; }
+.syslab .at-item { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.syslab .at-item .h2 { font-size: 52px; line-height: 60px; }
+.syslab .at-show { min-height: 60px; width: 100%; display: flex; align-items: center; }
+.syslab .at-set { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 16px; }
+.syslab .at-cap { font: 13px/18px var(--font-sans); color: var(--text); opacity: .86; }
+.syslab .at-show .link { align-self: center; }
+.syslab .at-item:has([data-wide]) { grid-column: 1 / -1; }
+.syslab .at-line { position: relative; width: 100%; height: 40px; }
+.syslab .at-line .ln.b { bottom: 0; } .syslab .at-line .ln.l { left: 0; }
+
+.syslab .cd { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 28px; align-items: start; }
+.syslab .cd-mat { display: flex; justify-content: center; padding: 48px 24px; }
+.syslab .cd-one { position: relative; width: 424px; max-width: 100%; }
+.syslab .cd-one.is-row { width: 100%; }
+.syslab .cd-fit { width: 100%; overflow: visible; }
+.syslab .cd--row { grid-template-columns: minmax(0, 1fr); }
+.syslab .cd--row .cd-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0 20px; }
+.syslab .cd-list { list-style: none; margin: 0; padding: 0; }
+.syslab .cd-list button { display: block; width: 100%; min-height: 40px; padding: 8px 0; text-align: left; font-size: 15px; line-height: 20px; border-bottom: 1px solid #e3e3e3; }
+.syslab .cd-list button:hover, .syslab .cd-list button.is-on { border-color: var(--ink); }
+.syslab .cd-list small { display: block; font-size: 13px; line-height: 18px; color: var(--caption); }
+.syslab .is-hl { outline: 3px solid #ff62b1 !important; outline-offset: 5px; }
+.syslab .sp { position: absolute; z-index: 2; background: rgba(255, 98, 177, .34); pointer-events: none; overflow: visible; }
+.syslab .sp b { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); padding: 1px 6px; border-radius: 3px; background: #a3125f; color: #fff; font: 500 calc(12px / var(--k, 1))/1.33 var(--font-sans); white-space: nowrap; }
+.syslab .sp b.v { right: auto; left: 50%; writing-mode: vertical-rl; transform: translate(-50%, -50%); padding: 6px 1px; }
+
+
+@container (max-width: 980px) { .syslab .cd { grid-template-columns: minmax(0, 1fr); } .syslab .cd-list { columns: 2; column-gap: 24px; } .syslab .cd-list li { break-inside: avoid; } }
+@container (max-width: 820px) {
+  .syslab .ds-body { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .syslab .ds-stage { order: -1; }
+  .syslab .ds-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px 24px; }
+  .syslab .ds-group + .ds-group { margin-top: 0; }
+  .syslab .ds-chip { min-width: 40px; min-height: 40px; }
+}
+@container (max-width: 640px) {
+  .syslab .ds-track { grid-template-columns: 1fr .9fr .8fr 1.35fr 60px; } .syslab .ds-step { font-size: 14px; padding-right: 2px; } .syslab .ds-loco { width: 60px; top: 20px; }
+  .syslab .ds-head h2 { font-size: 25px; line-height: 31px; }
+  .syslab .tk { grid-template-columns: minmax(0, 1fr); } .syslab .tk-say { padding: 32px 24px; } .syslab .tk-list { padding: 12px 0 0; }
+  .syslab .tk-rule { grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; } .syslab .tk-rule p { grid-column: 1 / -1; }
+  .syslab .at { padding: 32px 24px; gap: 28px; } .syslab .at-item { gap: 8px; } .syslab .at-show { min-height: 0; } .syslab .cd-mat { padding: 28px 16px; }
+  /* phones: room each side to swipe past, and never the full height of the screen */
+  .syslab .ds-scroll, .syslab .ds-scroll.is-m { width: auto; margin-inline: 32px; max-height: 70vh; max-height: 70svh; }
+  .syslab .ds-scroll.is-m { width: min(390px, 100% - 64px); margin-inline: auto; } /* never larger than a real phone */
+}
+@media (prefers-reduced-motion: reduce) { .syslab *, .syslab *::before { transition: none !important; animation: none !important; } }
