@@ -62,11 +62,12 @@ function drawDog(name, p, ph) {
   if ((p.nap || 0) > .5) return asleep(name, p, ph);
   const rolled = p.roll > .5, air = p.y > .06 || rolled || (p.rot % 1 > .08 && p.rot % 1 < .92);
   const sit = rolled ? 0 : p.sit * (1 - p.lie), lie = rolled ? 0 : p.lie, cr = rolled ? 0 : p.crouch, pt = rolled ? 0 : p.pitch, LEG = 9, sq = air ? 0 : p.squat || 0, cock = air ? 0 : p.cock || 0;
+  const long = air ? 0 : p.long || 0, trail = air ? 0 : p.trail || 0;   /* a big stretch: a longer body, then the back legs left behind */
   const jig = R0(Math.sin(ph.body) * p.body * 1.2), br = Math.sin(ph.breath) > .3 ? 1 : 0;
   let rear = Math.max(cr * 5, sit * 8, lie * 8) + Math.max(0, pt) * 2, front = Math.max(cr * 4, lie * 8) - sit * 2 - Math.max(0, pt) * 11 + Math.max(0, -pt) * 7;
-  rear = Math.min(rear + sq * 5, 8); front = Math.min(front, 8);
-  const squeeze = Math.max(sit * 4, Math.max(0, pt) * 7), xr = -11 + squeeze * .7 + sq * 3 + jig, xf = 10 - squeeze * .3 + jig, top = -LEG - 9;
-  const yr = (u) => mix(rear, front, u) + top;
+  rear = Math.min(rear + sq * 5 + trail * 3, 8); front = Math.min(front, 8);
+  const squeeze = Math.max(sit * 4, Math.max(0, pt) * 7), xr = -11 + squeeze * .7 + sq * 3 + jig - long * 6, xf = 10 - squeeze * .3 + jig + long * 3, top = -LEG - 9;
+  const yr = (u) => mix(rear, front, u) + top + Math.sin(u * Math.PI) * long * 2;
   /* tail */
   const tan = name === "welby", SHIN = tan ? "B" : "C", SHIN_FAR = tan ? "F" : "H";   /* Welby is tan all over but his chest and muzzle */
   const wag = Math.sin(ph.tail) * p.tail * (1 - (p.hush || 0)), tl = tan ? 9 : 11, up = mix(.15, 1.05, cl(p.tail * .9)) - (p.ears < -.5 && !p.hush ? .5 : 0);
@@ -83,10 +84,10 @@ function drawDog(name, p, ph) {
     if (sit > .5) { if (!far) { for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) if ((x - 4.5) ** 2 / 23 + (y - 5) ** 2 / 27 < 1) set(xr - 1 + x, -10 + y, y > 7 ? SHIN : "B"); line(xr + 4, -1, xr + 10, -1, SHIN, 2); set(xr + 11, 0, SHIN); } }
     else if (sq > .3) { const c = far ? SHIN_FAR : SHIN, hx = xr + 1 + dx, kx = xr + 6 + dx; line(hx, ra - 1, kx, mix(ra, -4, .6), far ? "F" : "B", far ? 3 : 4); line(kx, -4, kx - 3, -1, c, 2); for (let i = -4; i < (far ? 1 : 2); i++) set(kx + i, 0, c); }   /* squatting: knees forward, feet tucked under */
     else if (!far && cock > .3) { const kx = mix(xr + 1, xr - 3, cock), ky = mix(ra + 4, ra - 2, cock), fx = mix(xr + 1, xr - 8, cock), fy = mix(0, ra + 1, cock); line(xr + 4, ra, kx, ky, "B", 4, 3); line(kx, ky, fx, fy, SHIN, 2); set(fx - 1, fy + 1, SHIN); set(fx - 1, fy, SHIN); }   /* a lifted back leg */
-    else leg(xr + 2 + dx, ra, xr + 1 + dx + sw(o + 1.6) + Math.max(0, pt) * 3, -lift(o + 1.6), far, true);
+    else leg(xr + 2 + dx, ra, xr + 1 + dx + sw(o + 1.6) + Math.max(0, pt) * 3 - trail * (far ? 8 : 12), -lift(o + 1.6), far, true);
     if (!far && p.paw > .12) { const w = Math.sin(ph.paw) * p.pawOsc * 3.5, a = cl(p.paw); leg(xf - 3, fa, xf + 3 + a * 4, mix(0, fa - 4, a) - w, far); }
     else if (pt > .45) leg(xf - 3 - dx, fa, xf + 3 - dx, fa + 6 + Math.sin(ph.paw + o) * p.pawOsc * 2, far);
-    else leg(xf - 3 - dx, fa, xf - 3 - dx + (sit > .5 ? 1 : 0) + sw(o) + Math.max(0, -pt) * 6, -lift(o), far);
+    else leg(xf - 3 - dx, fa, xf - 3 - dx + (sit > .5 ? 1 : 0) + sw(o) + Math.max(0, -pt) * (6 + long * 5) + trail * 2, -lift(o), far);
   };
   legs(true);
   /* body */

@@ -3,7 +3,7 @@ const HERE=document.currentScript.src;
 {
 const $=s=>document.querySelector(s),stage=$(".stage"),cv=$("#c"),cx=cv.getContext("2d"),say=$("#say"),echo=$("#echo");let still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const rnd=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.floor(Math.random()*a.length)];
-const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0,ride:0,bx:0,by:0,flip:0,dip:0,nap:0};
+const REST={y:0,x:0,crouch:0,pitch:0,sit:0,lie:0,rot:0,spin:0,roll:0,head:0,tilt:0,paw:0,ears:.1,mouth:0,eyes:0,look:0,squat:0,cock:0,hush:0,ride:0,bx:0,by:0,flip:0,dip:0,nap:0,long:0,trail:0};
 const SPR={bone:["WW...WW","WWWWWWW","WWWWWWW","WW...WW"],heart:[".R.R.","RRRRR","RRRRR",".RRR.","..R.."],zzz:["KKK","..K",".K.","K..","KKK"],note:["..KK","..K.","..K.","KKK.","KKK."],bang:["O","O","O",".","O"],q:["OOO","..O",".OO","...",".O."],drop:[".L.",".L.","LLL","LLL"],star:["..Y..",".YYY.","YYYYY",".YYY.","..Y.."],crumb:["T"]};
 const TREAT=["TT.....TT","TTTTTTTTT",".TTTDTTT.","TTTTTTTTT","TT.....TT"],HAND=["...KK....","..KWWK...","..KWWKKK.","..KWWKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."],OUCH=["...KK....","..KRRK...","..KRRKKK.","..KBBKWWKK","KKKWWWWWWK","KWKWWWWWWK","KWWWWWWWWK",".KWWWWWWK.","..KWWWWWK.","...KKKKK.."];
 const COL={R:"#fd0849",K:"#1a1a1a",O:"#f85c12",L:"#5b9bd8",Y:"#f5b400",W:"#fff",T:"#c98440",D:"#8f5520",B:"#f3c9a0",P:"#ff8fb1"};
@@ -304,10 +304,19 @@ const POTTY=/\b(pee(s|d|ing)?|wee|piddle|tinkle|potty|poo|poops?|pooped|pooping)
 const potty=(d,lift)=>{const k=lift?"cock":"squat",go=o=>({[k]:1,hush:1,...o});
   start(d,{g:G({tail:.6,wag:0,hold:.3}),keys:[{dt:.45,hush:1,head:-.9,ears:.3},{dt:.3,hush:1,head:-.9,ears:.3},{dt:.4,...go({ears:-.1})},{dt:.7,...go({ears:-.1})},{dt:.15,...go({look:1,ears:-.4})},{dt:1.3,...go({look:1,ears:-.4})},{dt:.15,...go({look:1,eyes:1,ears:-.4})},{dt:.5,...go({look:1,eyes:1,ears:-.4})},{dt:.35,look:1,ears:.3},{dt:.5,look:1,mouth:.5,ears:.5}]});
   cap(d,d===R?pick(["Didn’t need a treat for that.","Some privacy, please.","Finally, a good idea."]):lift?pick(["That’s his spot now.","Marked it. It’s his.","Aim: questionable."]):pick(["Holding eye contact the whole time.","Some privacy, please.","You asked."]),lift?"lifts his leg":"squats")};
+/* "big stretch", "biiiig stretch", "BIG STREEETCH!": front half, back half, shake. The more letters, the longer it goes. On a phone they back up first, to have room. */
+const squash=s=>s.replace(/([a-z])\1+/g,"$1"),STRETCH=/\b(big(er|est)?|huge|giant|long(er|est)?|mega|masive|enormous|super|good)\W*(\w+\W+)?stret?ch(es|y|ies|ing)?\b|\bstret?ch(es|ing)?\W+(real(y)? |so |super |extra )?(big|long|far)\b/;
+const bigStretch=raw=>{const low=raw.toLowerCase(),q=squash(low);if(!STRETCH.test(q)&&!(/\bstret?ch\b/.test(q)&&/([a-z])\1\1/.test(low)))return 0;
+  return 1+Math.min(10,low.length-q.length+(/\b[A-Z]{3,}\b/.test(raw)?2:0)+(raw.match(/!/g)||[]).length)};
+const stretch=(d,n)=>{const k=n/11,L=.75+k*.75,g=G({tail:.35,wag:.2,hold:.4}),far=W<130?-.5:0,low={x:far,pitch:-1,long:L,ears:-.5},back={x:far*.45,trail:1,long:L*.8,head:.9,ears:-.6,eyes:1,pitch:.12};
+  start(d,{g,keys:[{dt:.3,look:1,ears:.6,x:far*.5},{dt:.9+k*.4,...low,eyes:.6},{dt:.35,...low,eyes:1,mouth:1,head:.8},{dt:.9+k*2.6,...low,long:L*1.12,eyes:1,mouth:1,head:1},{dt:.35,...low,eyes:1,head:.3},
+    {dt:.7,...back},{dt:.7+k*1.6,...back,long:L},{dt:.35,ears:.2,at(){g.body=1;g.shake=.8}},{dt:.65,look:1,eyes:1,ears:.3,at(){g.body=g.shake=0;g.tail=g.wag=.9}},{dt:.5,look:1,mouth:.6,ears:.6}]});
+  cap(d,d===R?pick(["Didn’t need a treat for that one.","She was going to anyway.","Worst husky. Best stretch."]):pick(["Longer than he looks.","Felt that one in his tail.","That was overdue."]),`does a ${n>6?"very, very ":n>2?"very ":""}long stretch, front legs and then back legs, and shakes it off`)};
 const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words(s);const low=s.toLowerCase(),r=/\brosie\b/.test(low),w=/\bwelb(y|ie)\b/.test(low),all=r===w,cmd=s.replace(/\b(rosie|welby|welbie)\b/gi," ").replace(/^[\s,]+|[\s,]+$/g,"")||"come here";
   clear();lesson++;const own=(cmd.toLowerCase().match(/[a-z]+/g)||[]).some(q=>Brain.taught.has(q));   /* a word you taught them beats everything else */
   if(!own&&ZOOM.test(low)){zoomies(all?null:r?R:B);return}
   if(!own&&SKATE.test(low)){if(all||w)setTimeout(()=>kickflip(B),140);else cap(B,"Watching. Taking notes.");if(all||r)setTimeout(()=>kickflip(R),all?520:140);else cap(R,"Watching. Unimpressed.");return}
+  const long=!own&&bigStretch(cmd);if(long){if(all||w)setTimeout(()=>stretch(B,long),140);else cap(B,"Watching. Getting ideas.");if(all||r)setTimeout(()=>stretch(R,long),all?480:140);else cap(R,"Watching. Yawning.");return}
   if(!own&&POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
   const item=!own&&thingFor(cmd.toLowerCase());if(item){item(all?null:r?R:B);return}
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),off=!own&&leaves(sc.g)>.5,risk=told<2||own?0:off?.05:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
