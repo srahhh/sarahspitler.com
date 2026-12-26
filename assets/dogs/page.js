@@ -16,15 +16,19 @@ const R=dog("rosie",.29,1),B=dog("welby",.71,-1),dogs=[R,B];
 /* captions; the same news goes to screen readers, along with what the dog did */
 const news=new Map(),cap=(d,s,did)=>{const n=d===R?"Rosie":"Welby";(d===R?$("#cr"):$("#cw")).textContent=s;news.set(d,did?`${n} ${did}. ${s}`:`${n}: ${s}`);clearTimeout(cap.t);cap.t=setTimeout(()=>{const v=[...news.values()].join(" ");news.clear();$("#said").textContent="";setTimeout(()=>$("#said").textContent=v,60)},650)};
 /* a motion score, in words */
-const describe=(d,{keys,g})=>{const his=d===R?"her":"his",o=[],add=s=>{if(!o.includes(s))o.push(s)},top=Math.max(...keys.map(q=>q.y||0)),turn=Math.max(...keys.map(q=>Math.abs(q.spin||0))),flip=Math.max(...keys.map(q=>Math.abs(q.rot||0)));
-  for(const q of keys){if(flip>.6&&Math.abs(q.rot||0)>.25)add("does a flip");else if((q.y||0)>.22&&flip<=.6)add(top>1?"jumps high":"jumps");if(turn>.6&&Math.abs(q.spin||0)>.25)add("spins around");if((q.roll||0)>.5)add("rolls over");if((q.lie||0)>.55)add((g.zzz||0)>.3?"lies down and sleeps":"lies down");else if((q.sit||0)>.55)add("sits");if((q.paw||0)>.45)add("lifts a paw");if(Math.abs(q.x||0)>.4)add("runs around");if((q.crouch||0)>.7)add("crouches");if(Math.abs(q.tilt||0)>.5)add(`tilts ${his} head`);if(q.tongue)add("licks")}
+const describe=(d,{keys,g})=>{const gone=leaves(g)>.5;const his=d===R?"her":"his",o=[],add=s=>{if(!o.includes(s))o.push(s)},top=Math.max(...keys.map(q=>q.y||0)),turn=Math.max(...keys.map(q=>Math.abs(q.spin||0))),flip=Math.max(...keys.map(q=>Math.abs(q.rot||0)));
+  for(const q of keys){if(flip>.6&&Math.abs(q.rot||0)>.25)add("does a flip");else if((q.y||0)>.22&&flip<=.6)add(top>1?"jumps high":"jumps");if(turn>.6&&Math.abs(q.spin||0)>.25)add("spins around");if((q.roll||0)>.5)add("rolls over");if((q.lie||0)>.55)add((g.zzz||0)>.3?"lies down and sleeps":"lies down");else if((q.sit||0)>.55)add("sits");if((q.paw||0)>.45)add("lifts a paw");if(Math.abs(q.x||0)>.4&&!gone)add("runs around");if((q.crouch||0)>.7)add("crouches");if(Math.abs(q.tilt||0)>.5)add(`tilts ${his} head`);if(q.tongue)add("licks")}
+  if(gone){const m=Math.max(...keys.map(q=>Math.abs(q.x||0)))||1,far=keys.findIndex(q=>Math.abs(q.x||0)>m*.9);o.length=0;add("leaves the screen");if(keys.slice(far).some(q=>{const u=Math.abs(q.x||0)/m;return u>.6&&u<.88}))add("peeks back in");add("comes back")}
   if((g.note||0)>.3&&keys.some(q=>q.mouth>.45&&q.head>.45))o.unshift("howls");if((g.bang||0)>.4)add("barks");if((g.shake||0)>.5)add("shakes");if((g.nod||0)>.5)add("nods");if(!o.length)add((g.tail||0)>.5?`wags ${his} tail`:`looks around`);
   const w=o.slice(0,3);return w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:w[0]};
 const size=()=>{const r=stage.getBoundingClientRect(),dpr=1;S=Math.max(3,Math.min(8,Math.floor(Math.min(r.width/92,r.height/64))));W=Math.ceil(r.width/S);H=Math.ceil(r.height/S);cv.width=W;cv.height=H;cv.style.width=W*S+"px";cv.style.height=H*S+"px";floor=H-4;dogs.forEach(d=>d.base=Math.round(W*d.home))};
 new ResizeObserver(size).observe(stage);size();
 
 /* ---- playing a motion score ---- */
-const start=(d,score,o={})=>{const rep=1+Math.round(Math.max(0,Math.min(1,score.g.rep||0))*2),keys=[];for(let i=0;i<rep;i++)keys.push(...score.keys.map(q=>({...REST,...q,spin:(q.spin||0)+i*Math.round((score.keys[score.keys.length-1].spin||0)*2)/2,rot:(q.rot||0)+i*Math.round(score.keys[score.keys.length-1].rot||0)})));
+/* The model can send a dog off the screen: its "off" setting says how much a word means leave, and x says when. Then x=1 is past the edge and .75 is peeking back in. */
+const leaves=g=>{const v=Math.max(0,Math.min(1,((g.off||0)-.45)/.2));return v*v*(3-2*v)};
+const reach=(d,v)=>{const a=d.play?leaves(d.play.g):0,u=Math.abs(v),to=(v<0?d.base:W-d.base)+4;return Math.sign(v)*mix(u*span(),u<.75?u/.75*to:to+(u-.75)*128,a)};
+const start=(d,score,o={})=>{if(leaves(score.g))d.loose=true;const rep=1+Math.round(Math.max(0,Math.min(1,score.g.rep||0))*2),keys=[];for(let i=0;i<rep;i++)keys.push(...score.keys.map(q=>({...REST,...q,spin:(q.spin||0)+i*Math.round((score.keys[score.keys.length-1].spin||0)*2)/2,rot:(q.rot||0)+i*Math.round(score.keys[score.keys.length-1].rot||0)})));
   d.play={keys,g:score.g,i:0,u:0,hold:.35+Math.max(0,score.g.hold||0)*1.5,o};d.from={...d.p,spin:0,rot:0};d.emit=0;d.next=rnd(16,8);draw(d,keys,score.g)};
 const step=(d,dt)=>{const P=d.play;let g=d.g;
   if(P){g=P.g;P.u+=dt;const k=P.keys[P.i];
@@ -306,12 +310,13 @@ const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words
   if(!own&&SKATE.test(low)){if(all||w)setTimeout(()=>kickflip(B),140);else cap(B,"Watching. Taking notes.");if(all||r)setTimeout(()=>kickflip(R),all?520:140);else cap(R,"Watching. Unimpressed.");return}
   if(!own&&POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
   const item=!own&&thingFor(cmd.toLowerCase());if(item){item(all?null:r?R:B);return}
-  if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),risk=told<2||own?0:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
-    setTimeout(()=>{if(Math.random()<risk)bite();else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
+  if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),off=!own&&leaves(sc.g)>.5,risk=told<2||own?0:off?.05:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
+    setTimeout(()=>{if(Math.random()<risk)bite();else if(off){sc.keys[sc.keys.length-1].at=()=>cap(B,pick(["Back. Nobody said how long.","Came back. Missed you.","That was long enough."]));start(B,sc);cap(B,pick(["Left. You said so.","Gone. Might come back.","He’s not here right now."]),describe(B,sc))}else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
   else cap(B,"Not his problem.");
   if(all||r){const food=/\b(treats?|cookies?|biscuits?|cheese|bacon|food|dinner|snacks?|chicken)\b/.test(low);setTimeout(()=>{
     if(treat){const sc=Brain.think(cmd+"!",.05);start(R,sc);cap(R,pick(["Suddenly an excellent listener.","Did it for the treat.","Amazing what a biscuit can do."]),describe(R,sc))}
     else if(own){start(R,Brain.think("what"));cap(R,"Knows this one. Wants a treat first.","tilts her head")}
+    else if(leaves(Brain.think(cmd).g)>.5)lick(pick(["Heard “leave”. Came closer.","Not going anywhere.","Could be bribed to leave."]))
     else if(fuss(low)){}
     else if(food){start(R,Brain.think("treat"));cap(R,"Heard that word. Would like to see it.")}
     else{const n=Math.random();n<.56?lick():n<.76&&!R.x&&all?kissWelby():(start(R,Brain.think(pick(["lie down","sniff","what","yawn"]))),cap(R,pick(["Busy. Do you have a treat?","Pretending not to hear you.","Not without a treat."])))}},all?420:140)}
@@ -329,7 +334,7 @@ const dot=(x,y,c)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),1,1)}
 const paint=()=>{cx.clearRect(0,0,W,H);$("#line").style.top=(floor+1)*S+"px";
   if(prop&&prop.back)prop.back();
   for(const d of prop&&prop.front1?[B,R]:dogs){const p=d.p,a=Math.cos((p.spin||0)*Math.PI*2),sq=d.play&&Math.abs((d.p.spin*2)%1)>.04?Math.max(.4,Math.abs(a)):1,f=(a<-.02?-1:1)*d.face;const o=drawDog(d.name,p,d.ph);
-    const sx=d.play?d.x0+p.x*span()*d.face0:d.x;d.nx=sx;if(d.loose&&!d.play&&!d.task&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33))-Math.round((p.ride||0)*3);if(d.play&&d.play.o.board){d.f=f;board(d,X,p)}d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
+    const sx=d.play?d.x0+reach(d,p.x*d.face0):d.x;d.nx=sx;if(d.loose&&!d.play&&!d.task&&!d.x)d.loose=false;const X=d.loose?Math.round(d.base+sx):Math.max(20,Math.min(W-20,Math.round(d.base+sx))),Y=floor-Math.round(Math.min(p.y,1.7)/1.7*Math.max(12,floor-33))-Math.round((p.ride||0)*3);if(d.play&&d.play.o.board){d.f=f;board(d,X,p)}d.px=X;d.py=Y;d.f=f;d.m=[X+o.mouth[0]*f,Y+o.mouth[1]];
     if(p.y>.08){cx.fillStyle="#d9d9d9";const w=Math.round(20-p.y*7);cx.fillRect(X-w/2|0,floor+2,w,1)}
     {const q=(d===R?$("#br"):$("#bw")).style;q.width=40*S+"px";q.height=36*S+"px";q.transform=`translate(${(X-20)*S}px,${(Y-34)*S}px)`}
     const pal=PAL[d.name];for(const[x,y,c]of o.px)dot(X+(sq<1?Math.round(x*sq):x)*f,Y+y,pal[c]||"#f0f")}

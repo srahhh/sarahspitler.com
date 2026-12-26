@@ -42,7 +42,9 @@ const Brain = (() => {
   };
   /* raw output to key poses and settings */
   const score = (o) => {
-    const C = M.ch.length, dz = (v, d = .1) => (Math.abs(v) < d ? 0 : v), keys = [], g = {};
+    const C = M.ch.length, xi = M.ch.indexOf("x"), offAt = M.k * C + M.gl.indexOf("off"), dz = (v, d = .1) => (Math.abs(v) < d ? 0 : v), keys = [], g = {};
+    /* leaving the screen: the farthest pose is always all the way out, and the rest (a peek, say) keep their place relative to it */
+    if (o[offAt] > .45) { let far = 0; for (let k = 0; k < M.k; k++) far = Math.max(far, Math.abs(o[k * C + xi])); if (far > .35) for (let k = 0; k < M.k; k++) o[k * C + xi] /= far; }
     for (let k = 0; k < M.k; k++) { const q = {}; M.ch.forEach((c, i) => q[c] = o[k * C + i]); for (const c in q) if (c !== "dt") q[c] = dz(q[c]); for (const c of ["crouch", "sit", "lie", "roll", "paw", "mouth", "eyes", "look"]) q[c] = Math.max(0, Math.min(1, q[c])); for (const c of ["pitch", "head", "ears", "tilt", "x"]) q[c] = Math.max(-1, Math.min(1, q[c])); q.y = Math.max(0, Math.min(1.7, q.y)); if (q.dt > .07) keys.push(q); }
     M.gl.forEach((c, i) => g[c] = o[M.k * C + i]);
     const sp = Math.pow(2, Math.max(-1, Math.min(1, g.speed))); keys.forEach((q) => q.dt = Math.max(.1, Math.min(1.8, q.dt / sp)));
