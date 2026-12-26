@@ -49,11 +49,13 @@
     <h1 class="sr-only">Dogs</h1>
 <div class="top">
 <form autocomplete="off"><button type="button" id="treat"><canvas width="9" height="5" aria-hidden="true"></canvas><span>Grab a treat</span></button><label for="say">Say something to the dogs</label><input id="say" maxlength="60" placeholder="Say something to the dogs" enterkeyhint="send" autocapitalize="off" spellcheck="false">
-<div class="row"><span>Try</span><button type="button" data-t="play">play</button><button type="button" data-t="zoomies">zoomies</button><button type="button" data-t="jump higher!">jump higher!</button><button type="button" data-t="scuba">scuba</button><button type="button" data-t="moon">moon</button><button type="button" data-t="do a kickflip">do a kickflip</button>
-<span id="mine"></span>
-<button type="button" id="teachb"><i aria-hidden="true">+</i>Teach a trick</button>
+<div class="row"><div class="tries"><button type="button" id="tryb" aria-expanded="false" aria-controls="try"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9.5"/><path d="M6.5 8.5 10 12l3.5-3.5"/></svg>Things to try</button>
+<div id="try" class="pop" hidden><p id="tk">They know these</p><ul aria-labelledby="tk"><li><button type="button" data-t="play">play</button></li><li><button type="button" data-t="zoomies">zoomies</button></li><li><button type="button" data-t="jump higher!">jump higher!</button></li><li><button type="button" data-t="moon">moon</button></li><li><button type="button" data-t="do a kickflip">do a kickflip</button></li></ul>
+<p id="tu">Nobody taught them these</p><ul aria-labelledby="tu" aria-describedby="tun"><li><button type="button" data-t="scuba">scuba</button></li><li><button type="button" data-t="do magic">do magic</button></li></ul><p id="tun" class="note">The model worked these out on its own, from words it does know.</p>
+<div id="mineh" hidden><p id="tm">You taught them these</p><ul id="mine" aria-labelledby="tm"></ul></div></div></div>
+<button type="button" id="teachb"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="9.5"/><path d="M10 6v8M6 10h8"/></svg>Teach a trick</button>
 <div class="tips"><button type="button" id="tipb" aria-expanded="false" aria-controls="tip"><i aria-hidden="true">?</i>Tips</button>
-<div id="tip" hidden><ul>
+<div id="tip" class="pop" hidden><ul>
 <li><b>Talk to both, or just one</b>Type a command and both dogs hear it. Use a name to talk to one, like “Rosie, sit”.</li>
 <li><b>Rosie works for treats</b>Without one, she ignores you and licks you instead. Grab a treat and she’ll do anything. Click her to hand it over, and she stops listening again.</li>
 <li><b>Welby usually obeys</b>Sometimes he bites, though, and your sentence loses a few letters.</li>
@@ -75,7 +77,7 @@
 <details class="how"><summary><span>How this works</span><i aria-hidden="true"></i></summary><div class="wrap"><div class="cols">
 <section><h2>A very small language model</h2>
 <p>If you can call it that. Rosie and Welby run on a tiny neural network I built and trained with Claude’s help. It can’t write a sentence. It reads what you type and answers in dog.</p>
-<p>It starts with the meanings of about 26,000 words, borrowed from <a href="https://github.com/stanfordnlp/glove" target="_blank" rel="noopener">GloVe</a>, a free set from Stanford. I described about 50 reactions, like wave, jump and beg, and trained the network to connect words to movement. Type a word it was never taught and it blends the closest ideas. Nobody showed it how to react to scuba or waffles. Try them.</p>
+<p>It starts with the meanings of about 26,000 words, borrowed from <a href="https://github.com/stanfordnlp/glove" target="_blank" rel="noopener">GloVe</a>, a free set from Stanford. I described about 50 reactions, like wave, jump and beg, and trained the network to connect words to movement. Type a word it was never taught and it blends the closest ideas. Nobody showed it how to react to scuba, waffles or magic. Try them.</p>
 <p>You can teach them a word, too. Make one up and pick the moves, and the network practices right here in your browser until it gets them right. Each trick is just 186 numbers, saved on your device and nowhere else.</p>
 <p>Their personalities aren’t learned. I set those rules myself. No model needed training to know that Welby bites.</p></section>
 <section><h2>Why I made it</h2>

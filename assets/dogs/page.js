@@ -256,8 +256,8 @@ const routine=names=>{const keys=[],g={tail:.7,wag:.7,hold:.4};let spin=0,rot=0;
   keys.push({dt:.4,look:1,mouth:.5,ears:.5,spin,rot});while(keys.length<7)keys.push({spin,rot});return{keys,g}};
 let tricks=[],picked=[],lesson=0;const KEEP=3,SHELF="ss-dog-tricks";
 const store=()=>{try{localStorage.setItem(SHELF,JSON.stringify(tricks.map(w=>[w,Brain.taught.get(w)])))}catch(e){}};
-const shelf=()=>{const row=$("#mine"),list=$("#known");row.textContent="";list.textContent="";$("#knownh").hidden=!tricks.length;
-  for(const w of tricks){const b=document.createElement("button");b.type="button";b.textContent=w;b.addEventListener("click",()=>speak(w));row.append(b);
+const shelf=()=>{const row=$("#mine"),list=$("#known");row.textContent="";list.textContent="";$("#knownh").hidden=$("#mineh").hidden=!tricks.length;
+  for(const w of tricks){const b=document.createElement("button");b.type="button";b.textContent=b.dataset.t=w;const l=document.createElement("li");l.append(b);row.append(l);
     const li=document.createElement("li"),f=document.createElement("button"),n=document.createElement("span");n.textContent=w;f.type="button";f.textContent="Forget";f.setAttribute("aria-label",`Forget ${w}`);f.addEventListener("click",()=>{Brain.taught.delete(w);tricks=tricks.filter(q=>q!==w);store();shelf();$("#word").focus()});li.append(n,f);list.append(li)}};
 const remember=()=>{try{for(const[w,q]of JSON.parse(localStorage.getItem(SHELF)||"[]").slice(0,KEEP))if(/^[a-z]{2,14}$/.test(w)&&Brain.recall(w,q))tricks.push(w)}catch(e){}shelf()};
 const chips=()=>{for(const b of teach.querySelectorAll("#moves button")){const i=picked.indexOf(b.dataset.m);b.setAttribute("aria-pressed",i>-1);b.firstElementChild.textContent=i>-1?i+1:""}};
@@ -311,12 +311,12 @@ const speak=raw=>{const s=raw.trim();if(!s||!Brain.ready)return;lastTalk=t;words
   if(!own&&POTTY.test(low)){if(all||w)setTimeout(()=>potty(B,PEE.test(low)),140);else cap(B,"Looking away, politely.");if(all||r)setTimeout(()=>potty(R),all?420:140);else cap(R,"Looking away, politely.");return}
   const item=!own&&thingFor(cmd.toLowerCase());if(item){item(all?null:r?R:B);return}
   if(all||w){sinceBite++;const sc=Brain.think(cmd),grumpy=(sc.g.tail<.12&&sc.keys.some(k=>k.ears<-.7))||/\bbit(e|es|ing)\b/.test(low),off=!own&&leaves(sc.g)>.5,risk=told<2||own?0:off?.05:treat?.05:sinceBite>7?.6:grumpy?.3:.13;told++;
-    setTimeout(()=>{if(Math.random()<risk)bite();else if(off){sc.keys[sc.keys.length-1].at=()=>cap(B,pick(["Back. Nobody said how long.","Came back. Missed you.","That was long enough."]));start(B,sc);cap(B,pick(["Left. You said so.","Gone. Might come back.","He’s not here right now."]),describe(B,sc))}else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
+    setTimeout(()=>{if(Math.random()<risk)bite();else if(off){sc.keys[sc.keys.length-1].at=()=>cap(B,pick(sc.g.star>.5?["And he’s back. Ta-da.","Reappeared. Missed you.","Won’t say how he did it."]:["Back. Nobody said how long.","Came back. Missed you.","That was long enough."]));start(B,sc);cap(B,pick(sc.g.star>.5?["Vanished. No assistant.","Gone. Might come back.","He’s not here right now."]:["Left. You said so.","Gone. Might come back.","He’s not here right now."]),describe(B,sc))}else{start(B,sc);cap(B,pick(["Did it. No questions asked.","Obeyed, more or less.","His own take on that.","Happy to help.","Nailed it, he thinks."]),describe(B,sc))}},140)}
   else cap(B,"Not his problem.");
   if(all||r){const food=/\b(treats?|cookies?|biscuits?|cheese|bacon|food|dinner|snacks?|chicken)\b/.test(low);setTimeout(()=>{
     if(treat){const sc=Brain.think(cmd+"!",.05);start(R,sc);cap(R,pick(["Suddenly an excellent listener.","Did it for the treat.","Amazing what a biscuit can do."]),describe(R,sc))}
     else if(own){start(R,Brain.think("what"));cap(R,"Knows this one. Wants a treat first.","tilts her head")}
-    else if(leaves(Brain.think(cmd).g)>.5)lick(pick(["Heard “leave”. Came closer.","Not going anywhere.","Could be bribed to leave."]))
+    else if(leaves(Brain.think(cmd).g)>.5)lick(pick([cmd.length<19?`Heard “${cmd}”. Came closer.`:"Heard you. Came closer.","Not going anywhere.","Could be bribed to go."]))
     else if(fuss(low)){}
     else if(food){start(R,Brain.think("treat"));cap(R,"Heard that word. Would like to see it.")}
     else{const n=Math.random();n<.56?lick():n<.76&&!R.x&&all?kissWelby():(start(R,Brain.think(pick(["lie down","sniff","what","yawn"]))),cap(R,pick(["Busy. Do you have a treat?","Pretending not to hear you.","Not without a treat."])))}},all?420:140)}
@@ -360,13 +360,18 @@ requestAnimationFrame(frame);
 /* ---- tips and drawer ---- */
 {const h=$("#hold"),set=()=>{h.classList.toggle("is-on",still);h.lastElementChild.textContent=still?"Play motion":"Pause motion"};set();h.addEventListener("click",()=>{still=!still;set()})}
 for(const[d,s]of[[R,"#br"],[B,"#bw"]])$(s).addEventListener("click",()=>{if(!Brain.ready||performance.now()-woke<400)return;hand.on=false;if(held())give(d);else{hand.x=hand.y=-99;pet(d)}});
-{const w=$(".tips"),b=$("#tipb"),tip=$("#tip");let pinned=false,timer;
+/* the two small panels in the row: things to try (click) and tips (click, or hover with a mouse) */
+const panel=(w,b,tip,hover)=>{let pinned=false,timer;
 const place=()=>{tip.style.left="0px";const over=tip.getBoundingClientRect().right-(document.documentElement.clientWidth-16),s=Math.max(0,over);tip.style.left=-s+"px";tip.style.setProperty("--ax",14+s-(s?4:0)+"px")};
 const show=v=>{clearTimeout(timer);tip.hidden=!v;b.setAttribute("aria-expanded",v);if(v)place();else pinned=false};
 b.addEventListener("click",()=>{if(pinned)show(false);else{show(true);pinned=true}});
-w.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(true)});w.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!pinned)timer=setTimeout(()=>show(false),220)});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tip.hidden)show(false)});document.addEventListener("pointerdown",e=>{if(!w.contains(e.target))show(false)});w.addEventListener("focusout",e=>{if(e.relatedTarget&&!w.contains(e.relatedTarget))show(false)});addEventListener("resize",()=>{if(!tip.hidden)place()});
-const how=$(".how");how.addEventListener("toggle",()=>{if(how.open)setTimeout(()=>how.scrollIntoView({behavior:still?"auto":"smooth",block:"start"}),still?0:470)})}
+if(hover){w.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(true)});w.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!pinned)timer=setTimeout(()=>show(false),220)})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tip.hidden){if(tip.contains(document.activeElement))b.focus();show(false)}});document.addEventListener("pointerdown",e=>{if(!w.contains(e.target))show(false)});w.addEventListener("focusout",e=>{if(e.relatedTarget&&!w.contains(e.relatedTarget))show(false)});addEventListener("resize",()=>{if(!tip.hidden)place()});
+return show};
+panel($(".tips"),$("#tipb"),$("#tip"),true);const tries=panel($(".tries"),$("#tryb"),$("#try"),false);
+/* picking a word says it, and gets the panel out of the dogs' way */
+$("#try").addEventListener("click",e=>{const q=e.target.closest("button");if(!q)return;tries(false);$("#tryb").focus({preventScroll:true});speak(q.dataset.t)});
+{const how=$(".how");how.addEventListener("toggle",()=>{if(how.open)setTimeout(()=>how.scrollIntoView({behavior:still?"auto":"smooth",block:"start"}),still?0:470)})}
 
 /* ---- hands and keys ---- */
 /* on a phone the page scrolls as usual over the dogs; only a finger that lands on a toy holds it still */
@@ -381,7 +386,6 @@ stage.addEventListener("pointerdown",e=>{[hand.x,hand.y]=at(e);if(treat&&prop&&!
 $("#treat").addEventListener("click",()=>{setTreat(!treat);if(matchMedia("(hover:hover)").matches)say.focus({preventScroll:true})});
 say.addEventListener("input",()=>{lastTalk=t});
 $(".dogs form").addEventListener("submit",e=>{e.preventDefault();speak(say.value);say.value=""});
-document.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>speak(b.dataset.t)));
 if(matchMedia("(hover:hover)").matches)say.focus({preventScroll:true});
 fetch(new URL("model.json",HERE)).then(r=>r.json()).then(m=>{Brain.load(m);remember();say.placeholder="Say something to the dogs"}).catch(()=>{cap(B,"Can’t hear you. Try reloading the page.");cap(R,"Can’t hear you either. Wouldn’t matter.")});
 }

@@ -21,9 +21,9 @@
 .dogs #echo span {display:inline-block;white-space:pre;transition:transform .5s cubic-bezier(.4,0,1,1),opacity .5s}.dogs #echo .gone {transform:translateY(60px) rotate(30deg);opacity:0}.dogs #echo .wet {color:#6db7ea;transform:translateY(5px) skewX(-8deg)}
 .dogs .cap {display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:12px var(--gut) 0;min-height:76px}
 .dogs .cap p {margin:0;max-width:34ch;justify-self:center;text-align:center}.dogs .cap b {display:block;font-weight:400}.dogs .cap span {color:#4d4d4d}
-.dogs .tips {position:relative}.dogs #tipb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #tipb i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-style:normal;font-size:12px;line-height:1}
-.dogs #tip {position:absolute;z-index:5;left:0;top:calc(100% + 10px);width:340px;padding:18px 20px;background:#fff;border:1px solid #000}
-.dogs #tip::before {content:"";position:absolute;left:var(--ax,14px);top:-6px;width:10px;height:10px;background:#fff;border:solid #000;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.dogs .tips,.dogs .tries {position:relative}.dogs #tipb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #tipb i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-style:normal;font-size:12px;line-height:1}
+.dogs .pop {position:absolute;z-index:5;left:0;top:calc(100% + 10px);width:340px;padding:18px 20px;background:#fff;border:1px solid #000}
+.dogs .pop::before {content:"";position:absolute;left:var(--ax,14px);top:-6px;width:10px;height:10px;background:#fff;border:solid #000;border-width:1px 0 0 1px;transform:rotate(45deg)}
 .dogs #tip ul {margin:0;padding:0;list-style:none;display:grid;gap:12px}.dogs #tip b {display:block;font-weight:400;color:#c44a0a}
 .dogs .think {padding:8px var(--gut) 18px}.dogs .think summary {width:max-content;min-height:28px;cursor:pointer;color:#4d4d4d}
 .dogs .how {border-top:1px solid #000}.dogs .how summary {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px var(--gut);cursor:pointer;list-style:none;font:300 clamp(22px,2vw,30px)/1.2 var(--font-sans)}.dogs .how summary::-webkit-details-marker {display:none}.dogs .how summary:hover {color:#c44a0a}.dogs .how summary:focus-visible {outline-offset:-4px}
@@ -34,14 +34,17 @@
 .dogs .cols dl {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:8px 0 0}.dogs .cols dt {font:300 clamp(30px,3.4vw,46px)/1.1 var(--font-sans);color:#c44a0a}.dogs .cols dd {margin:6px 0 0;max-width:30ch;font-size:14px;line-height:20px;color:#4d4d4d}
 @media(min-width:900px){.dogs #tip {width:760px}.dogs #tip ul {grid-template-columns:repeat(3,1fr);gap:16px 28px}}
 @media(max-width:700px){.dogs .cols,.dogs .cols dl {grid-template-columns:1fr}.dogs #tip {width:min(340px,calc(100vw - 32px))}}
-@media(prefers-reduced-motion:reduce){.dogs .how::details-content,.dogs .how summary i::after {transition:none}}
+@media(prefers-reduced-motion:reduce){.dogs #tryb path,.dogs .how::details-content,.dogs .how summary i::after {transition:none}}
 .dogs .scores {display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;padding-top:8px}.dogs .scores canvas {width:100%;height:160px;display:block}.dogs .scores p {margin:0 0 4px}
 /* phones: the treat sits above the field, so it still comes first */
 @media(max-width:700px){.dogs form {grid-template-columns:1fr;padding-top:22px}.dogs .row {grid-column:1}.dogs #treat {width:150px;height:44px;margin-bottom:20px;font-size:14px}}
 @media(max-width:600px){.dogs .scores {grid-template-columns:1fr}.dogs .stage {min-height:270px}.dogs .cap {font-size:13px;line-height:18px;gap:12px}}
 /* teach a trick */
-.dogs #teachb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #teachb i {display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-style:normal}
-.dogs #mine {display:contents}
+.dogs #teachb,.dogs #tryb {display:inline-flex;align-items:center;gap:7px;text-decoration:none}.dogs #teachb svg,.dogs #tryb svg {flex:none;width:20px;height:20px}
+/* things to try */
+.dogs #tryb path {transform-origin:10px 10px;transition:transform .2s}.dogs #tryb[aria-expanded=true] path {transform:rotate(180deg)}
+.dogs #try {width:min(300px,calc(100vw - 32px));padding:16px 20px 14px}.dogs #try p {margin:0;color:#c44a0a}.dogs #try .note {color:#4d4d4d}
+.dogs #try ul {display:flex;flex-wrap:wrap;gap:0 18px;margin:0 0 12px;padding:0;list-style:none}.dogs #try ul:has(+.note) {margin-bottom:0}.dogs #mineh {margin-top:14px}.dogs #mineh ul {margin-bottom:0}
 .dogs #teach {width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;background:#fff;border:1px solid #000;color:#000;overflow:auto}.dogs #teach::backdrop {background:rgba(255,255,255,.72)}
 .dogs #lesson {position:relative;display:block;padding:24px}.dogs #teach h2 {margin:0 40px 20px 0;font:300 28px/1.15 var(--font-sans)}
 .dogs #lesson label,.dogs #lesson p {position:static;display:block;width:auto;height:auto;clip-path:none;margin:0 0 6px;font-weight:400}
