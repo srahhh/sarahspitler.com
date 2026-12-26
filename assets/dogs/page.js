@@ -387,5 +387,6 @@ $("#treat").addEventListener("click",()=>{setTreat(!treat);if(matchMedia("(hover
 say.addEventListener("input",()=>{lastTalk=t});
 $(".dogs form").addEventListener("submit",e=>{e.preventDefault();speak(say.value);say.value=""});
 if(matchMedia("(hover:hover)").matches)say.focus({preventScroll:true});
-fetch(new URL("model.json",HERE)).then(r=>r.json()).then(m=>{Brain.load(m);remember();say.placeholder="Say something to the dogs"}).catch(()=>{cap(B,"Can’t hear you. Try reloading the page.");cap(R,"Can’t hear you either. Wouldn’t matter.")});
+/* same ?v= as this file, so a browser never pairs a new page with an old model */
+fetch(new URL("model.json"+new URL(HERE).search,HERE)).then(r=>r.json()).then(m=>{Brain.load(m);remember();say.placeholder="Say something to the dogs"}).catch(()=>{cap(B,"Can’t hear you. Try reloading the page.");cap(R,"Can’t hear you either. Wouldn’t matter.")});
 }
